@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal">
+
+    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
+        android:id="@+id/dow1"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        tools:layout="@layout/day_fragment" />
+
+    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
+        android:id="@+id/dow2"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        tools:layout="@layout/day_fragment" />
+
+    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
+        android:id="@+id/dow3"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        tools:layout="@layout/day_fragment" />
+
+    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
+        android:id="@+id/dow4"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        tools:layout="@layout/day_fragment" />
+
+    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
+        android:id="@+id/dow5"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        tools:layout="@layout/day_fragment" />
+
+    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
+        android:id="@+id/dow6"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        tools:layout="@layout/day_fragment" />
+
+    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
+        android:id="@+id/dow7"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        tools:layout="@layout/day_fragment" />
+
+    <!--
+
+    <EditText android:id="@+id/edit_message"
+        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="@string/edit_message" />
+    <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/button_send"
+        android:onClick="sendMessage" />
+      -->
+
+    <!--
+    <ViewGroup android:id="+@id/message1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+     -->
+
+
+    <!--
+    </ViewGroup>
+    -->
+
+</LinearLayout>

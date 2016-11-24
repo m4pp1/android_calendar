@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!--
+    http://stackoverflow.com/questions/17604777/prevent-undesired-line-wrapping-in-textview
+     says inputType="text" prevents wrapping
+    -->
+    <TextView android:id="@+id/event"
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:textSize="10sp"
+        android:inputType="text"
+        android:hint="Event 1 long name oh my" />
+
+</LinearLayout>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:paddingBottom="4dp"
+    android:paddingLeft="4dp"
+    android:paddingRight="4dp"
+    android:paddingTop="4dp"
+    android:orientation="vertical"
+    android:background="@drawable/custom_border"
+    tools:context="com.example.mappy.myfirstapp.DayFragment">
+
+    <TextView android:id="@+id/dow"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:hint="Mon" />
+
+    <TextView android:id="@+id/dom"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:hint="1"
+        android:textSize="25sp"
+        android:textStyle="bold" />
+
+    <!-- https://developer.android.com/training/improving-layouts/reusing-layouts.html -->
+    <include android:id="@+id/event1" layout="@layout/day_fragment_event" />
+    <include android:id="@+id/event2" layout="@layout/day_fragment_event" />
+    <include android:id="@+id/event3" layout="@layout/day_fragment_event" />
+    <include android:id="@+id/event4" layout="@layout/day_fragment_event" />
+
+</LinearLayout>
