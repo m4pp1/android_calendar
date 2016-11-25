@@ -5,8 +5,9 @@ import android.content.ContentUris;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.CalendarContract;
-import android.support.v4.app.FragmentActivity;
 import android.os.Bundle;
+import android.support.v4.app.Fragment;
+import android.support.v4.app.FragmentActivity;
 import android.view.View;
 import android.widget.LinearLayout;
 
@@ -60,6 +61,8 @@ public class MainActivity extends FragmentActivity
         // temp hack
         /*dayStart = AdvanceOneDay(dayStart);
         dayEnd = AdvanceOneDay(dayEnd);*/
+        /*dayStart.roll(Calendar.DATE, -1);
+        dayEnd.roll(Calendar.DATE, -1);*/
 
         for(int i = 0; i < numDays; ++i)
         {

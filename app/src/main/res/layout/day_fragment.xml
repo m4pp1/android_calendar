@@ -23,10 +23,8 @@
         android:textSize="25sp"
         android:textStyle="bold" />
 
-    <!-- https://developer.android.com/training/improving-layouts/reusing-layouts.html -->
-    <include android:id="@+id/event1" layout="@layout/day_fragment_event" />
-    <include android:id="@+id/event2" layout="@layout/day_fragment_event" />
-    <include android:id="@+id/event3" layout="@layout/day_fragment_event" />
-    <include android:id="@+id/event4" layout="@layout/day_fragment_event" />
+    <ListView android:id="@android:id/list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
 </LinearLayout>
