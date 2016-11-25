@@ -69,7 +69,7 @@ public class MainActivity extends FragmentActivity
             DayFragment day = dayFragments[i];
 
             // set it's data
-            day.Setup(cr, dayStart, dayEnd);
+            day.Setup(i, cr, dayStart, dayEnd);
 
             // advance to next day
             dayStart = AdvanceOneDay(dayStart);
@@ -112,7 +112,7 @@ public class MainActivity extends FragmentActivity
 
     private Calendar AdvanceOneDay(Calendar calendar)
     {
-        calendar.roll(Calendar.DATE, 1);
+        calendar.add(Calendar.DATE, 1);
         return calendar;
     }
 
