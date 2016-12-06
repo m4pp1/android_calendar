@@ -3,18 +3,30 @@ package com.example.mappy.myfirstapp;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentActivity;
+import android.support.v4.app.LoaderManager;
+import android.support.v4.content.CursorLoader;
+import android.support.v4.content.Loader;
+import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.SimpleCursorAdapter;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
+import static junit.framework.Assert.assertTrue;
+import static junit.framework.Assert.fail;
+
 public class MainActivity extends FragmentActivity
+        implements LoaderManager.LoaderCallbacks<Cursor>
 {
     private static final String TAG = MainActivity.class.getName();
 
@@ -28,16 +40,17 @@ public class MainActivity extends FragmentActivity
         R.id.dow6,
         R.id.dow7,
     };
+    int numDays = fragmentIds.length;
 
     DayFragment dayFragments[];
+
+    SimpleCursorAdapter mAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
-        int numDays = fragmentIds.length;
 
         //EnumerateCalendars();
         //EnumerateEvents();
@@ -53,28 +66,8 @@ public class MainActivity extends FragmentActivity
             }
         }
 
-        // populate events for each day
-        ContentResolver cr = getContentResolver();
-        Calendar dayStart = GetTodayStart();
-        Calendar dayEnd = GetTodayEnd();
-
-        // temp hack
-        /*dayStart = AdvanceOneDay(dayStart);
-        dayEnd = AdvanceOneDay(dayEnd);*/
-        /*dayStart.roll(Calendar.DATE, -1);
-        dayEnd.roll(Calendar.DATE, -1);*/
-
-        for(int i = 0; i < numDays; ++i)
-        {
-            DayFragment day = dayFragments[i];
-
-            // set it's data
-            day.Setup(i, cr, dayStart, dayEnd);
-
-            // advance to next day
-            dayStart = AdvanceOneDay(dayStart);
-            dayEnd = AdvanceOneDay(dayEnd);
-        }
+        SetupDayFragments();
+        LoadEvents();
 
         // install click handler
         LinearLayout root = (LinearLayout)findViewById(R.id.main_layout);
@@ -86,6 +79,42 @@ public class MainActivity extends FragmentActivity
                 OnWindowClick();
             }
         });
+    }
+
+    private void SetupDayFragments()
+    {
+        // populate events for each day
+        ContentResolver cr = getContentResolver();
+        Calendar dayStart = GetTodayStart();
+        Calendar dayEnd = GetTodayEnd();
+
+        // temp hack
+        /*dayStart.set(2016, 11, 27);
+        dayEnd = (Calendar) dayStart.clone();
+        dayEnd = AdvanceOneDay(dayStart);
+        dayEnd.add(Calendar.MILLISECOND, -1); << doesn't work */
+        /*for(int i = 0; i < 10; ++i) // 18 or 10
+        {
+            dayStart.add(Calendar.DATE, -1);
+            dayEnd.add(Calendar.DATE, -1);
+        }*/
+
+        /*dayStart = AdvanceOneDay(dayStart);
+        dayEnd = AdvanceOneDay(dayEnd);*/
+        /*dayStart.roll(Calendar.DATE, -1);
+        dayEnd.roll(Calendar.DATE, -1);*/
+
+        for(int i = 0; i < numDays; ++i)
+        {
+            DayFragment day = dayFragments[i];
+
+            // set it's data
+            day.Setup(i, dayStart, dayEnd);
+
+            // advance to next day
+            dayStart = AdvanceOneDay(dayStart);
+            dayEnd = AdvanceOneDay(dayEnd);
+        }
     }
 
     private Calendar GetTodayStart()
@@ -114,6 +143,151 @@ public class MainActivity extends FragmentActivity
     {
         calendar.add(Calendar.DATE, 1);
         return calendar;
+    }
+
+    private void LoadEvents()
+    {
+        // Setup our adapter
+        String[] fromColumns = {CalendarContract.Events.TITLE};
+        int[] toViews = {R.id.event};
+
+        mAdapter = new SimpleCursorAdapter(
+                this,
+                R.layout.day_fragment_event, // our custom row layout
+                null, // null cursor
+                fromColumns,
+                toViews,
+                0); // see FLAG_REGISTER_CONTENT_OBSERVER in https://developer.android.com/reference/android/widget/CursorAdapter.html
+        getSupportLoaderManager().initLoader(0, null, this);
+    }
+
+    public Loader<Cursor> onCreateLoader(int id, Bundle args)
+    {
+        long startTime = dayFragments[0].mStartOfDay;
+        long endTime = dayFragments[numDays - 1].mEndOfDay;
+
+        // or, CONTENT_BY_DAY_URI example here https://github.com/CyanogenMod/android_packages_apps_Calendar/blob/cm-12.0/src/com/android/calendar/Event.java#L307
+        // find events which start before the end of today (ie. discard events which start after today)
+        // and those which end before the start of today (ie. discard events which end before today)
+        String selection = "(" +
+                "(" + CalendarContract.Events.DTSTART + " <= " + endTime + ") AND " +
+                "(" + CalendarContract.Events.DTEND + " > " + startTime + ") AND " +
+                "(" + CalendarContract.Events.VISIBLE + " == " + "1))";
+
+        String[] EVENT_PROJECTION = new String[]{
+                //CalendarContract.Events.CALENDAR_ID,
+                CalendarContract.Events._ID,
+                CalendarContract.Events.TITLE,
+                // DEBUG
+                CalendarContract.Events.DTSTART,
+                CalendarContract.Events.DTEND,
+        };
+
+        return new CursorLoader(
+                this,
+                CalendarContract.Events.CONTENT_URI,
+                EVENT_PROJECTION,
+                selection,
+                null,
+                CalendarContract.Events.DTSTART + " ASC");
+    }
+
+    public void onLoadFinished(Loader<Cursor> loader, Cursor data)
+    {
+        mAdapter.swapCursor(data);
+
+        if (true)
+        {
+            //Log.d(TAG, mDay + " Events for day " + mStartOfDay.getTimeInMillis() + ".." + mEndOfDay.getTimeInMillis());
+
+            for(int day = 0; day < numDays; ++day)
+                dayFragments[day].ClearRows();
+
+            while (data.moveToNext())
+            {
+                // Get the field values
+                long calID = data.getLong(0);
+                String title = data.getString(1);
+                String startString = data.getString(2);
+                String endString = data.getString(3);
+
+                // Do something with the values...
+                Log.d(TAG, "- " + title + " " + startString + ".." + endString);
+
+                long startLong = Long.parseLong(startString);
+                long endLong = Long.parseLong(endString);
+                ProcessEvent(startLong, endLong, title);
+            }
+
+            Log.d(TAG, "");
+        }
+    }
+
+    public void onLoaderReset(Loader<Cursor> loader)
+    {
+        mAdapter.swapCursor(null);
+    }
+
+    void ProcessEvent(long startLong, long endLong, String description)
+    {
+        int firstDay = GetFirstDayForEvent(startLong);
+        int lastDay = GetLastDayForEvent(firstDay, endLong);
+
+        int row = FindRowForEvent(firstDay, lastDay);
+        if (row != -1)
+        {
+            SetRowData(firstDay, lastDay, row, description);
+        }
+    }
+
+    int GetFirstDayForEvent(long eventStart)
+    {
+        for(int day = 0; day < numDays; ++day)
+        {
+            if (eventStart <= dayFragments[day].mEndOfDay)
+                return day;
+        }
+
+        fail("event couldn't be matched to a day");
+        return -1;
+    }
+
+    int GetLastDayForEvent(int startDay, long eventEnd)
+    {
+        for(int day = startDay; day < numDays; ++day)
+        {
+            if (eventEnd < dayFragments[day].mEndOfDay)
+                return day;
+        }
+
+        return numDays - 1;
+    }
+
+    int FindRowForEvent(int firstDay, int lastDay)
+    {
+        for(int row = 0; row < DayFragment.numRows; ++row)
+        {
+            Boolean ok = true;
+
+            for(int day = firstDay; day <= lastDay; ++day)
+            {
+                if (dayFragments[day].IsRowInUse(row))
+                    ok = false;
+            }
+
+            if (ok)
+                return row;
+        }
+
+        return -1;
+    }
+
+    void SetRowData(int firstDay, int lastDay, int row, String description)
+    {
+        for(int day = firstDay; day <= lastDay; ++day)
+        {
+            dayFragments[day].SetRowUsed(row, description);
+        }
     }
 
     public void OnWindowClick()
