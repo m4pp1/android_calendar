@@ -18,18 +18,17 @@ public class DayFragment extends Fragment
     long mStartOfDay;
     long mEndOfDay;
 
-    static int rowIds[] =
+    private static final int rowIds[] =
     {
         R.id.event1,
         R.id.event2,
         R.id.event3,
         R.id.event4,
     };
-    public static int numRows = rowIds.length;
+    public static final int numRows = rowIds.length;
 
-    TextView rowTextView[];
-
-    String[] mRowString = new String[numRows];
+    private TextView rowTextView[];
+    private String[] mRowString = new String[numRows];
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -56,7 +55,7 @@ public class DayFragment extends Fragment
         mDay = id;
 
         // Set Day Of Week
-        int dow = startOfDay.get(Calendar.DAY_OF_WEEK);
+        //int dow = startOfDay.get(Calendar.DAY_OF_WEEK);
         SimpleDateFormat dayFormat = new SimpleDateFormat("E");
         String dayName = dayFormat.format(startOfDay.getTime());
 

@@ -1,15 +1,20 @@
 package com.example.mappy.myfirstapp;
 
+import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
+import android.support.v4.app.ActivityCompat;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentActivity;
 import android.support.v4.app.LoaderManager;
+import android.support.v4.content.ContextCompat;
 import android.support.v4.content.CursorLoader;
 import android.support.v4.content.Loader;
 import android.util.Log;
@@ -30,7 +35,10 @@ public class MainActivity extends FragmentActivity
 {
     private static final String TAG = MainActivity.class.getName();
 
-    int fragmentIds[] =
+    // permissions
+    private static final int MY_PERMISSIONS_REQUEST_READ_CONTACTS = 0;
+
+    private final int fragmentIds[] =
     {
         R.id.dow1,
         R.id.dow2,
@@ -40,11 +48,11 @@ public class MainActivity extends FragmentActivity
         R.id.dow6,
         R.id.dow7,
     };
-    int numDays = fragmentIds.length;
+    private final int numDays = fragmentIds.length;
 
-    DayFragment dayFragments[];
+    private DayFragment dayFragments[];
 
-    SimpleCursorAdapter mAdapter;
+    private SimpleCursorAdapter mAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -67,7 +75,7 @@ public class MainActivity extends FragmentActivity
         }
 
         SetupDayFragments();
-        LoadEvents();
+        RequestPermissions();
 
         // install click handler
         LinearLayout root = (LinearLayout)findViewById(R.id.main_layout);
@@ -84,7 +92,6 @@ public class MainActivity extends FragmentActivity
     private void SetupDayFragments()
     {
         // populate events for each day
-        ContentResolver cr = getContentResolver();
         Calendar dayStart = GetTodayStart();
         Calendar dayEnd = GetTodayEnd();
 
@@ -145,6 +152,51 @@ public class MainActivity extends FragmentActivity
         return calendar;
     }
 
+    private void RequestPermissions()
+    {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
+        {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_CALENDAR}, MY_PERMISSIONS_REQUEST_READ_CONTACTS);
+            // continued in onRequestPermissionsResult()
+        }
+        else
+        {
+            // start right away
+            LoadEvents();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String permissions[], @NonNull int[] grantResults)
+    {
+        switch (requestCode)
+        {
+            case MY_PERMISSIONS_REQUEST_READ_CONTACTS:
+            {
+                // If request is cancelled, the result arrays are empty.
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
+                {
+                    // permission was granted, yay! Do the
+                    // contacts-related task you need to do.
+                    LoadEvents();
+                }
+                else
+                {
+
+                    // permission denied, boo! Disable the
+                    // functionality that depends on this permission.
+                }
+                return;
+            }
+
+            default:
+                // other 'case' lines to check for other
+                // permissions this app might request
+                fail("unhandled permission callback");
+                break;
+        }
+    }
+
     private void LoadEvents()
     {
         // Setup our adapter
@@ -165,6 +217,8 @@ public class MainActivity extends FragmentActivity
     {
         long startTime = dayFragments[0].mStartOfDay;
         long endTime = dayFragments[numDays - 1].mEndOfDay;
+
+        Log.d(TAG, "Querying calendar events from " + startTime + " to " + endTime);
 
         // or, CONTENT_BY_DAY_URI example here https://github.com/CyanogenMod/android_packages_apps_Calendar/blob/cm-12.0/src/com/android/calendar/Event.java#L307
         // find events which start before the end of today (ie. discard events which start after today)
@@ -196,31 +250,28 @@ public class MainActivity extends FragmentActivity
     {
         mAdapter.swapCursor(data);
 
-        if (true)
+        Log.d(TAG, "Query completed, processing Events");
+
+        for(int day = 0; day < numDays; ++day)
+            dayFragments[day].ClearRows();
+
+        while (data.moveToNext())
         {
-            //Log.d(TAG, mDay + " Events for day " + mStartOfDay.getTimeInMillis() + ".." + mEndOfDay.getTimeInMillis());
+            // Get the field values
+            long calID = data.getLong(0);
+            String title = data.getString(1);
+            String startString = data.getString(2);
+            String endString = data.getString(3);
 
-            for(int day = 0; day < numDays; ++day)
-                dayFragments[day].ClearRows();
+            // Do something with the values...
+            Log.d(TAG, "- " + title + " " + startString + ".." + endString);
 
-            while (data.moveToNext())
-            {
-                // Get the field values
-                long calID = data.getLong(0);
-                String title = data.getString(1);
-                String startString = data.getString(2);
-                String endString = data.getString(3);
-
-                // Do something with the values...
-                Log.d(TAG, "- " + title + " " + startString + ".." + endString);
-
-                long startLong = Long.parseLong(startString);
-                long endLong = Long.parseLong(endString);
-                ProcessEvent(startLong, endLong, title);
-            }
-
-            Log.d(TAG, "");
+            long startLong = Long.parseLong(startString);
+            long endLong = Long.parseLong(endString);
+            ProcessEvent(startLong, endLong, title);
         }
+
+        Log.d(TAG, "Done");
     }
 
     public void onLoaderReset(Loader<Cursor> loader)
@@ -228,7 +279,7 @@ public class MainActivity extends FragmentActivity
         mAdapter.swapCursor(null);
     }
 
-    void ProcessEvent(long startLong, long endLong, String description)
+    private void ProcessEvent(long startLong, long endLong, String description)
     {
         int firstDay = GetFirstDayForEvent(startLong);
         int lastDay = GetLastDayForEvent(firstDay, endLong);
@@ -240,7 +291,7 @@ public class MainActivity extends FragmentActivity
         }
     }
 
-    int GetFirstDayForEvent(long eventStart)
+    private int GetFirstDayForEvent(long eventStart)
     {
         for(int day = 0; day < numDays; ++day)
         {
@@ -252,7 +303,7 @@ public class MainActivity extends FragmentActivity
         return -1;
     }
 
-    int GetLastDayForEvent(int startDay, long eventEnd)
+    private int GetLastDayForEvent(int startDay, long eventEnd)
     {
         for(int day = startDay; day < numDays; ++day)
         {
@@ -263,7 +314,7 @@ public class MainActivity extends FragmentActivity
         return numDays - 1;
     }
 
-    int FindRowForEvent(int firstDay, int lastDay)
+    private int FindRowForEvent(int firstDay, int lastDay)
     {
         for(int row = 0; row < DayFragment.numRows; ++row)
         {
@@ -282,7 +333,7 @@ public class MainActivity extends FragmentActivity
         return -1;
     }
 
-    void SetRowData(int firstDay, int lastDay, int row, String description)
+    private void SetRowData(int firstDay, int lastDay, int row, String description)
     {
         for(int day = firstDay; day <= lastDay; ++day)
         {
@@ -290,7 +341,7 @@ public class MainActivity extends FragmentActivity
         }
     }
 
-    public void OnWindowClick()
+    private void OnWindowClick()
     {
         Calendar currTime = Calendar.getInstance();
         long startMillis = currTime.getTimeInMillis();
