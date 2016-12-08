@@ -7,53 +7,46 @@
     android:layout_height="match_parent"
     android:orientation="horizontal">
 
-    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
-        android:id="@+id/dow1"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        tools:layout="@layout/day_fragment" />
+    <include android:id="@+id/day1"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
 
-    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
-        android:id="@+id/dow2"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        tools:layout="@layout/day_fragment" />
+    <include android:id="@+id/day2"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
 
-    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
-        android:id="@+id/dow3"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        tools:layout="@layout/day_fragment" />
+    <include android:id="@+id/day3"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
 
-    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
-        android:id="@+id/dow4"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        tools:layout="@layout/day_fragment" />
+    <include android:id="@+id/day4"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
 
-    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
-        android:id="@+id/dow5"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        tools:layout="@layout/day_fragment" />
+    <include android:id="@+id/day5"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
 
-    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
-        android:id="@+id/dow6"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        tools:layout="@layout/day_fragment" />
+    <include android:id="@+id/day6"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
 
-    <fragment android:name="com.example.mappy.myfirstapp.DayFragment"
-        android:id="@+id/dow7"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        tools:layout="@layout/day_fragment" />
+    <include android:id="@+id/day7"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
 
 </LinearLayout>

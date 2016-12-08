@@ -10,35 +10,126 @@ import android.view.ViewGroup;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 
+import com.example.mappy.common.Day;
+import com.example.mappy.common.Week;
 import com.example.mappy.myfirstapp.R;
+
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
 
 /**
  * Implementation of App Widget functionality.
  */
-public class NewAppWidget extends AppWidgetProvider
+public class NewAppWidget
+    extends AppWidgetProvider
 {
     private static final String TAG = NewAppWidget.class.getName();
 
-    static void updateAppWidget(Context context, AppWidgetManager appWidgetManager,
-                                int appWidgetId)
+    // data to keep per id
+    private static class WidgetData
+        implements Week.Handler
+    {
+        RemoteViews mMainView;
+        RemoteViews mDayViews[] = new RemoteViews[Week.NumDays];
+        Week mWeek;
+        AppWidgetManager mAppWidgetManager;
+        int mAppWidgetId;
+
+        WidgetData(Context context)
+        {
+            Log.d(TAG, "ctor");
+
+            mMainView = new RemoteViews(context.getPackageName(), R.layout.widget);
+
+            for(int i=0;i<7;i++)
+            {
+                RemoteViews dayView = new RemoteViews(context.getPackageName(), R.layout.day_fragment);
+
+                mMainView.addView(R.id.widget_layout, dayView);
+                mDayViews[i] = dayView;
+            }
+        }
+
+        public void CreateWeek(Context context, AppWidgetManager appWidgetManager, int id)
+        {
+            Log.d(TAG, "CreateWeek");
+
+            // TODO: this should be moved somewhere it can be shared
+            Calendar startTime = Calendar.getInstance();
+            startTime.setTime(new Date());
+            startTime.set(Calendar.HOUR_OF_DAY, 0);
+            startTime.set(Calendar.MINUTE, 0);
+            startTime.set(Calendar.SECOND, 0);
+            startTime.set(Calendar.MILLISECOND, 0);
+
+            mWeek = new Week(context, startTime, this);
+            mAppWidgetManager = appWidgetManager;
+            mAppWidgetId = id;
+        }
+
+        public void Process(Day[] days)
+        {
+            Log.d(TAG, "Process");
+
+            for(int dayIndex = 0; dayIndex < 7; ++dayIndex)
+            {
+                RemoteViews dayView = mDayViews[dayIndex];
+                Day day = days[dayIndex];
+
+                dayView.setTextViewText(R.id.dow, day.mDOW);
+                dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
+
+                int eventIDs[] =
+                {
+                    R.id.event1,
+                    R.id.event2,
+                    R.id.event3,
+                    R.id.event4,
+                };
+
+                for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
+                {
+                    String text = day.mRows[rowIndex];
+                    int visiblity = (text != null) ? View.VISIBLE : View.INVISIBLE;
+
+                    dayView.setTextViewText(eventIDs[rowIndex], text);
+                    dayView.setViewVisibility(eventIDs[rowIndex], visiblity);
+                }
+            }
+
+            // Instruct the widget manager to update the widget
+            mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
+        }
+    }
+
+    // lookup map
+    static HashMap<Integer, WidgetData> mWidgetData = new HashMap<Integer, WidgetData>();
+
+    // updater
+    static void updateAppWidget(
+            Context context,
+            AppWidgetManager appWidgetManager,
+            int appWidgetId)
     {
         Log.d(TAG, "updateAppWidget");
 
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-
-        for(int i=0;i<7;i++)
+        // setup data, if it's not done already
+        // TODO: fiddle with update frequency and see what happens here
+        WidgetData data = mWidgetData.get(new Integer(appWidgetId));
+        if (data == null)
         {
-            RemoteViews dayView = new RemoteViews(context.getPackageName(), R.layout.day_fragment);
-            dayView.setTextViewText(R.id.dow, "HELLO");
-            dayView.setTextViewText(R.id.dom, Integer.toString(i));
-            dayView.setTextViewText(R.id.event1, "event1");
-            dayView.setTextViewText(R.id.event2, "event2");
-
-            views.addView(R.id.widget_layout, dayView);
+            // TODO: sooooo, what cleans this up?
+            data = new WidgetData(context);
+            mWidgetData.put(new Integer(appWidgetId), data);
         }
 
-        // Instruct the widget manager to update the widget
-        appWidgetManager.updateAppWidget(appWidgetId, views);
+        // run create week, this will do some work and ultimately
+        // call appWidgetManager.updateAppWidget
+        data.CreateWeek(context, appWidgetManager, appWidgetId);
+
+        // TODO: hook up on-click to launch (a) calendar
+        // TODO: we need to add a background too
     }
 
     @Override

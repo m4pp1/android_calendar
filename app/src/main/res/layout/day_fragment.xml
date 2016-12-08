@@ -9,8 +9,7 @@
     android:paddingRight="4dp"
     android:paddingTop="4dp"
     android:orientation="vertical"
-    android:background="@drawable/custom_border"
-    tools:context="com.example.mappy.myfirstapp.DayFragment">
+    android:background="@drawable/custom_border">
 
     <TextView android:id="@+id/dow"
         android:layout_width="match_parent"
