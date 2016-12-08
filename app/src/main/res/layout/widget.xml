@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- avoid using 'fragment' items as i think this breaks widgets -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+      android:id="@+id/widget_layout"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:orientation="horizontal">
+
+    <!-- this is going to work, but is shit
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                  xmlns:tools="http://schemas.android.com/tools"
+                  android:layout_weight="1"
+                  android:layout_width="0dp"
+                  android:layout_height="fill_parent"
+                  android:paddingBottom="4dp"
+                  android:paddingLeft="4dp"
+                  android:paddingRight="4dp"
+                  android:paddingTop="4dp"
+                  android:orientation="vertical"
+                  android:background="@drawable/custom_border"
+                  tools:context="com.example.mappy.myfirstapp.DayFragment">
+
+        <TextView android:id="@+id/dow1"
+                  android:layout_width="match_parent"
+                  android:layout_height="16dp"
+                  android:hint="Mon" />
+
+        <TextView android:id="@+id/dom1"
+                  android:layout_width="match_parent"
+                  android:layout_height="30dp"
+                  android:hint="1"
+                  android:textSize="25sp"
+                  android:textStyle="bold" />
+
+        <include android:id="@+id/day1event1" layout="@layout/day_fragment_event" />
+        <include android:id="@+id/day1event2" layout="@layout/day_fragment_event" />
+        <include android:id="@+id/day1event3" layout="@layout/day_fragment_event" />
+        <include android:id="@+id/day1event4" layout="@layout/day_fragment_event" />
+
+    </LinearLayout>
+
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                  xmlns:tools="http://schemas.android.com/tools"
+                  android:layout_weight="1"
+                  android:layout_width="0dp"
+                  android:layout_height="fill_parent"
+                  android:paddingBottom="4dp"
+                  android:paddingLeft="4dp"
+                  android:paddingRight="4dp"
+                  android:paddingTop="4dp"
+                  android:orientation="vertical"
+                  android:background="@drawable/custom_border"
+                  tools:context="com.example.mappy.myfirstapp.DayFragment">
+
+        <TextView android:id="@+id/dow2"
+                  android:layout_width="match_parent"
+                  android:layout_height="16dp"
+                  android:hint="Mon" />
+
+        <TextView android:id="@+id/dom2"
+                  android:layout_width="match_parent"
+                  android:layout_height="30dp"
+                  android:hint="1"
+                  android:textSize="25sp"
+                  android:textStyle="bold" />
+
+        <include android:id="@+id/day2event1" layout="@layout/day_fragment_event" />
+        <include android:id="@+id/day2event2" layout="@layout/day_fragment_event" />
+        <include android:id="@+id/day2event3" layout="@layout/day_fragment_event" />
+        <include android:id="@+id/day2event4" layout="@layout/day_fragment_event" />
+    </LinearLayout>
+    -->
+
+
+    <!--
+    <include android:id="@+id/day1"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
+
+    <include android:id="@+id/day2"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
+
+    <include android:id="@+id/day3"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
+
+    <include android:id="@+id/day4"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
+
+    <include android:id="@+id/day5"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
+
+    <include android:id="@+id/day6"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
+
+    <include android:id="@+id/day7"
+             android:layout_weight="1"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             layout="@layout/day_fragment" />
+    -->
+
+</LinearLayout>
