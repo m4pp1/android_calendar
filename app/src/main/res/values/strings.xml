@@ -1,8 +1,10 @@
 <resources>
-    <string name="app_name">My First App</string>
+    <string name="app_name">Mappy\'s Calendar</string>
+    <!--
     <string name="edit_message">Enter a message</string>
     <string name="button_send">Send</string>
     <string name="text_prefix">Hello </string>
     <string name="appwidget_text">EXAMPLE</string>
     <string name="add_widget">Add widget</string>
+    -->
 </resources>
