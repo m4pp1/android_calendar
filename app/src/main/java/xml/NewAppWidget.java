@@ -116,12 +116,12 @@ public class NewAppWidget
 
         // setup data, if it's not done already
         // TODO: fiddle with update frequency and see what happens here
-        WidgetData data = mWidgetData.get(new Integer(appWidgetId));
+        WidgetData data = mWidgetData.get(Integer.valueOf(appWidgetId));
         if (data == null)
         {
             // TODO: sooooo, what cleans this up?
             data = new WidgetData(context);
-            mWidgetData.put(new Integer(appWidgetId), data);
+            mWidgetData.put(Integer.valueOf(appWidgetId), data);
         }
 
         // run create week, this will do some work and ultimately

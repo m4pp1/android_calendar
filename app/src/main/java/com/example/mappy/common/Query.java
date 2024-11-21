@@ -1,8 +1,8 @@
 package com.example.mappy.common;
 
 import android.content.Context;
-import android.content.CursorLoader;
-import android.content.Loader;
+import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
 import android.database.Cursor;
 import android.provider.CalendarContract;
 import android.util.Log;
@@ -20,7 +20,7 @@ class Query
     //extends FragmentActivity // needed to catch onRequestPermissionsResult
     //extends AppCompatActivity
     //implements LoaderManager.LoaderCallbacks<Cursor>
-    implements CursorLoader.OnLoadCompleteListener<Cursor>
+    implements Loader.OnLoadCompleteListener<Cursor>
 {
     //
     // public interface
