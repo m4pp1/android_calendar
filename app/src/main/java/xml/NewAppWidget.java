@@ -63,9 +63,10 @@ public class NewAppWidget
             startTime.set(Calendar.SECOND, 0);
             startTime.set(Calendar.MILLISECOND, 0);
 
-            mWeek = new Week(context, startTime, this);
             mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
+
+            mWeek = new Week(context, startTime, this);
         }
 
         public void Process(Day[] days)

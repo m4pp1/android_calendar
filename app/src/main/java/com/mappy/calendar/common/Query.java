@@ -1,8 +1,12 @@
 package com.mappy.calendar.common;
 
 import android.content.Context;
+
+import androidx.core.content.ContextCompat;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
+
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.provider.CalendarContract;
 import android.util.Log;
@@ -17,9 +21,6 @@ import com.mappy.calendar.application.R;
  */
 
 class Query
-    //extends FragmentActivity // needed to catch onRequestPermissionsResult
-    //extends AppCompatActivity
-    //implements LoaderManager.LoaderCallbacks<Cursor>
     implements Loader.OnLoadCompleteListener<Cursor>
 {
     //
@@ -38,10 +39,35 @@ class Query
         mEnd = end;
         mResultsHandler = resultsHandler;
 
-        // TODO: we've lost all the permission stuff, as i couldn't figure out how to do it without an Activity
-        // http://stackoverflow.com/questions/32292675/how-to-request-permissions-from-a-service-in-android-marshmallow
-        // has a couple of good ideas
-        LoadEvents();
+        if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
+        {
+            // if we've got here, likely we're a widget and the permissions haven't
+            // been accepted through the main app (where it's much simpler to do so,
+            // because it has an activity)
+            // create a garbage event so we have something to show
+            String texts[] =
+            {
+                "no", "perms", "launch", "main", "app", "to", "fix"
+            };
+
+            Results results = new Results();
+            long dayLength = 24 * 60 * 60 * 1000;
+            for(String text : texts)
+            {
+                Results.Event event = new Results.Event();
+                event.start = start;
+                event.end = start + dayLength - 2; // -2 is sus
+                event.title = text;
+                results.events.add(event);
+                start += dayLength;
+            }
+
+            mResultsHandler.ProcessResults(results);
+        }
+        else
+        {
+            LoadEvents();
+        }
     }
 
     //
@@ -50,8 +76,6 @@ class Query
 
     private static final String TAG = Query.class.getName();
 
-    // permissions
-    private static final int MY_PERMISSIONS_REQUEST_READ_CONTACTS = 0;
     private static final int MY_LOADER_ID = 0;
 
     // private data

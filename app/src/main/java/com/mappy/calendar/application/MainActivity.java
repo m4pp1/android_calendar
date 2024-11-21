@@ -1,13 +1,21 @@
 package com.mappy.calendar.application;
 
+import android.Manifest;
 import android.content.ContentUris;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;//import android.support.v4.app.FragmentActivity;
 //import android.app.LoaderManager;//import android.support.v4.app.LoaderManager;
+import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -41,6 +49,11 @@ public class MainActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        CheckPermissions();
+    }
+
+    private void LetsGo()
+    {
         // create week (and start its query)
         Week week = new Week(getApplicationContext(), GetTodayStart(), this);
 
@@ -101,6 +114,8 @@ public class MainActivity
 
     private void OnWindowClick()
     {
+        Log.d(TAG, "OnWindowClick");
+
         Calendar currTime = Calendar.getInstance();
         long startMillis = currTime.getTimeInMillis();
 
@@ -112,5 +127,62 @@ public class MainActivity
         Intent intent = new Intent(Intent.ACTION_VIEW)
                 .setData(builder.build());
         startActivity(intent);
+    }
+
+    //
+    // Permissions
+    //
+
+    private static final int RC_READ_CALENDAR = 0;
+
+    private void CheckPermissions()
+    {
+        Log.d(TAG, "CheckPermissions");
+
+        if (ContextCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
+        {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_CALENDAR}, RC_READ_CALENDAR);
+        }
+        else
+        {
+            LetsGo();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults)
+    {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        Log.d(TAG, "onRequestPermissionsResult");
+
+        switch (requestCode)
+        {
+            case RC_READ_CALENDAR:
+            {
+                // If request is cancelled, the result arrays are empty.
+                if (grantResults.length > 0 && grantResults[0] != PackageManager.PERMISSION_GRANTED)
+                {
+                    ShowPermissionsMessage();
+                    break;
+                }
+                // falls through, i've forgotten if this is intentional or not ;P
+            }
+            default:
+                // back to CheckPermissions() to see if anything else is required
+                CheckPermissions();
+        }
+    }
+
+    public void ShowPermissionsMessage()
+    {
+        Log.d(TAG, "ShowPermissionsMessage");
+
+        /*
+        textPermissions.setVisibility(View.VISIBLE);
+        buttonPermissions.setVisibility(View.VISIBLE);
+
+        listView.setVisibility(View.INVISIBLE);
+        */
     }
 }

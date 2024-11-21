@@ -11,6 +11,8 @@ import android.content.Context;
 public class Week
     implements Query.ResultsHandler
 {
+    private static final String TAG = Week.class.getName();
+
     //
     // public interface
     //
