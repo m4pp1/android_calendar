@@ -3,8 +3,6 @@ package com.example.mappy.common;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import android.content.Context;
-import static junit.framework.Assert.assertTrue;
-import static junit.framework.Assert.fail;
 
 /**
  * Created by mappy on 08/12/2016.
@@ -95,7 +93,7 @@ public class Week
                 return day;
         }
 
-        fail("event couldn't be matched to a day");
+        //fail("event couldn't be matched to a day");
         return -1;
     }
 
