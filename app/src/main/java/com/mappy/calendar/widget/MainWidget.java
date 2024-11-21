@@ -1,4 +1,4 @@
-package xml;
+package com.mappy.calendar.widget;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -21,10 +21,10 @@ import java.util.HashMap;
 /**
  * Implementation of App Widget functionality.
  */
-public class NewAppWidget
+public class MainWidget
     extends AppWidgetProvider
 {
-    private static final String TAG = NewAppWidget.class.getName();
+    private static final String TAG = MainWidget.class.getName();
 
     // data to keep per id
     private static class WidgetData
