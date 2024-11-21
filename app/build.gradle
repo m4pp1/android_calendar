@@ -8,7 +8,7 @@ repositories { // thanks https://docs.gradle.org/current/samples/sample_building
 android {
     compileSdkVersion 33
     defaultConfig {
-        applicationId "com.mappy.calendar.application"
+        applicationId "com.mappy.calendar"
         minSdkVersion 21
         targetSdkVersion 28
         versionCode 1
