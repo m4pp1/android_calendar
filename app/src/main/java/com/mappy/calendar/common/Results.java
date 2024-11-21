@@ -1,4 +1,4 @@
-package com.example.mappy.common;
+package com.mappy.calendar.common;
 
 import java.util.ArrayList;
 

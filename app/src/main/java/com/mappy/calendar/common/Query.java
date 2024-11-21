@@ -1,4 +1,4 @@
-package com.example.mappy.common;
+package com.mappy.calendar.common;
 
 import android.content.Context;
 import androidx.loader.content.CursorLoader;
@@ -7,7 +7,7 @@ import android.database.Cursor;
 import android.provider.CalendarContract;
 import android.util.Log;
 
-import com.example.mappy.myfirstapp.R;
+import com.mappy.calendar.application.R;
 
 /**
  * Created by mappy on 08/12/2016.

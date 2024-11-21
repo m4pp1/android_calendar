@@ -10,9 +10,9 @@ import android.view.ViewGroup;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 
-import com.example.mappy.common.Day;
-import com.example.mappy.common.Week;
-import com.example.mappy.myfirstapp.R;
+import com.mappy.calendar.common.Day;
+import com.mappy.calendar.common.Week;
+import com.mappy.calendar.application.R;
 
 import java.util.Calendar;
 import java.util.Date;
