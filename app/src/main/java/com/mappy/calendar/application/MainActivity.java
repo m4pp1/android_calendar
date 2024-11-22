@@ -55,7 +55,7 @@ public class MainActivity
     private void LetsGo()
     {
         // create week (and start its query)
-        Week week = new Week(getApplicationContext(), GetTodayStart(), this);
+        Week week = new Week(getApplicationContext(), Week.GetTodayStart(), this);
 
         // install click handler
         LinearLayout root = (LinearLayout)findViewById(R.id.main_layout);
@@ -67,17 +67,6 @@ public class MainActivity
                 OnWindowClick();
             }
         });
-    }
-
-    private Calendar GetTodayStart()
-    {
-        Calendar startTime = Calendar.getInstance();
-        startTime.setTime(new Date());
-        startTime.set(Calendar.HOUR_OF_DAY, 0);
-        startTime.set(Calendar.MINUTE, 0);
-        startTime.set(Calendar.SECOND, 0);
-        startTime.set(Calendar.MILLISECOND, 0);
-        return startTime;
     }
 
     public void Process(Day[] days)

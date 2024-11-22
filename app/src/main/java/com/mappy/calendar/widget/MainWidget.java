@@ -55,18 +55,10 @@ public class MainWidget
         {
             Log.d(TAG, "CreateWeek");
 
-            // TODO: this should be moved somewhere it can be shared
-            Calendar startTime = Calendar.getInstance();
-            startTime.setTime(new Date());
-            startTime.set(Calendar.HOUR_OF_DAY, 0);
-            startTime.set(Calendar.MINUTE, 0);
-            startTime.set(Calendar.SECOND, 0);
-            startTime.set(Calendar.MILLISECOND, 0);
-
             mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
 
-            mWeek = new Week(context, startTime, this);
+            mWeek = new Week(context, Week.GetTodayStart(), this);
         }
 
         public void Process(Day[] days)

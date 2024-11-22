@@ -2,6 +2,8 @@ package com.mappy.calendar.common;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+
 import android.content.Context;
 
 /**
@@ -23,6 +25,17 @@ public class Week
     }
 
     public static final int NumDays = 7;
+
+    public static Calendar GetTodayStart()
+    {
+        Calendar startTime = Calendar.getInstance();
+        startTime.setTime(new Date());
+        startTime.set(Calendar.HOUR_OF_DAY, 0);
+        startTime.set(Calendar.MINUTE, 0);
+        startTime.set(Calendar.SECOND, 0);
+        startTime.set(Calendar.MILLISECOND, 0);
+        return startTime;
+    }
 
     public Week(Context context, Calendar start, Handler handler)
     {
