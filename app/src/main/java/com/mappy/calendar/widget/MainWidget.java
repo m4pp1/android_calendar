@@ -1,8 +1,13 @@
 package com.mappy.calendar.widget;
 
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ContentUris;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.CalendarContract;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -49,6 +54,8 @@ public class MainWidget
                 mMainView.addView(R.id.widget_layout, dayView);
                 mDayViews[i] = dayView;
             }
+
+            SetClickIntent(context, 0);
         }
 
         public void CreateWeek(Context context, AppWidgetManager appWidgetManager, int id)
@@ -59,6 +66,9 @@ public class MainWidget
             mAppWidgetId = id;
 
             mWeek = new Week(context, Week.GetTodayStart(), this);
+
+            // update the click intent from the current time
+            SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT);
         }
 
         public void Process(Day[] days)
@@ -93,6 +103,20 @@ public class MainWidget
 
             // Instruct the widget manager to update the widget
             mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
+        }
+
+        void SetClickIntent(Context context, int flags)
+        {
+            // possibly we could change it so if we don't have calendar permissions
+            // this triggers configure behaviour
+            Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon();
+            builder.appendPath("time");
+            ContentUris.appendId(builder, Calendar.getInstance().getTimeInMillis());
+
+            Intent intent = new Intent(Intent.ACTION_VIEW)
+                    .setData(builder.build());
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags);
+            mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
         }
     }
 
