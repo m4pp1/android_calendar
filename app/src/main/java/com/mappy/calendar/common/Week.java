@@ -44,7 +44,7 @@ public class Week
 
         Calendar end = (Calendar) start.clone();
         end.add(Calendar.DATE, 1);
-        end.add(Calendar.MILLISECOND, -1);
+        //end.add(Calendar.MILLISECOND, -1);
 
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
@@ -80,6 +80,9 @@ public class Week
         for(Results.Event event : results.events)
         {
             int firstDay = GetFirstDayForEvent(event.start);
+            if (firstDay == -1)
+                continue;
+
             int lastDay = GetLastDayForEvent(firstDay, event.end);
 
             int row = FindRowForEvent(firstDay, lastDay);
@@ -105,7 +108,7 @@ public class Week
     {
         for(int day = 0; day < NumDays; ++day)
         {
-            if (eventStart <= mDays[day].mEnd)
+            if (eventStart < mDays[day].mEnd)
                 return day;
         }
 
@@ -117,7 +120,7 @@ public class Week
     {
         for(int day = startDay; day < NumDays; ++day)
         {
-            if (eventEnd < mDays[day].mEnd)
+            if (eventEnd <= mDays[day].mEnd)
                 return day;
         }
 

@@ -131,7 +131,7 @@ class Query
             long calID = data.getLong(0);
             String title = data.getString(1);
             String startString = data.getString(2);
-            String endString = data.getString(3);
+            String endString = data.getString(3); // beware 'inclusive' end dates
 
             // Do something with the values...
             Log.d(TAG, "- " + title + " " + startString + ".." + endString);
