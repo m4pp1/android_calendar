@@ -1,11 +1,20 @@
 <resources>
 
+    <attr name="backgroundRadius" format="dimension" />
+
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
         <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+
+        <item name="android:colorBackground">@color/colorMyBackground</item>
+        <item name="android:colorForeground">@color/colorMyText</item>
+        <item name="android:textColor">@color/colorMyText</item>
+        <item name="android:textColorSecondary">@color/colorMyText</item>
+
+        <item name="backgroundRadius">@dimen/my_background_radius_dimen</item>
     </style>
 
 </resources>

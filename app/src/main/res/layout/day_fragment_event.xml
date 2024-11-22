@@ -3,7 +3,6 @@
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/event"
     android:layout_width="match_parent"
-    android:layout_height="12dp"
+    android:layout_height="16dp"
     android:hint="@string/event_hint_text"
-    android:textColorHint="#546E7A"
-    android:textSize="11sp" />
+    android:textSize="12dp" />

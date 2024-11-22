@@ -6,9 +6,9 @@
     android:layout_weight="1"
     android:background="@drawable/custom_border"
     android:orientation="vertical"
-    android:paddingLeft="1dp"
+    android:paddingLeft="2dp"
     android:paddingTop="1dp"
-    android:paddingRight="1dp"
+    android:paddingRight="2dp"
     android:paddingBottom="1dp">
 
     <LinearLayout
@@ -23,7 +23,7 @@
             android:layout_weight="1.5"
             android:hint="@string/dow_hint_text"
             android:paddingTop="3dp"
-            android:textSize="17sp" />
+            android:textSize="17dp" />
 
         <TextView
             android:id="@+id/dom"
@@ -33,7 +33,7 @@
             android:hint="@string/dom_hint_text"
             android:paddingTop="3dp"
             android:textAlignment="textEnd"
-            android:textSize="17sp" />
+            android:textSize="17dp" />
 
     </LinearLayout>
 

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- avoid using 'fragment' items as i think this breaks widgets -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-      android:id="@+id/widget_layout"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:orientation="horizontal">
+    android:id="@+id/widget_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@color/colorMyBackground"
+    android:clipToOutline="false"
+    android:theme="@style/AppTheme">
 
     <!-- note: i can't #include the items here as i couldn't figure out how to look them up
          so instead the days are added in code -->
