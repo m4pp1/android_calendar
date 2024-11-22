@@ -7,4 +7,9 @@
     <string name="appwidget_text">EXAMPLE</string>
     <string name="add_widget">Add widget</string>
     -->
+
+    <string name="dow_hint_text">Mon</string>
+    <string name="dom_hint_text">12</string>
+    <string name="event_hint_text">Event 1</string>
+
 </resources>

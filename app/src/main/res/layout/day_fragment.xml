@@ -11,15 +11,17 @@
     android:orientation="vertical"
     android:background="@drawable/custom_border">
 
-    <TextView android:id="@+id/dow"
+    <TextView
+        android:id="@+id/dow"
         android:layout_width="match_parent"
         android:layout_height="16dp"
-        android:hint="Mon" />
+        android:hint="@string/dow_hint_text" />
 
-    <TextView android:id="@+id/dom"
+    <TextView
+        android:id="@+id/dom"
         android:layout_width="match_parent"
         android:layout_height="30dp"
-        android:hint="1"
+        android:hint="@string/dom_hint_text"
         android:textSize="25sp"
         android:textStyle="bold" />
 

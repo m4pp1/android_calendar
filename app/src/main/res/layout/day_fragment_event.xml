@@ -4,6 +4,6 @@
     android:id="@+id/event"
     android:layout_width="match_parent"
     android:layout_height="12dp"
-    android:textSize="10sp"
-    android:inputType="text"
-    android:hint="Event 1 long name oh my" />
+    android:hint="@string/event_hint_text"
+    android:textColorHint="#546E7A"
+    android:textSize="11sp" />
