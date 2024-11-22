@@ -4,7 +4,7 @@
                     android:initialKeyguardLayout="@layout/activity_main"
                     android:initialLayout="@layout/activity_main"
                     android:minHeight="40dp"
-                    android:minWidth="250dp"
+                    android:minWidth="320dp"
                     android:previewImage="@drawable/appwidget_preview"
                     android:resizeMode="horizontal"
                     android:updatePeriodMillis="86400000"

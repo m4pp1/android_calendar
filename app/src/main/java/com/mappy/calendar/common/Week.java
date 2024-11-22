@@ -34,6 +34,7 @@ public class Week
         startTime.set(Calendar.MINUTE, 0);
         startTime.set(Calendar.SECOND, 0);
         startTime.set(Calendar.MILLISECOND, 0);
+        //startTime.add(Calendar.DAY_OF_YEAR, 2); // debug
         return startTime;
     }
 

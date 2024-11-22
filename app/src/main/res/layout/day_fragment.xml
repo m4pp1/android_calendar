@@ -1,34 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_weight="1"
-    android:layout_width="0dp"
+    android:layout_width="64dp"
     android:layout_height="fill_parent"
-    android:paddingBottom="4dp"
-    android:paddingLeft="4dp"
-    android:paddingRight="4dp"
-    android:paddingTop="4dp"
+    android:layout_weight="1"
+    android:background="@drawable/custom_border"
     android:orientation="vertical"
-    android:background="@drawable/custom_border">
+    android:paddingLeft="1dp"
+    android:paddingTop="1dp"
+    android:paddingRight="1dp"
+    android:paddingBottom="1dp">
 
-    <TextView
-        android:id="@+id/dow"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="16dp"
-        android:hint="@string/dow_hint_text" />
+        android:layout_height="26dp"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/dom"
-        android:layout_width="match_parent"
-        android:layout_height="30dp"
-        android:hint="@string/dom_hint_text"
-        android:textSize="25sp"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/dow"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.5"
+            android:hint="@string/dow_hint_text"
+            android:paddingTop="3dp"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/dom"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:hint="@string/dom_hint_text"
+            android:paddingTop="3dp"
+            android:textAlignment="textEnd"
+            android:textSize="17sp" />
+
+    </LinearLayout>
 
     <!-- https://developer.android.com/training/improving-layouts/reusing-layouts.html -->
-    <include android:id="@+id/event1" layout="@layout/day_fragment_event" />
-    <include android:id="@+id/event2" layout="@layout/day_fragment_event" />
-    <include android:id="@+id/event3" layout="@layout/day_fragment_event" />
-    <include android:id="@+id/event4" layout="@layout/day_fragment_event" />
+
+    <include
+        android:id="@+id/event1"
+        layout="@layout/day_fragment_event" />
+
+    <include
+        android:id="@+id/event2"
+        layout="@layout/day_fragment_event" />
+
+    <include
+        android:id="@+id/event3"
+        layout="@layout/day_fragment_event" />
+
+    <include
+        android:id="@+id/event4"
+        layout="@layout/day_fragment_event" />
 
 </LinearLayout>
