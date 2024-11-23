@@ -12,6 +12,7 @@ class Results
     {
         long    start;
         long    end;
+        long    id;
         String  title;
     };
 

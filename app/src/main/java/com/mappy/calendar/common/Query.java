@@ -149,6 +149,7 @@ class Query
             Log.d(TAG, "- " + startString + ".." + endString + " " + title);
 
             Results.Event event = new Results.Event();
+            event.id = eventId;
             event.start = Long.parseLong(startString);
             event.end = Long.parseLong(endString);
             event.title = title;

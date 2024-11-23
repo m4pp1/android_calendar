@@ -3,6 +3,7 @@ package com.mappy.calendar.common;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 
 import android.content.Context;
 
@@ -55,41 +56,40 @@ public class Week
                 end.getTimeInMillis(),
                 dayFormat.format(start.getTime()),
                 start.get(Calendar.DAY_OF_MONTH));
+            mDays[dayIndex] = day;
+
+            new Query(context,
+                day.mStart,
+                day.mEnd,
+                this,
+                dayIndex);
 
             start.add(Calendar.DATE, 1);
             end.add(Calendar.DATE, 1);
-
-            mDays[dayIndex] = day;
-
-            new Query(context, day.mStart, day.mEnd, this, dayIndex);
         }
     }
 
     public void ProcessResults(Results results, int resultsParam)
     {
+        // set mDayResults[dayIndex]
         int dayIndex = resultsParam;
         assert(dayIndex < NumDays);
 
-        Day day = mDays[dayIndex];
-        assert(!day.mGotResults);
-        day.mGotResults = true;
-
-        // populate mDays[].mRows[]
-        int rowIndex = 0;
-        for(Results.Event event : results.events)
-        {
-            day.mRows[rowIndex++] = event.title;
-        }
+        assert(mDayResults[dayIndex] == null);
+        mDayResults[dayIndex] = results;
 
         // received all data?
-        Boolean done = true;
-        for(Day dayIter : mDays)
-            if (dayIter.mGotResults == false)
+        boolean done = true;
+        for(Results iterResult : mDayResults)
+            if (iterResult == null)
                 done = false;
 
         // pass data back to handler
         if (done)
+        {
+            FillRows();
             mHandler.Process(mDays);
+        }
     }
 
     //
@@ -98,28 +98,53 @@ public class Week
 
     private Day mDays[] = new Day[NumDays];
     private Handler mHandler;
+    private Results mDayResults[] = new Results[NumDays];
 
-    private int GetFirstDayForEvent(long eventStart)
+    private void FillRows()
     {
-        for(int day = 0; day < NumDays; ++day)
+        // build hashmap
+        class UnscopedEvent
         {
-            if (eventStart < mDays[day].mEnd)
-                return day;
+            int firstDay, lastDay;
+            String title;
+        };
+        HashMap<Long, UnscopedEvent> unscopedEventHashMap = new HashMap<>();
+
+        for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
+        {
+            Results results = mDayResults[dayIndex];
+            for(Results.Event event : results.events)
+            {
+                if (!unscopedEventHashMap.containsKey(event.id))
+                {
+                    UnscopedEvent unscopedEvent = new UnscopedEvent();
+                    unscopedEvent.firstDay = dayIndex;
+                    unscopedEvent.lastDay = dayIndex;
+                    unscopedEvent.title = event.title;
+                    unscopedEventHashMap.put(event.id, unscopedEvent);
+                }
+                else
+                {
+                    UnscopedEvent unscopedEvent =unscopedEventHashMap.get(event.id);
+                    unscopedEvent.firstDay = Math.min(unscopedEvent.firstDay, dayIndex);
+                    unscopedEvent.lastDay = Math.max(unscopedEvent.lastDay, dayIndex);
+                }
+            }
         }
 
-        //fail("event couldn't be matched to a day");
-        return -1;
-    }
-
-    private int GetLastDayForEvent(int startDay, long eventEnd)
-    {
-        for(int day = startDay; day < NumDays; ++day)
+        // iterate hashmap, populating mDays[].mRows[]
+        // since this is a hashmap, the iteration order is a little odd
+        for(HashMap.Entry<Long, UnscopedEvent> entry : unscopedEventHashMap.entrySet())
         {
-            if (eventEnd <= mDays[day].mEnd)
-                return day;
-        }
+            UnscopedEvent unscopedEvent = entry.getValue();
+            int firstDay = unscopedEvent.firstDay;
+            int lastDay = unscopedEvent.lastDay;
 
-        return NumDays - 1;
+            int rowIndex = FindRowForEvent(firstDay, lastDay);
+
+            if (rowIndex != -1)
+                SetRowData(firstDay, lastDay, rowIndex, unscopedEvent.title);
+        }
     }
 
     private int FindRowForEvent(int firstDay, int lastDay)
