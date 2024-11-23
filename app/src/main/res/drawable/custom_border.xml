@@ -14,9 +14,7 @@
         android:width="1dp"
         android:color="#CCCCCC"/>
 
-    <!-- or colorMyBackground
     <solid
-        android:color='@android:color/black'/>
-        -->
+        android:color='@color/colorMyBackground'/>
     <solid/>
 </shape>
