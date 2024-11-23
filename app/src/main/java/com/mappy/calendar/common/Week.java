@@ -60,40 +60,36 @@ public class Week
             end.add(Calendar.DATE, 1);
 
             mDays[dayIndex] = day;
-        }
 
-        mQuery = new Query(
-            context,
-            mDays[0].mStart,
-            mDays[NumDays - 1].mEnd,
-            this);
+            new Query(context, day.mStart, day.mEnd, this, dayIndex);
+        }
     }
 
-    public void ProcessResults(Results results)
+    public void ProcessResults(Results results, int resultsParam)
     {
-        // always clear out the rows when we get a new set of data
-        // as the query might be re-triggered
-        for(int day = 0; day < NumDays; ++day)
-            mDays[day].ClearRows();
+        int dayIndex = resultsParam;
+        assert(dayIndex < NumDays);
+
+        Day day = mDays[dayIndex];
+        assert(!day.mGotResults);
+        day.mGotResults = true;
 
         // populate mDays[].mRows[]
+        int rowIndex = 0;
         for(Results.Event event : results.events)
         {
-            int firstDay = GetFirstDayForEvent(event.start);
-            if (firstDay == -1)
-                continue;
-
-            int lastDay = GetLastDayForEvent(firstDay, event.end);
-
-            int row = FindRowForEvent(firstDay, lastDay);
-            if (row != -1)
-            {
-                SetRowData(firstDay, lastDay, row, event.title);
-            }
+            day.mRows[rowIndex++] = event.title;
         }
 
+        // received all data?
+        Boolean done = true;
+        for(Day dayIter : mDays)
+            if (dayIter.mGotResults == false)
+                done = false;
+
         // pass data back to handler
-        mHandler.Process(mDays);
+        if (done)
+            mHandler.Process(mDays);
     }
 
     //
@@ -101,7 +97,6 @@ public class Week
     //
 
     private Day mDays[] = new Day[NumDays];
-    private Query mQuery;
     private Handler mHandler;
 
     private int GetFirstDayForEvent(long eventStart)

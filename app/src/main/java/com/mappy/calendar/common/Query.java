@@ -1,5 +1,6 @@
 package com.mappy.calendar.common;
 
+import android.content.ContentUris;
 import android.content.Context;
 
 import androidx.core.content.ContextCompat;
@@ -8,6 +9,7 @@ import androidx.loader.content.Loader;
 
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.net.Uri;
 import android.provider.CalendarContract;
 import android.util.Log;
 
@@ -29,15 +31,16 @@ class Query
 
     public interface ResultsHandler
     {
-        public void ProcessResults(Results results);
+        public void ProcessResults(Results results, int param);
     }
 
-    public Query(Context context, long start, long end, ResultsHandler resultsHandler)
+    public Query(Context context, long start, long end, ResultsHandler resultsHandler, int resultsParam)
     {
         mContext = context;
         mStart = start;
         mEnd = end;
         mResultsHandler = resultsHandler;
+        mResultsParam = resultsParam;
 
         if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
         {
@@ -62,7 +65,7 @@ class Query
                 start += dayLength;
             }
 
-            mResultsHandler.ProcessResults(results);
+            mResultsHandler.ProcessResults(results, resultsParam);
         }
         else
         {
@@ -83,37 +86,46 @@ class Query
     private long mEnd;
     private Context mContext;
     private ResultsHandler mResultsHandler;
+    private int mResultsParam;
     CursorLoader mCursorLoader;
 
     private void LoadEvents()
     {
-        Log.d(TAG, "Querying calendar events from " + mStart + " to " + mEnd);
+        Log.d(TAG, "Q " + mStart + ".." + mEnd + "day " + mResultsParam + " send");
 
         // TODO: move this our and make ids for the returns rather than fetching by int index
         String[] EVENT_PROJECTION = new String[]{
                 //CalendarContract.Events.CALENDAR_ID,
-                CalendarContract.Events._ID,
-                CalendarContract.Events.TITLE,
+                CalendarContract.Instances.EVENT_ID,
+                CalendarContract.Instances.TITLE,
                 // DEBUG
-                CalendarContract.Events.DTSTART,
-                CalendarContract.Events.DTEND,
+                CalendarContract.Instances.BEGIN,
+                CalendarContract.Instances.END,
         };
 
         // or, CONTENT_BY_DAY_URI example here https://github.com/CyanogenMod/android_packages_apps_Calendar/blob/cm-12.0/src/com/android/calendar/Event.java#L307
         // find events which start before the end of today (ie. discard events which start after today)
         // and those which end before the start of today (ie. discard events which end before today)
         String selection = "(" +
-                "(" + CalendarContract.Events.DTSTART + " <= " + mEnd + ") AND " +
-                "(" + CalendarContract.Events.DTEND + " > " + mStart + ") AND " +
-                "(" + CalendarContract.Events.VISIBLE + " == " + "1))";
+                "(" + CalendarContract.Instances.BEGIN + " < " + mEnd + ") AND " +
+                "(" + CalendarContract.Instances.END + " > " + mStart + ") AND " +
+                "(" + CalendarContract.Instances.VISIBLE + " == " + "1))";
+
+        // thanks
+        // https://github.com/wmcmahan/react-native-calendar-events/issues/44 ->
+        // https://github.com/wmcmahan/react-native-calendar-events/commit/b537bec3f132b2609f80f412cc9bf49723cbda32#diff-b395991ef749315b3a7c6c7d25f5933858480d4764cac0d9869fff3c75a4ba54R164
+        Uri.Builder uriBuilder = CalendarContract.Instances.CONTENT_URI.buildUpon();
+        ContentUris.appendId(uriBuilder, mStart);
+        ContentUris.appendId(uriBuilder, mEnd);
+        Uri uri = uriBuilder.build();
 
         mCursorLoader = new CursorLoader(
                 mContext,
-                CalendarContract.Events.CONTENT_URI,
+                uri,
                 EVENT_PROJECTION,
                 selection,
                 null,
-                CalendarContract.Events.DTSTART + " ASC");
+                /*CalendarContract.Instances.BEGIN + " ASC"*/null);
         mCursorLoader.registerListener(MY_LOADER_ID, this);
         // also registerOnLoadCanceledListener?
         mCursorLoader.startLoading();
@@ -121,20 +133,20 @@ class Query
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
-        Log.d(TAG, "Query completed, processing Events");
+        Log.d(TAG, "Q " + mStart + ".." + mEnd + " day " + mResultsParam + " results");
 
         Results results = new Results();
 
         while (data.moveToNext())
         {
             // Get the field values
-            long calID = data.getLong(0);
+            long eventId = data.getLong(0);
             String title = data.getString(1);
             String startString = data.getString(2);
             String endString = data.getString(3); // beware 'inclusive' end dates
 
             // Do something with the values...
-            Log.d(TAG, "- " + title + " " + startString + ".." + endString);
+            Log.d(TAG, "- " + startString + ".." + endString + " " + title);
 
             Results.Event event = new Results.Event();
             event.start = Long.parseLong(startString);
@@ -144,8 +156,8 @@ class Query
             results.events.add(event);
         }
 
-        Log.d(TAG, "Done");
+        Log.d(TAG, "Q Done");
 
-        mResultsHandler.ProcessResults(results);
+        mResultsHandler.ProcessResults(results, mResultsParam);
     }
 }

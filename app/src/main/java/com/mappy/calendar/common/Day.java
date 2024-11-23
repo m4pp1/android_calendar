@@ -15,6 +15,7 @@ public class Day
     public String mDOW;
     public int mDOM;
     public String mRows[];
+    public Boolean mGotResults = false;
 
     Day(long start, long end, String dow, int dom)
     {
