@@ -4,7 +4,6 @@
     android:layout_width="64dp"
     android:layout_height="fill_parent"
     android:layout_weight="1"
-    android:background="@drawable/custom_border"
     android:orientation="vertical"
     android:paddingLeft="2dp"
     android:paddingTop="1dp"

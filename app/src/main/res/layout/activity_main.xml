@@ -6,6 +6,7 @@
     android:layout_height="80dp"
     android:baselineAligned="false"
     android:orientation="horizontal"
+    android:background="@drawable/custom_border"
     android:theme="@style/AppTheme">
 
     <include
@@ -15,12 +16,16 @@
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
+    <include layout="@layout/separator" android:layout_width="wrap_content" android:layout_height="match_parent"/>
+
     <include
         android:id="@+id/day2"
         layout="@layout/day_fragment"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1" />
+
+    <include layout="@layout/separator" android:layout_width="wrap_content" android:layout_height="match_parent"/>
 
     <include
         android:id="@+id/day3"
@@ -29,12 +34,16 @@
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
+    <include layout="@layout/separator" android:layout_width="wrap_content" android:layout_height="match_parent"/>
+
     <include
         android:id="@+id/day4"
         layout="@layout/day_fragment"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1" />
+
+    <include layout="@layout/separator" android:layout_width="wrap_content" android:layout_height="match_parent"/>
 
     <include
         android:id="@+id/day5"
@@ -43,12 +52,16 @@
         android:layout_height="match_parent"
         android:layout_weight="1" />
 
+    <include layout="@layout/separator" android:layout_width="wrap_content" android:layout_height="match_parent"/>
+
     <include
         android:id="@+id/day6"
         layout="@layout/day_fragment"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1" />
+
+    <include layout="@layout/separator" android:layout_width="wrap_content" android:layout_height="match_parent"/>
 
     <include
         android:id="@+id/day7"

@@ -2,17 +2,17 @@
 <!-- http://stackoverflow.com/questions/15111402/how-can-i-create-a-border-around-an-android-linearlayout -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners
-        android:radius="4dp"/>
+        android:radius="16dp"/>
 
     <padding
-        android:left="8dp"
-        android:right="8dp"
-        android:top="8dp"
-        android:bottom="8dp"/>
+        android:left="0dp"
+        android:right="0dp"
+        android:top="0dp"
+        android:bottom="0dp"/>
 
     <stroke
         android:width="1dp"
-        android:color="#CCCCCC"/>
+        android:color="@color/colorBorder"/>
 
     <solid
         android:color='@color/colorMyBackground'/>

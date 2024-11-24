@@ -45,14 +45,19 @@ public class MainWidget
         {
             Log.d(TAG, "ctor");
 
-            mMainView = new RemoteViews(context.getPackageName(), R.layout.widget);
+            String packageName = context.getPackageName();
+            mMainView = new RemoteViews(packageName, R.layout.widget);
+            int parentId = R.id.widget_layout;
 
-            for(int i=0;i<7;i++)
+            for(int i = 0; i < Week.NumDays; i++)
             {
-                RemoteViews dayView = new RemoteViews(context.getPackageName(), R.layout.day_fragment);
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.day_fragment);
 
-                mMainView.addView(R.id.widget_layout, dayView);
+                mMainView.addView(parentId, dayView);
                 mDayViews[i] = dayView;
+
+                if (i != Week.NumDays - 1)
+                    mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));
             }
 
             SetClickIntent(context, 0);
