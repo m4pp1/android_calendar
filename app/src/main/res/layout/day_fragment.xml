@@ -5,12 +5,12 @@
     android:layout_height="fill_parent"
     android:layout_weight="1"
     android:orientation="vertical"
-    android:paddingLeft="2dp"
+    android:paddingLeft="0dp"
+    android:paddingRight="0dp"
     android:paddingTop="1dp"
-    android:paddingRight="2dp"
     android:paddingBottom="1dp">
 
-    <!-- thanks: https://stackoverflow.com/questions/2099249/aligning-textviews-on-the-left-and-right-edges-in-android-layout -->
+    <!-- thanks: https://stackoverflow.com/questions/2099249/aligning-textviews-on-the-left-and-right-edges-in-android-layout
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="26dp"
@@ -34,25 +34,57 @@
             android:hint="@string/dom_hint_text"
             android:paddingTop="3dp"
             android:textSize="17dp" />
-
     </RelativeLayout>
+    -->
+
+    <TextView
+        android:id="@+id/dow"
+        android:layout_width="fill_parent"
+        android:layout_height="15dp"
+        android:hint="@string/dow_hint_text"
+        android:textAlignment="center"
+        android:textSize="13dp" />
+
+    <TextView
+        android:id="@+id/dom"
+        android:layout_width="fill_parent"
+        android:layout_height="20dp"
+        android:hint="@string/dom_hint_text"
+        android:textAlignment="center"
+        android:textSize="17dp" />
+
+    <LinearLayout
+        android:id="@+id/separator"
+        android:orientation="vertical"
+        android:layout_width="fill_parent"
+        android:layout_height="2dp"
+        android:background="@drawable/custom_separator"/>
 
     <!-- https://developer.android.com/training/improving-layouts/reusing-layouts.html -->
 
-    <include
-        android:id="@+id/event1"
-        layout="@layout/day_fragment_event" />
+    <LinearLayout
+        android:id="@+id/event_wrapper"
+        android:orientation="vertical"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp">
 
-    <include
-        android:id="@+id/event2"
-        layout="@layout/day_fragment_event" />
+        <include
+            android:id="@+id/event1"
+            layout="@layout/day_fragment_event" />
 
-    <include
-        android:id="@+id/event3"
-        layout="@layout/day_fragment_event" />
+        <include
+            android:id="@+id/event2"
+            layout="@layout/day_fragment_event" />
 
-    <include
-        android:id="@+id/event4"
-        layout="@layout/day_fragment_event" />
+        <include
+            android:id="@+id/event3"
+            layout="@layout/day_fragment_event" />
+
+        <include
+            android:id="@+id/event4"
+            layout="@layout/day_fragment_event" />
+    </LinearLayout>
 
 </LinearLayout>
