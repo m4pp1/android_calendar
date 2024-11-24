@@ -29,6 +29,8 @@ class Query
     // public interface
     //
 
+    public static boolean QueryDebug = false;
+
     public interface ResultsHandler
     {
         public void ProcessResults(Results results, int param);
@@ -91,7 +93,8 @@ class Query
 
     private void LoadEvents()
     {
-        Log.d(TAG, "Q " + mStart + ".." + mEnd + "day " + mResultsParam + " send");
+        if (QueryDebug)
+            Log.d(TAG, "Q " + mStart + ".." + mEnd + "day " + mResultsParam + " send");
 
         // TODO: move this our and make ids for the returns rather than fetching by int index
         String[] EVENT_PROJECTION = new String[]{
@@ -134,7 +137,8 @@ class Query
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
-        Log.d(TAG, "Q " + mStart + ".." + mEnd + " day " + mResultsParam + " results");
+        if (QueryDebug)
+            Log.d(TAG, "Q " + mStart + ".." + mEnd + " day " + mResultsParam + " results");
 
         Results results = new Results();
 
@@ -148,7 +152,8 @@ class Query
             String endString = data.getString(4); // beware 'inclusive' end dates
 
             // Do something with the values...
-            Log.d(TAG, "- " + startString + ".." + endString + " " + title + " color:" + eventColor);
+            if (QueryDebug)
+                Log.d(TAG, "- " + startString + ".." + endString + " " + title + " color:" + eventColor);
 
             Results.Event event = new Results.Event();
             event.id = eventId;
@@ -160,7 +165,8 @@ class Query
             results.events.add(event);
         }
 
-        Log.d(TAG, "Q Done");
+        if (QueryDebug)
+            Log.d(TAG, "Q Done");
 
         mResultsHandler.ProcessResults(results, mResultsParam);
     }

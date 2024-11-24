@@ -3,10 +3,12 @@ package com.mappy.calendar.widget;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.provider.CalendarContract;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -41,12 +43,19 @@ public class MainWidget
         AppWidgetManager mAppWidgetManager;
         int mAppWidgetId;
 
+        // hack: we seem to need this first time,
+        // but multiple calls cause the ui to get re-added (seemingly without a ctor call)
+        boolean mFirstUpdate = true;
+
         WidgetData(Context context)
         {
             Log.d(TAG, "ctor");
 
             String packageName = context.getPackageName();
             mMainView = new RemoteViews(packageName, R.layout.widget);
+
+            mMainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
+
             int parentId = R.id.widget_layout;
 
             for(int i = 0; i < Week.NumDays; i++)
@@ -107,7 +116,12 @@ public class MainWidget
             }
 
             // Instruct the widget manager to update the widget
-            mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
+            //if (mFirstUpdate) << this initially appeared to avoid duplicate adds
+            {
+                Log.d(TAG, "Calling updateAppWidget");
+                mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
+                mFirstUpdate = false;
+            }
         }
 
         void SetClickIntent(Context context, int flags)
@@ -141,9 +155,15 @@ public class MainWidget
         WidgetData data = mWidgetData.get(Integer.valueOf(appWidgetId));
         if (data == null)
         {
+            Log.d(TAG, "no cached data for" + appWidgetId + ": creating");
+
             // TODO: sooooo, what cleans this up?
             data = new WidgetData(context);
             mWidgetData.put(Integer.valueOf(appWidgetId), data);
+        }
+        else
+        {
+            Log.d(TAG, "found cached data for" + appWidgetId);
         }
 
         // run create week, this will do some work and ultimately
@@ -175,5 +195,40 @@ public class MainWidget
     {
         // Enter relevant functionality for when the last widget is disabled
     }
-}
 
+    /*
+    // message debugs
+    private static int[] getActiveWidgetIds(Context context)
+    {
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        int[] ids = appWidgetManager.getAppWidgetIds(new ComponentName(context, MainWidget.class));
+        return ids;
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent)
+    {
+        super.onReceive(context, intent);
+
+        String action = intent.getAction();
+        Log.d(TAG, "onReceive123 " + action);
+
+        int[] ids = getActiveWidgetIds(context);
+        for(int id : ids)
+        {
+            WidgetData data = mWidgetData.get(id);
+            boolean ok = (data != null);
+            Log.d(TAG, "- " + id + " " + (ok ? "valid" : "null"));
+        }
+    }*/
+
+    /*
+    // debug to force update when you resize - currently only possibly on my tablet
+    public void onAppWidgetOptionsChanged(
+        Context context, AppWidgetManager appWidgetManager,
+        int appWidgetId, Bundle newOptions)
+    {
+        Log.d(TAG, "onAppWidgetOptionsChanged " + appWidgetId);
+        updateAppWidget(context, appWidgetManager, appWidgetId);
+    } */
+}
