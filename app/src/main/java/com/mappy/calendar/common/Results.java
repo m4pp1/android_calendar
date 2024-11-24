@@ -14,6 +14,7 @@ class Results
         long    end;
         long    id;
         String  title;
+        int     color;
     };
 
     ArrayList<Event> events = new ArrayList<Event>();

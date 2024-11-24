@@ -98,6 +98,7 @@ class Query
                 //CalendarContract.Events.CALENDAR_ID,
                 CalendarContract.Instances.EVENT_ID,
                 CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.EVENT_COLOR,
                 // DEBUG
                 CalendarContract.Instances.BEGIN,
                 CalendarContract.Instances.END,
@@ -142,17 +143,19 @@ class Query
             // Get the field values
             long eventId = data.getLong(0);
             String title = data.getString(1);
-            String startString = data.getString(2);
-            String endString = data.getString(3); // beware 'inclusive' end dates
+            int eventColor = data.getInt(2);
+            String startString = data.getString(3);
+            String endString = data.getString(4); // beware 'inclusive' end dates
 
             // Do something with the values...
-            Log.d(TAG, "- " + startString + ".." + endString + " " + title);
+            Log.d(TAG, "- " + startString + ".." + endString + " " + title + " color:" + eventColor);
 
             Results.Event event = new Results.Event();
             event.id = eventId;
             event.start = Long.parseLong(startString);
             event.end = Long.parseLong(endString);
             event.title = title;
+            event.color = eventColor;
 
             results.events.add(event);
         }
