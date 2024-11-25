@@ -16,5 +16,4 @@
 
     <solid
         android:color='@color/colorMyBackground'/>
-    <solid/>
 </shape>
