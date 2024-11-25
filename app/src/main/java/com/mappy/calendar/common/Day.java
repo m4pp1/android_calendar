@@ -12,15 +12,17 @@ public class Day
 
     long mStart;
     long mEnd;
-    public String mDOW;
+    public String mDOWString;
+    public int mDOW;
     public int mDOM;
     public String mRows[];
     public Boolean mGotResults = false;
 
-    Day(long start, long end, String dow, int dom)
+    Day(long start, long end, String dowString, int dow, int dom)
     {
         mStart = start;
         mEnd = end;
+        mDOWString = dowString;
         mDOW = dow;
         mDOM = dom;
         ClearRows();

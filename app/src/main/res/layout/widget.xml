@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:background="@drawable/custom_border"
-    android:clipToOutline="false"
+    android:clipChildren="true"
     android:theme="@style/AppTheme">
 
     <!-- note: i can't #include the items here as i couldn't figure out how to look them up

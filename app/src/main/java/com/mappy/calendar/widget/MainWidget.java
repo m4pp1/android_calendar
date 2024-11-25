@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.CalendarContract;
@@ -32,6 +33,29 @@ public class MainWidget
     extends AppWidgetProvider
 {
     private static final String TAG = MainWidget.class.getName();
+
+    static class RGB
+    {
+        RGB(float _r, float _g, float _b)
+        {
+            r = _r;
+            g = _g;
+            b = _b;
+        }
+
+        public float r, g, b;
+    };
+
+    static RGB mRainbow[] =
+    {
+        new RGB(1.00f, 0.00f, 0.00f), // red
+        new RGB(1.00f, 0.50f, 0.00f), // orange
+        new RGB(1.00f, 1.00f, 0.00f), // yellow
+        new RGB(0.00f, 1.00f, 0.00f), // green
+        new RGB(0.00f, 0.00f, 1.00f), // blue
+        new RGB(0.29f, 0.00f, 0.50f), // indigo
+        new RGB(0.58f, 0.00f, 0.82f), // violet
+    };
 
     // data to keep per id
     private static class WidgetData
@@ -94,7 +118,21 @@ public class MainWidget
                 RemoteViews dayView = mDayViews[dayIndex];
                 Day day = days[dayIndex];
 
-                dayView.setTextViewText(R.id.dow, day.mDOW);
+                // only android 12 actually does the masking
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
+                {
+                    float lum = 0.3f;
+                    int dow = day.mDOW;
+                    RGB rgb = mRainbow[dow];
+                    int color = Color.rgb(
+                            rgb.r * lum,
+                            rgb.g * lum,
+                            rgb.b * lum);
+
+                    dayView.setInt(R.id.header, "setBackgroundColor", /*Color.WHITE*/color);
+                }
+
+                dayView.setTextViewText(R.id.dow, day.mDOWString);
                 dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
 
                 int eventIDs[] =

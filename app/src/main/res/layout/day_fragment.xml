@@ -37,21 +37,28 @@
     </RelativeLayout>
     -->
 
-    <TextView
-        android:id="@+id/dow"
+    <LinearLayout
+        android:id="@+id/header"
         android:layout_width="fill_parent"
-        android:layout_height="15dp"
-        android:hint="@string/dow_hint_text"
-        android:textAlignment="center"
-        android:textSize="13dp" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/dom"
-        android:layout_width="fill_parent"
-        android:layout_height="20dp"
-        android:hint="@string/dom_hint_text"
-        android:textAlignment="center"
-        android:textSize="17dp" />
+        <TextView
+            android:id="@+id/dow"
+            android:layout_width="fill_parent"
+            android:layout_height="15dp"
+            android:hint="@string/dow_hint_text"
+            android:textAlignment="center"
+            android:textSize="13dp" />
+
+        <TextView
+            android:id="@+id/dom"
+            android:layout_width="fill_parent"
+            android:layout_height="20dp"
+            android:hint="@string/dom_hint_text"
+            android:textAlignment="center"
+            android:textSize="17dp" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/separator"

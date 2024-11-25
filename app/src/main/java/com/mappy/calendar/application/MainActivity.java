@@ -77,7 +77,7 @@ public class MainActivity
             Day day = days[dayIndex];
 
             TextView dowText = (TextView) dayView.findViewById(R.id.dow);
-            dowText.setText(day.mDOW);
+            dowText.setText(day.mDOWString);
 
             TextView domText = (TextView) dayView.findViewById(R.id.dom);
             domText.setText(Integer.toString(day.mDOM));

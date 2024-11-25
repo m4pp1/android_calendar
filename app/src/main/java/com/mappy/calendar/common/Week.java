@@ -50,11 +50,23 @@ public class Week
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
             SimpleDateFormat dayFormat = new SimpleDateFormat("E");
+            int dow = 0;
+            switch(start.get(Calendar.DAY_OF_WEEK))
+            {
+                case Calendar.MONDAY:    dow = 0; break;
+                case Calendar.TUESDAY:   dow = 1; break;
+                case Calendar.WEDNESDAY: dow = 2; break;
+                case Calendar.THURSDAY:  dow = 3; break;
+                case Calendar.FRIDAY:    dow = 4; break;
+                case Calendar.SATURDAY:  dow = 5; break;
+                case Calendar.SUNDAY:    dow = 6; break;
+            }
 
             Day day = new Day(
                 start.getTimeInMillis(),
                 end.getTimeInMillis(),
                 dayFormat.format(start.getTime()),
+                dow,
                 start.get(Calendar.DAY_OF_MONTH));
             mDays[dayIndex] = day;
 
