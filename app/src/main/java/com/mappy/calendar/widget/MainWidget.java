@@ -234,11 +234,10 @@ public class MainWidget
         // Enter relevant functionality for when the last widget is disabled
     }
 
-    /*
+
     // message debugs
-    private static int[] getActiveWidgetIds(Context context)
+    private static int[] getActiveWidgetIds(AppWidgetManager appWidgetManager, Context context)
     {
-        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
         int[] ids = appWidgetManager.getAppWidgetIds(new ComponentName(context, MainWidget.class));
         return ids;
     }
@@ -248,17 +247,38 @@ public class MainWidget
     {
         super.onReceive(context, intent);
 
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
         String action = intent.getAction();
-        Log.d(TAG, "onReceive123 " + action);
 
-        int[] ids = getActiveWidgetIds(context);
-        for(int id : ids)
+        switch(action)
         {
-            WidgetData data = mWidgetData.get(id);
-            boolean ok = (data != null);
-            Log.d(TAG, "- " + id + " " + (ok ? "valid" : "null"));
+            case Intent.ACTION_DATE_CHANGED:
+            case Intent.ACTION_TIME_CHANGED:
+            case Intent.ACTION_TIMEZONE_CHANGED:
+                {
+                    int[] widgetIds = getActiveWidgetIds(appWidgetManager, context);
+                    for(int widgetId : widgetIds)
+                    {
+                        Log.d(TAG, "date/time/timezone change, updating widget " + widgetId);
+                        updateAppWidget(context, appWidgetManager, widgetId);
+                    }
+                }
+                break;
         }
-    }*/
+
+        boolean debug = false;
+        if (debug)
+        {
+            Log.d(TAG, "onReceive " + action);
+
+            int[] ids = getActiveWidgetIds(appWidgetManager, context);
+            for (int id : ids) {
+                WidgetData data = mWidgetData.get(id);
+                boolean ok = (data != null);
+                Log.d(TAG, "- " + id + " " + (ok ? "valid" : "null"));
+            }
+        }
+    }
 
     /*
     // debug to force update when you resize - currently only possibly on my tablet
