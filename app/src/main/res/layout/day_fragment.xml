@@ -47,7 +47,7 @@
             android:id="@+id/dow"
             android:layout_width="fill_parent"
             android:layout_height="15dp"
-            android:hint="@string/dow_hint_text"
+            android:text="@string/dow_hint_text"
             android:textAlignment="center"
             android:textSize="13dp" />
 
@@ -55,7 +55,7 @@
             android:id="@+id/dom"
             android:layout_width="fill_parent"
             android:layout_height="20dp"
-            android:hint="@string/dom_hint_text"
+            android:text="@string/dom_hint_text"
             android:textAlignment="center"
             android:textSize="17dp" />
     </LinearLayout>
