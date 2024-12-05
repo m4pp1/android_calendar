@@ -13,7 +13,7 @@ import android.net.Uri;
 import android.provider.CalendarContract;
 import android.util.Log;
 
-import com.mappy.calendar.application.R;
+import com.mappy.calendar.R;
 
 /**
  * Created by mappy on 08/12/2016.

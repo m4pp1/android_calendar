@@ -20,7 +20,7 @@ import android.widget.TextView;
 
 import com.mappy.calendar.common.Day;
 import com.mappy.calendar.common.Week;
-import com.mappy.calendar.application.R;
+import com.mappy.calendar.R;
 
 import java.util.Calendar;
 import java.util.Date;
