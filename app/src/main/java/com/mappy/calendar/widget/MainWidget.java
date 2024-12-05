@@ -85,6 +85,12 @@ public class MainWidget
             for(int i = 0; i < Week.NumDays; i++)
             {
                 RemoteViews dayView = new RemoteViews(packageName, R.layout.day_fragment);
+                dayView.setTextViewText(R.id.dow, "Loading");
+                dayView.setTextViewText(R.id.dom, "?");
+                dayView.setTextViewText(R.id.event1, "Please");
+                dayView.setTextViewText(R.id.event2, "Wait");
+                dayView.setTextViewText(R.id.event3, "");
+                dayView.setTextViewText(R.id.event4, "");
 
                 mMainView.addView(parentId, dayView);
                 mDayViews[i] = dayView;
@@ -127,9 +133,9 @@ public class MainWidget
                     int color = Color.rgb(
                             rgb.r * lum,
                             rgb.g * lum,
-                            rgb.b * lum);
+                            rgb.b * lum); // Color.WHITE
 
-                    dayView.setInt(R.id.header, "setBackgroundColor", /*Color.WHITE*/color);
+                    dayView.setInt(R.id.header, "setBackgroundColor", color);
                 }
 
                 dayView.setTextViewText(R.id.dow, day.mDOWString);
