@@ -1,19 +1,11 @@
 package com.mappy.calendar.application;
 
-import android.Manifest;
 import android.content.ContentUris;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.FragmentActivity;//import android.support.v4.app.FragmentActivity;
 //import android.app.LoaderManager;//import android.support.v4.app.LoaderManager;
 import android.util.Log;
 import android.view.View;
@@ -21,7 +13,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.Calendar;
-import java.util.Date;
 
 import com.mappy.calendar.R;
 import com.mappy.calendar.common.Day;
@@ -49,7 +40,7 @@ public class MainActivity
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.calendar_activity_main);
 
         StartRequestingPermissions(this);
     }

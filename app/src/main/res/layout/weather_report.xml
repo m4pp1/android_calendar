@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="fill_parent"
+    android:paddingLeft="1dp"
+    android:paddingRight="1dp"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/day_border_top"
+        android:clipChildren="true"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/rep_time"
+            android:layout_width="match_parent"
+            android:layout_height="24dp"
+            android:layout_weight="0"
+            android:text="22:00"
+            android:textAlignment="center" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/event_wrapper"
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent"
+        android:background="@drawable/day_border_bottom"
+        android:clipChildren="true"
+        android:orientation="vertical"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp">
+
+        <TextView
+            android:id="@+id/rep_rain"
+            android:layout_width="match_parent"
+            android:layout_height="24dp"
+            android:layout_weight="0"
+            android:text="15%"
+            android:textAlignment="center"
+            android:textColor="@android:color/white" />
+
+        <ImageView
+            android:id="@+id/rep_icon"
+            android:layout_width="match_parent"
+            android:layout_height="fill_parent"
+            android:layout_weight="1"
+            app:srcCompat="@android:drawable/btn_star_big_on" />
+
+        <TextView
+            android:id="@+id/rep_temp"
+            android:layout_width="match_parent"
+            android:layout_height="24dp"
+            android:layout_weight="0"
+            android:text="25C"
+            android:textAlignment="center"
+            android:textColor="@android:color/white" />
+    </LinearLayout>
+
+</LinearLayout>

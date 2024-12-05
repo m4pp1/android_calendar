@@ -2,11 +2,11 @@ package com.mappy.calendar.widget;
 
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.fragment.app.FragmentActivity;
+import android.util.Log;
 
 import com.mappy.calendar.R;
 import com.mappy.calendar.common.PermissionsRequiringActivity;
@@ -16,6 +16,8 @@ public class ConfigureActivity
     extends PermissionsRequiringActivity
     implements PermissionsRequiringActivity.Callback
 {
+    private static final String TAG = "ConfigureActivity";
+
     private int mWidgetId;
 
     @Override
@@ -23,7 +25,7 @@ public class ConfigureActivity
     {
         super.onCreate(savedInstanceState);
 
-        setContentView(R.layout.widget_config);
+        setContentView(R.layout.calendar_widget_config);
 
         FetchWidgetId();
         SetDefaultResult();
@@ -77,7 +79,14 @@ public class ConfigureActivity
         // deviate from the sample
         Context context = getApplicationContext();
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-        MainWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
+
+        AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(mWidgetId);
+        if (info.initialLayout == MainWidget.Layout)
+            MainWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
+        else if (info.initialLayout == Weather_Widget.Layout)
+            Weather_Widget.updateAppWidget(context, appWidgetManager, mWidgetId);
+        else
+            Log.d(TAG, "unrecognised layout type");
     }
 
     private void Succeed()

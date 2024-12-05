@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- https://developer.android.com/develop/ui/views/appwidgets -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:initialKeyguardLayout="@layout/activity_main"
-    android:initialLayout="@layout/activity_main"
+    android:initialKeyguardLayout="@layout/calendar_activity_main"
+    android:initialLayout="@layout/calendar_activity_main"
     android:minHeight="40dp"
     android:minWidth="320dp"
-    android:previewImage="@drawable/appwidget_preview"
+    android:previewImage="@drawable/calendar_appwidget_preview"
     android:resizeMode="horizontal"
     android:updatePeriodMillis="3600000"
     android:widgetCategory="home_screen|keyguard"

@@ -3,11 +3,11 @@ package com.mappy.calendar.widget;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.appwidget.AppWidgetProviderInfo;
 import android.content.ComponentName;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.util.Log;
@@ -28,6 +28,7 @@ public class MainWidget
     extends AppWidgetProvider
 {
     private static final String TAG = MainWidget.class.getName();
+    public static int Layout = R.layout.calendar_activity_main;
 
     // data to keep per id
     private static class WidgetData
@@ -56,7 +57,7 @@ public class MainWidget
 
             for(int i = 0; i < Week.NumDays; i++)
             {
-                RemoteViews dayView = new RemoteViews(packageName, R.layout.day_fragment);
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.calendar_day);
                 dayView.setTextViewText(R.id.dow, "Loading");
                 dayView.setTextViewText(R.id.dom, "?");
                 dayView.setTextViewText(R.id.event1, "Please");
@@ -167,7 +168,7 @@ public class MainWidget
             AppWidgetManager appWidgetManager,
             int appWidgetId)
     {
-        Log.d(TAG, "updateAppWidget");
+        Log.d(TAG, "main updateAppWidget");
 
         // setup data, if it's not done already
         // TODO: fiddle with update frequency and see what happens here
@@ -199,7 +200,12 @@ public class MainWidget
         // There may be multiple widgets active, so update all of them
         for (int appWidgetId : appWidgetIds)
         {
-            updateAppWidget(context, appWidgetManager, appWidgetId);
+            AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
+            if (info.initialLayout == Layout)
+            {
+                Log.d(TAG, "MainWidget.onUpdate" + Integer.toString(appWidgetId));
+                updateAppWidget(context, appWidgetManager, appWidgetId);
+            }
         }
     }
 
