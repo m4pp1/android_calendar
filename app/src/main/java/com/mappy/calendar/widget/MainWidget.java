@@ -9,21 +9,16 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
-import android.os.Bundle;
 import android.provider.CalendarContract;
 import android.util.Log;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.RemoteViews;
-import android.widget.TextView;
 
 import com.mappy.calendar.common.Day;
 import com.mappy.calendar.common.Week;
 import com.mappy.calendar.R;
 
 import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
 
 /**
@@ -33,29 +28,6 @@ public class MainWidget
     extends AppWidgetProvider
 {
     private static final String TAG = MainWidget.class.getName();
-
-    static class RGB
-    {
-        RGB(float _r, float _g, float _b)
-        {
-            r = _r;
-            g = _g;
-            b = _b;
-        }
-
-        public float r, g, b;
-    };
-
-    static RGB mRainbow[] =
-    {
-        new RGB(1.00f, 0.00f, 0.00f), // red
-        new RGB(1.00f, 0.50f, 0.00f), // orange
-        new RGB(1.00f, 1.00f, 0.00f), // yellow
-        new RGB(0.00f, 1.00f, 0.00f), // green
-        new RGB(0.00f, 0.00f, 1.00f), // blue
-        new RGB(0.29f, 0.00f, 0.50f), // indigo
-        new RGB(0.58f, 0.00f, 0.82f), // violet
-    };
 
     // data to keep per id
     private static class WidgetData
@@ -95,8 +67,8 @@ public class MainWidget
                 mMainView.addView(parentId, dayView);
                 mDayViews[i] = dayView;
 
-                if (i != Week.NumDays - 1)
-                    mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));
+                /*if (i != Week.NumDays - 1)
+                    mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));*/
             }
 
             SetClickIntent(context, 0);
@@ -125,17 +97,20 @@ public class MainWidget
                 Day day = days[dayIndex];
 
                 // only android 12 actually does the masking
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
+                //if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
                 {
-                    float lum = 0.3f;
-                    int dow = day.mDOW;
-                    RGB rgb = mRainbow[dow];
-                    int color = Color.rgb(
-                            rgb.r * lum,
-                            rgb.g * lum,
-                            rgb.b * lum); // Color.WHITE
+                    int dowIDs[] =
+                    {
+                        R.drawable.day_border_top_dow0,
+                        R.drawable.day_border_top_dow1,
+                        R.drawable.day_border_top_dow2,
+                        R.drawable.day_border_top_dow3,
+                        R.drawable.day_border_top_dow4,
+                        R.drawable.day_border_top_dow5,
+                        R.drawable.day_border_top_dow6,
+                    };
 
-                    dayView.setInt(R.id.header, "setBackgroundColor", color);
+                    dayView.setInt(R.id.header, "setBackgroundResource", dowIDs[day.mDOW]);
                 }
 
                 dayView.setTextViewText(R.id.dow, day.mDOWString);

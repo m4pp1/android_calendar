@@ -5,10 +5,11 @@
     android:layout_height="fill_parent"
     android:layout_weight="1"
     android:orientation="vertical"
-    android:paddingLeft="0dp"
-    android:paddingRight="0dp"
+    android:paddingLeft="1dp"
+    android:paddingRight="1dp"
     android:paddingTop="1dp"
-    android:paddingBottom="1dp">
+    android:paddingBottom="1dp"
+    >
 
     <!-- thanks: https://stackoverflow.com/questions/2099249/aligning-textviews-on-the-left-and-right-edges-in-android-layout
     <RelativeLayout
@@ -41,7 +42,10 @@
         android:id="@+id/header"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:background="@drawable/day_border_top"
+        android:clipChildren="true"
+        >
 
         <TextView
             android:id="@+id/dow"
@@ -60,12 +64,15 @@
             android:textSize="17dp" />
     </LinearLayout>
 
+    <!--
     <LinearLayout
         android:id="@+id/separator"
         android:orientation="vertical"
         android:layout_width="fill_parent"
         android:layout_height="2dp"
-        android:background="@drawable/custom_separator"/>
+        android:background="@drawable/custom_separator">
+    </LinearLayout>
+    -->
 
     <!-- https://developer.android.com/training/improving-layouts/reusing-layouts.html -->
 
@@ -75,7 +82,10 @@
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:paddingLeft="2dp"
-        android:paddingRight="2dp">
+        android:paddingRight="2dp"
+        android:background="@drawable/day_border_bottom"
+        android:clipChildren="true"
+        >
 
         <include
             android:id="@+id/event1"
