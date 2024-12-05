@@ -52,19 +52,18 @@ class Query
             // create a garbage event so we have something to show
             String texts[] =
             {
-                "no", "perms", "launch", "main", "app", "to", "fix"
+                "no", "perms", "config", "the", "widget", "to", "fix"
             };
 
             Results results = new Results();
             long dayLength = 24 * 60 * 60 * 1000;
-            for(String text : texts)
             {
                 Results.Event event = new Results.Event();
                 event.start = start;
                 event.end = start + dayLength - 2; // -2 is sus
-                event.title = text;
+                event.id = resultsParam;
+                event.title = texts[resultsParam];
                 results.events.add(event);
-                start += dayLength;
             }
 
             mResultsHandler.ProcessResults(results, resultsParam);
