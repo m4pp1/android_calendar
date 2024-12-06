@@ -1,5 +1,6 @@
 package com.mappy.calendar.widget;
 
+import android.Manifest;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
@@ -30,7 +31,13 @@ public class ConfigureActivity
         FetchWidgetId();
         SetDefaultResult();
 
-        StartRequestingPermissions(this);
+        String[] configurePermissions =
+        {
+            Manifest.permission.READ_CALENDAR,
+            Manifest.permission.INTERNET,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        };
+        StartRequestingPermissions(configurePermissions, this);
     }
 
     private void FetchWidgetId()

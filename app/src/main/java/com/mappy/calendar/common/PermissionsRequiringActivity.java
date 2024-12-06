@@ -11,12 +11,14 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class PermissionsRequiringActivity
     extends FragmentActivity
 {
     private static final String TAG = "Permissions";
-
-    private static final int RC_READ_CALENDAR = 0;
+    private static final int RC_ALL = 0;
 
     public interface Callback
     {
@@ -24,18 +26,28 @@ public class PermissionsRequiringActivity
     }
     private Callback mCallback;
 
-    public void StartRequestingPermissions(Callback callback)
+    // Manifest.permission.READ_CALENDAR
+    public void StartRequestingPermissions(String[] permissions, Callback callback)
     {
-        Log.d(TAG, "CheckPermissions");
+        Log.d(TAG, "StartRequestingPermissions");
 
         mCallback = callback;
-        if (ContextCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
+
+        List<String> missingPermissions = new ArrayList<String>();
+        for(String permission : permissions)
+            if (ContextCompat.checkSelfPermission(getApplicationContext(), permission) != PackageManager.PERMISSION_GRANTED)
+                missingPermissions.add(permission);
+
+        if (missingPermissions.isEmpty())
         {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_CALENDAR}, RC_READ_CALENDAR);
+            mCallback.OnResult(true);
         }
         else
         {
-            mCallback.OnResult(true);
+            String[] fixedArray = new String[missingPermissions.size()];
+            missingPermissions.toArray(fixedArray);
+
+            ActivityCompat.requestPermissions(this, fixedArray, RC_ALL);
         }
     }
 
@@ -49,7 +61,7 @@ public class PermissionsRequiringActivity
         boolean success = false;
         switch (requestCode)
         {
-            case RC_READ_CALENDAR:
+            case RC_ALL:
             {
                 // If request is cancelled, the result arrays are empty.
                 if (grantResults.length > 0 && grantResults[0] != PackageManager.PERMISSION_GRANTED)

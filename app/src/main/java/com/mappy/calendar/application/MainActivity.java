@@ -1,5 +1,6 @@
 package com.mappy.calendar.application;
 
+import android.Manifest;
 import android.content.ContentUris;
 import android.content.Intent;
 import android.net.Uri;
@@ -42,7 +43,8 @@ public class MainActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.calendar_activity_main);
 
-        StartRequestingPermissions(this);
+        String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
+        StartRequestingPermissions(calendarPermissions, this);
     }
 
     // PermissionsRequiringActivity.Callback
