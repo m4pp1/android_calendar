@@ -6,8 +6,11 @@ import android.appwidget.AppWidgetProviderInfo;
 import android.content.Context;
 import android.os.StrictMode;
 import android.util.Log;
+import android.widget.RemoteViews;
 
 import com.mappy.widgets.R;
+import com.mappy.widgets.calendar.util.Week;
+import com.mappy.widgets.calendar.widget.MainWidget;
 
 import java.io.File;
 import java.util.Dictionary;
@@ -23,18 +26,41 @@ public class Weather_Widget
     static class Leecher implements WeatherIcons.Callback
     {
         Context mContext;
+        AppWidgetManager mAppWidgetManager;
         long mID;
 
-        public Leecher(Context context)
+        RemoteViews mMainView;
+        static int MaxDays = 8;
+        RemoteViews mDayViews[] = new RemoteViews[MaxDays];
+
+        public Leecher(Context context, AppWidgetManager appWidgetManager, int id)
         {
             Log.d(TAG, "Leecher ctor");
+
+            mContext = context;
+            mAppWidgetManager = appWidgetManager;
+            mID = id;
+
+            String packageName = context.getPackageName();
+            mMainView = new RemoteViews(packageName, R.layout.widget);
+            mMainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
+
+            int parentId = R.id.widget_layout;
+            for(int i = 0; i < MaxDays; ++i)
+            {
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.weather_report);
+                mMainView.addView(parentId, dayView);
+                mDayViews[i] = dayView;
+            }
 
             // apparently extreme evil
             StrictMode.ThreadPolicy policy = new StrictMode
                     .ThreadPolicy.Builder().permitAll().build();
             StrictMode.setThreadPolicy(policy);
 
-            new WeatherIcons(context, this);
+            //new WeatherIcons(context, this);
+
+            mAppWidgetManager.updateAppWidget(id, mMainView);
         }
 
         // WeatherIcons.Callback
@@ -52,6 +78,8 @@ public class Weather_Widget
             //mMainView.removeAllViews(R.id.weather_main); // afaics this prevents duplicate adds
         }
     };
+
+    //static HashMap<Integer, Leecher> mWidgetData = new HashMap<Integer, Leecher>();
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds)
@@ -74,6 +102,6 @@ public class Weather_Widget
     {
         Log.d(TAG, "weather updateAppWidget");
 
-        new Leecher(context);
+        new Leecher(context, appWidgetManager, appWidgetId);//mWidgetData.put(appWidgetId, new Leecher(context, appWidgetManager, appWidgetId));
     }
 }
