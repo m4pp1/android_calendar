@@ -3,6 +3,7 @@ package com.mappy.calendar.application;
 import android.Manifest;
 import android.content.ContentUris;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
@@ -12,6 +13,9 @@ import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
 
 import java.util.Calendar;
 

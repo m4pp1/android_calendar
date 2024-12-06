@@ -6,13 +6,19 @@ import java.util.Date;
 import java.util.HashMap;
 
 import android.content.Context;
+import android.database.Cursor;
+import android.provider.CalendarContract;
+import android.util.Log;
+
+import androidx.loader.content.CursorLoader;
+import androidx.loader.content.Loader;
 
 /**
  * Created by mappy on 08/12/2016.
  */
 
 public class Week
-    implements Query.ResultsHandler
+    implements Query.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
 {
     private static final String TAG = Week.class.getName();
 
@@ -39,11 +45,61 @@ public class Week
         return startTime;
     }
 
+    private Context mContext;
+    private Calendar mStart;
+    private Handler mHandler;
+
     public Week(Context context, Calendar start, Handler handler)
     {
+        mContext = context;
+        mStart = start;
         mHandler = handler;
 
-        Calendar end = (Calendar) start.clone();
+        IterateCalendars();
+    }
+
+    // largely a sanity check
+    private void IterateCalendars()
+    {
+        String[] EVENT_PROJECTION = new String[]
+        {
+            CalendarContract.Calendars._ID,
+            CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+        };
+
+        CursorLoader mCursorLoader = new CursorLoader(
+                mContext,
+                CalendarContract.CalendarEntity.CONTENT_URI,
+                EVENT_PROJECTION,
+                null,
+                null,
+                null);
+        mCursorLoader.registerListener(0, this);
+        mCursorLoader.startLoading();
+    }
+
+    public void onLoadComplete(Loader<Cursor> loader, Cursor data)
+    {
+        int numCalendars = 0;
+        while (data.moveToNext())
+        {
+            long calendarId = data.getLong(0);
+            String calendarName = data.getString(1);
+
+            ++numCalendars;
+            Log.d(TAG, "Found calendar " + calendarId + ": " + calendarName);
+        }
+
+        if (numCalendars == 0)
+            Log.d(TAG, "No calendars, that's probably bad");
+
+        StartWeekQuery();
+    }
+
+    void StartWeekQuery()
+    {
+        Calendar start = (Calendar)mStart.clone();
+        Calendar end = (Calendar)start.clone();
         end.add(Calendar.DATE, 1);
         //end.add(Calendar.MILLISECOND, -1);
 
@@ -70,7 +126,7 @@ public class Week
                 start.get(Calendar.DAY_OF_MONTH));
             mDays[dayIndex] = day;
 
-            new Query(context,
+            new Query(mContext,
                 day.mStart,
                 day.mEnd,
                 this,
@@ -109,7 +165,6 @@ public class Week
     //
 
     private Day mDays[] = new Day[NumDays];
-    private Handler mHandler;
     private Results mDayResults[] = new Results[NumDays];
 
     private void FillRows()
