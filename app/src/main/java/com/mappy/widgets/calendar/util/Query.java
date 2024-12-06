@@ -1,4 +1,4 @@
-package com.mappy.calendar.common;
+package com.mappy.widgets.calendar.util;
 
 import android.content.ContentUris;
 import android.content.Context;
@@ -13,7 +13,7 @@ import android.net.Uri;
 import android.provider.CalendarContract;
 import android.util.Log;
 
-import com.mappy.calendar.R;
+import com.mappy.widgets.R;
 
 /**
  * Created by mappy on 08/12/2016.

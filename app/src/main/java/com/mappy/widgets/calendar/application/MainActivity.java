@@ -1,28 +1,23 @@
-package com.mappy.calendar.application;
+package com.mappy.widgets.calendar.application;
 
 import android.Manifest;
 import android.content.ContentUris;
 import android.content.Intent;
-import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
-//import android.app.LoaderManager;//import android.support.v4.app.LoaderManager;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.loader.content.CursorLoader;
-import androidx.loader.content.Loader;
-
 import java.util.Calendar;
 
-import com.mappy.calendar.R;
-import com.mappy.calendar.common.Day;
-import com.mappy.calendar.common.PermissionsRequiringActivity;
-import com.mappy.calendar.common.Week;
+import com.mappy.widgets.R;
+import com.mappy.widgets.common.PermissionsRequiringActivity;
+import com.mappy.widgets.calendar.util.Day;
+import com.mappy.widgets.calendar.util.Week;
 
 public class MainActivity
     extends PermissionsRequiringActivity

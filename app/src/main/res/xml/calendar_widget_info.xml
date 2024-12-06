@@ -9,6 +9,6 @@
     android:resizeMode="horizontal"
     android:updatePeriodMillis="3600000"
     android:widgetCategory="home_screen|keyguard"
-    android:configure="com.mappy.calendar.widget.ConfigureActivity"
+    android:configure="com.mappy.widgets.config.ConfigureActivity"
     android:widgetFeatures="reconfigurable"
     />

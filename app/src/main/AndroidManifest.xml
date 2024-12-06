@@ -16,7 +16,7 @@
         android:theme="@style/AppTheme">
 
         <!-- this can be removed to simplify widget debugging -->
-        <activity android:name=".application.MainActivity">
+        <activity android:name=".calendar.application.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 
@@ -25,13 +25,13 @@
         </activity>
 
         <!-- we'll use a common config for now, even though that's not a great idea -->
-        <activity android:name=".widget.ConfigureActivity">
+        <activity android:name=".config.ConfigureActivity">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
 
-        <receiver android:name=".widget.MainWidget" android:label="Calendar widget">
+        <receiver android:name=".calendar.widget.MainWidget" android:label="Calendar widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
                 <action android:name="android.intent.action.DATE_CHANGED"/>
@@ -44,7 +44,7 @@
                 android:resource="@xml/calendar_widget_info"/>
         </receiver>
 
-        <receiver android:name=".widget.Weather_Widget" android:label="Weather widget">
+        <receiver android:name=".weather.widget.Weather_Widget" android:label="Weather widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
                 <action android:name="android.intent.action.DATE_CHANGED"/>

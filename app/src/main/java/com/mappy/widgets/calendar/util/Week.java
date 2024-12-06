@@ -1,4 +1,4 @@
-package com.mappy.calendar.common;
+package com.mappy.widgets.calendar.util;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;

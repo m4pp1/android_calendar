@@ -1,4 +1,4 @@
-package com.mappy.calendar.widget;
+package com.mappy.widgets.calendar.widget;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -14,9 +14,9 @@ import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
-import com.mappy.calendar.common.Day;
-import com.mappy.calendar.common.Week;
-import com.mappy.calendar.R;
+import com.mappy.widgets.calendar.util.Day;
+import com.mappy.widgets.calendar.util.Week;
+import com.mappy.widgets.R;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -163,7 +163,7 @@ public class MainWidget
     static HashMap<Integer, WidgetData> mWidgetData = new HashMap<Integer, WidgetData>();
 
     // updater
-    static void updateAppWidget(
+    public static void updateAppWidget(
             Context context,
             AppWidgetManager appWidgetManager,
             int appWidgetId)

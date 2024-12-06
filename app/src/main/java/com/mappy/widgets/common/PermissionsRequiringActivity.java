@@ -1,8 +1,5 @@
-package com.mappy.calendar.common;
+package com.mappy.widgets.common;
 
-import android.Manifest;
-import android.app.Activity;
-import android.content.Context;
 import android.content.pm.PackageManager;
 import android.util.Log;
 

@@ -1,4 +1,4 @@
-package com.mappy.calendar.widget;
+package com.mappy.widgets.config;
 
 import android.Manifest;
 import android.app.Activity;
@@ -9,8 +9,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
-import com.mappy.calendar.R;
-import com.mappy.calendar.common.PermissionsRequiringActivity;
+import com.mappy.widgets.R;
+import com.mappy.widgets.calendar.widget.MainWidget;    // bad
+import com.mappy.widgets.weather.widget.Weather_Widget; // bad
+import com.mappy.widgets.common.PermissionsRequiringActivity;
 
 // thanks: https://developer.android.com/develop/ui/views/appwidgets/configuration#java
 public class ConfigureActivity
@@ -26,7 +28,7 @@ public class ConfigureActivity
     {
         super.onCreate(savedInstanceState);
 
-        setContentView(R.layout.calendar_widget_config);
+        //setContentView(R.layout.calendar_widget_config);
 
         FetchWidgetId();
         SetDefaultResult();

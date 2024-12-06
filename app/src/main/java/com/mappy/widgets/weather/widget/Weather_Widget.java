@@ -1,4 +1,4 @@
-package com.mappy.calendar.widget;
+package com.mappy.widgets.weather.widget;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -7,7 +7,7 @@ import android.content.Context;
 import android.os.StrictMode;
 import android.util.Log;
 
-import com.mappy.calendar.R;
+import com.mappy.widgets.R;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -24,7 +24,7 @@ import java.util.Iterator;
 public class Weather_Widget
     extends AppWidgetProvider
 {
-    private static final String TAG = MainWidget.class.getName();
+    private static final String TAG = "Weather";
     public static int Layout = R.layout.weather_main;
 
     /*static class Leecher extends BroadcastReceiver
@@ -239,7 +239,7 @@ public class Weather_Widget
         }
     }
 
-    static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId)
+    public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId)
     {
         Log.d(TAG, "weather updateAppWidget");
 
