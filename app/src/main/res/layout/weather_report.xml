@@ -39,7 +39,7 @@
         <TextView
             android:id="@+id/rep_rain"
             android:layout_width="match_parent"
-            android:layout_height="14dp"
+            android:layout_height="15dp"
             android:layout_gravity="start"
             android:text="15%"
             android:textAlignment="center"
@@ -52,6 +52,7 @@
             android:layout_height="fill_parent"
             android:layout_gravity="center_vertical"
             android:layout_weight="1"
+            android:background="@drawable/weather_backgound"
             android:scaleType="fitCenter"
             app:srcCompat="@android:drawable/btn_star_big_on" />
 
