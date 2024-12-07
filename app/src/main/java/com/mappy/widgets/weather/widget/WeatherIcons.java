@@ -1,6 +1,8 @@
 package com.mappy.widgets.weather.widget;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.util.Log;
 
 import org.json.JSONException;
@@ -32,6 +34,7 @@ public class WeatherIcons
     {
         String mText;
         String mFilename;
+        Bitmap mBitmap;
     };
 
     public interface Callback
@@ -176,6 +179,15 @@ public class WeatherIcons
                                 Condition condition = new Condition();
                                 condition.mText = description;
                                 condition.mFilename = imageFilename;
+
+                                String pathedFilename = context.getCacheDir() + "/" + condition.mFilename;
+                                Bitmap bitmap = BitmapFactory.decodeFile(pathedFilename);
+
+                                // cropping
+                                int input_size = 100; // image dimension
+                                int valid_size = 66;  // used area at the centre of that image
+                                int offset = (input_size - valid_size) / 2;
+                                condition.mBitmap = Bitmap.createBitmap(bitmap, offset, offset, valid_size, valid_size);
 
                                 conditions.put(outKey, condition);
                             }

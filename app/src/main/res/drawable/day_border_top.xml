@@ -14,5 +14,5 @@
         android:bottom="0dp"/>
 
     <solid
-        android:color='#c0c0c0'/>
+        android:color='@color/colorDowTop'/>
 </shape>

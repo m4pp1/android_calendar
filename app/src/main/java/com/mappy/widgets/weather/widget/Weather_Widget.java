@@ -27,7 +27,7 @@ public class Weather_Widget
     {
         Context mContext;
         AppWidgetManager mAppWidgetManager;
-        long mID;
+        int mID;
 
         RemoteViews mMainView;
         static int MaxDays = 8;
@@ -58,24 +58,29 @@ public class Weather_Widget
                     .ThreadPolicy.Builder().permitAll().build();
             StrictMode.setThreadPolicy(policy);
 
-            //new WeatherIcons(context, this);
-
-            mAppWidgetManager.updateAppWidget(id, mMainView);
+            new WeatherIcons(context, this);
         }
 
         // WeatherIcons.Callback
         public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
         {
+            int index = 0;
             for(Map.Entry<WeatherIcons.Key, WeatherIcons.Condition> entry : conditions.entrySet())
             {
-                Log.d(TAG,
+                /*Log.d(TAG,
                         "[" + entry.getKey().mCode + "," + entry.getKey().mNight + "] = " +
-                        "{" + entry.getValue().mText + "," + entry.getValue().mFilename);
+                        "{" + entry.getValue().mText + "," + entry.getValue().mFilename);*/
+
+                if (index < MaxDays)
+                {
+                    RemoteViews view = mDayViews[index++];
+
+                    view.setTextViewText(R.id.rep_time, "00:00");
+                    view.setImageViewBitmap(R.id.rep_icon, entry.getValue().mBitmap);
+                }
             }
 
-            //String packageName = context.getPackageName();
-            //RemoteViews mMainView = new RemoteViews(packageName, R.layout.weather_main);
-            //mMainView.removeAllViews(R.id.weather_main); // afaics this prevents duplicate adds
+            mAppWidgetManager.updateAppWidget(mID, mMainView);
         }
     };
 

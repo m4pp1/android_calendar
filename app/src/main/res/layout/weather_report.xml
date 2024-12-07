@@ -19,10 +19,11 @@
         <TextView
             android:id="@+id/rep_time"
             android:layout_width="match_parent"
-            android:layout_height="24dp"
+            android:layout_height="18dp"
             android:layout_weight="0"
             android:text="22:00"
-            android:textAlignment="center" />
+            android:textAlignment="center"
+            android:textSize="14dp" />
     </LinearLayout>
 
     <LinearLayout
@@ -38,27 +39,31 @@
         <TextView
             android:id="@+id/rep_rain"
             android:layout_width="match_parent"
-            android:layout_height="24dp"
-            android:layout_weight="0"
+            android:layout_height="14dp"
+            android:layout_gravity="start"
             android:text="15%"
             android:textAlignment="center"
-            android:textColor="@android:color/white" />
+            android:textColor="@android:color/white"
+            android:textSize="13dp" />
 
         <ImageView
             android:id="@+id/rep_icon"
             android:layout_width="match_parent"
             android:layout_height="fill_parent"
+            android:layout_gravity="center_vertical"
             android:layout_weight="1"
+            android:scaleType="fitCenter"
             app:srcCompat="@android:drawable/btn_star_big_on" />
 
         <TextView
             android:id="@+id/rep_temp"
             android:layout_width="match_parent"
-            android:layout_height="24dp"
-            android:layout_weight="0"
+            android:layout_height="16dp"
+            android:layout_gravity="end"
             android:text="25C"
             android:textAlignment="center"
-            android:textColor="@android:color/white" />
+            android:textColor="@android:color/white"
+            android:textSize="13dp" />
     </LinearLayout>
 
 </LinearLayout>

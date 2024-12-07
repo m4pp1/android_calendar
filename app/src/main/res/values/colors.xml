@@ -21,4 +21,6 @@
     -->
     <color name="colorBottom">#c0000000</color>
 
+    <color name="colorDowTop">#c0404040</color>
+
 </resources>
