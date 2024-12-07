@@ -18,19 +18,34 @@ import java.net.URL;
 import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Objects;
 
 public class WeatherIcons
 {
     private static final String TAG = "WeatherIcons";
     private static boolean Debug = false;
 
-    public class Key
+    static public class Key
     {
         public int     mCode;
         public boolean mNight;
+
+        @Override public boolean equals(Object other)
+        {
+            Key otherKey = (Key)other;
+            return
+                mCode  == otherKey.mCode &&
+                mNight == otherKey.mNight;
+        }
+
+        @Override
+        public int hashCode()
+        {
+            return Objects.hash(mCode, mNight);
+        }
     }
 
-    public class Condition
+    static public class Condition
     {
         String mText;
         String mFilename;
