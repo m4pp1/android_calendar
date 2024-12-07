@@ -171,13 +171,11 @@ public class MainWidget
         Log.d(TAG, "main updateAppWidget");
 
         // setup data, if it's not done already
-        // TODO: fiddle with update frequency and see what happens here
         WidgetData data = mWidgetData.get(Integer.valueOf(appWidgetId));
         if (data == null)
         {
             Log.d(TAG, "no cached data for" + appWidgetId + ": creating");
 
-            // TODO: sooooo, what cleans this up?
             data = new WidgetData(context);
             mWidgetData.put(Integer.valueOf(appWidgetId), data);
         }
@@ -189,9 +187,6 @@ public class MainWidget
         // run create week, this will do some work and ultimately
         // call appWidgetManager.updateAppWidget
         data.CreateWeek(context, appWidgetManager, appWidgetId);
-
-        // TODO: hook up on-click to launch (a) calendar
-        // TODO: we need to add a background too
     }
 
     @Override

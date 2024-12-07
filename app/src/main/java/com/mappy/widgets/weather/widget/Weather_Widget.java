@@ -142,7 +142,7 @@ public class Weather_Widget
                     key.mCode = record.mWMOCode;
                     key.mNight = !day;
                     WeatherIcons.Condition condition = conditions.get(key);
-                    if (condition != null)
+                    if (condition != null && condition.mBitmap != null)
                         view.setImageViewBitmap(R.id.rep_icon, condition.mBitmap);
                     //view.setTextViewText(R.id.rep_temp, Integer.toString(key.mCode)); // stomp!
 

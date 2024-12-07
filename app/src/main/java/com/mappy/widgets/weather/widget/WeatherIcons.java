@@ -172,21 +172,29 @@ public class WeatherIcons
                                 String image = tod.getString("image");
 
                                 // Cleartext HTTP traffic to ... not permitted
-                                image = image.replace("http://", "https://");
+                                // - we can use the below hack, but it fails on early android versions
+                                // - i plumped for adding usesCleartextTraffic to the manifest
+                                //   as this has the lowest android version requirement
+                                // - see: https://stackoverflow.com/questions/45940861/android-8-cleartext-http-traffic-not-permitted
+                                //image = image.replace("http://", "https://");
+                                // this fails on some
 
                                 if (Debug)
                                     Log.d(TAG, key + " todKey:" + todKey + " image:" + image);
 
                                 // Get image
                                 String imageFilename = GetFilenameFromPath(image);
+                                boolean ok = true;
                                 if (!FileExists(context, imageFilename))
                                 {
-                                    boolean ok = DownloadFile(context, image, imageFilename);
+                                    ok = DownloadFile(context, image, imageFilename);
                                     if (!ok)
                                         Log.d(TAG, "failed download: " + image);
                                 }
 
                                 // Write to dictionary
+                                // TODO: there is a lot of duplication, we could save memory by reusing these
+                                // even with quite a clumsy dictionary in this class
                                 Key outKey = new Key();
                                 outKey.mCode = Integer.valueOf(key);
                                 outKey.mNight = (todKey == "night");
@@ -195,14 +203,17 @@ public class WeatherIcons
                                 condition.mText = description;
                                 condition.mFilename = imageFilename;
 
-                                String pathedFilename = context.getCacheDir() + "/" + condition.mFilename;
-                                Bitmap bitmap = BitmapFactory.decodeFile(pathedFilename);
+                                if (ok)
+                                {
+                                    String pathedFilename = context.getCacheDir() + "/" + condition.mFilename;
+                                    Bitmap bitmap = BitmapFactory.decodeFile(pathedFilename);
 
-                                // cropping
-                                int input_size = 100; // image dimension
-                                int valid_size = 66;  // used area at the centre of that image
-                                int offset = (input_size - valid_size) / 2;
-                                condition.mBitmap = Bitmap.createBitmap(bitmap, offset, offset, valid_size, valid_size);
+                                    // cropping
+                                    int input_size = 100; // image dimension
+                                    int valid_size = 66;  // used area at the centre of that image
+                                    int offset = (input_size - valid_size) / 2;
+                                    condition.mBitmap = Bitmap.createBitmap(bitmap, offset, offset, valid_size, valid_size);
+                                }
 
                                 conditions.put(outKey, condition);
                             }
