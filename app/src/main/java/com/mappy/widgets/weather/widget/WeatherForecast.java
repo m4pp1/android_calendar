@@ -65,7 +65,7 @@ public class WeatherForecast
     {
         float latitude  = 50.79f;
         float longitude = -1.068f;
-        int numDays = 1;
+        int numDays = 2; // need a day to straddle midnight
 
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         urlPath += "?latitude=" + Float.toString(latitude);
