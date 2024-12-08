@@ -60,7 +60,17 @@ public class WeatherIcons
     public WeatherIcons(Context context, Callback callback)
     {
         mCallback = callback;
-        DownloadWeatherIcons(context);
+
+        Thread thread = new Thread(() ->
+        {
+            long start = System.currentTimeMillis();
+
+            DownloadWeatherIcons(context);
+
+            long time = System.currentTimeMillis() - start;
+            Log.d(TAG, "Downloaded icons in " + Long.toString(time) + "ms");
+        });
+        thread.start();
     }
 
     static boolean DownloadFile(Context context, String urlPath, String outputFileName)

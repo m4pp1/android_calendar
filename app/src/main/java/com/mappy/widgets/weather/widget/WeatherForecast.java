@@ -53,19 +53,27 @@ public class WeatherForecast
     {
         mCallback = callback;
 
-        String urlPath = BuildURL();
-        String json = DownloadForecast(urlPath);
-        Record[] records = BuildRecords(json);
+        Thread thread = new Thread(() ->
+        {
+            long start = System.currentTimeMillis();
 
-        // sync stub
-        mCallback.ForecastComplete(records);
+            String urlPath = BuildURL();
+            String json = DownloadForecast(urlPath);
+            Record[] records = BuildRecords(json);
+
+            long time = System.currentTimeMillis() - start;
+            Log.d(TAG, "Got forecast in " + Long.toString(time) + "ms");
+
+            mCallback.ForecastComplete(records);
+        });
+        thread.start();
     }
 
     String BuildURL()
     {
         float latitude  = 50.79f;
         float longitude = -1.068f;
-        int numDays = 2; // need a day to straddle midnight
+        int numDays = 2; // need an extra day to straddle midnight
 
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         urlPath += "?latitude=" + Float.toString(latitude);
