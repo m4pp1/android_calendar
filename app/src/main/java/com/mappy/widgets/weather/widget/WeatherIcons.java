@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Objects;
@@ -134,6 +133,41 @@ public class WeatherIcons
         return file.exists();
     }
 
+    static class BitmapCache
+    {
+        HashMap<String, Bitmap> bitmapCache = new HashMap<String, Bitmap>();
+
+        public Bitmap Fetch(Context context, String imageFilename)
+        {
+            if (bitmapCache.containsKey(imageFilename))
+            {
+                return bitmapCache.get(imageFilename);
+            }
+
+            String pathedFilename = context.getCacheDir() + "/" + imageFilename;
+            Bitmap unprocessedBitmap = BitmapFactory.decodeFile(pathedFilename);
+            Bitmap bitmap = Crop(unprocessedBitmap);
+
+            bitmapCache.put(imageFilename, bitmap);
+
+            return bitmap;
+        }
+
+        public int GetSize()
+        {
+            return bitmapCache.size();
+        }
+
+        Bitmap Crop(Bitmap unprocessedBitmap)
+        {
+            int input_size = 100; // image dimension
+            int valid_size = 66;  // used area at the centre of that image
+            int offset = (input_size - valid_size) / 2;
+
+            return Bitmap.createBitmap(unprocessedBitmap, offset, offset, valid_size, valid_size);
+        }
+    }
+
     void DownloadWeatherIcons(Context context)
     {
         HashMap<Key, Condition> conditions = new HashMap<>();
@@ -149,7 +183,7 @@ public class WeatherIcons
         // Process index
         try
         {
-            HashMap<String, Bitmap> bitmapCache = new HashMap<String, Bitmap>();
+            BitmapCache bitmapCache = new BitmapCache();
 
             String jsonString = LoadFileToString(context, outputFileName);
             if (jsonString != null)
@@ -194,9 +228,7 @@ public class WeatherIcons
                                         Log.d(TAG, "failed download: " + image);
                                 }
 
-                                // Write to dictionary
-                                // TODO: there is a lot of duplication, we could save memory by reusing these
-                                // even with quite a clumsy dictionary in this class
+                                // Write
                                 Key outKey = new Key();
                                 outKey.mCode = Integer.valueOf(key);
                                 outKey.mNight = (todKey == "night");
@@ -204,32 +236,7 @@ public class WeatherIcons
                                 Condition condition = new Condition();
                                 condition.mText = description;
                                 condition.mFilename = imageFilename;
-
-                                if (ok)
-                                {
-                                    Bitmap bitmap = null;
-
-                                    if (bitmapCache.containsKey(imageFilename))
-                                    {
-                                        bitmap = bitmapCache.get(imageFilename);
-                                    }
-                                    else
-                                    {
-                                        String pathedFilename = context.getCacheDir() + "/" + condition.mFilename;
-                                        Bitmap unprocessedBitmap = BitmapFactory.decodeFile(pathedFilename);
-
-                                        // cropping
-                                        int input_size = 100; // image dimension
-                                        int valid_size = 66;  // used area at the centre of that image
-                                        int offset = (input_size - valid_size) / 2;
-                                        bitmap = Bitmap.createBitmap(unprocessedBitmap, offset, offset, valid_size, valid_size);
-
-                                        bitmapCache.put(imageFilename, bitmap);
-                                    }
-
-                                    condition.mBitmap = bitmap;
-                                }
-
+                                condition.mBitmap = bitmapCache.Fetch(context, imageFilename);
                                 conditions.put(outKey, condition);
                             }
                         }
@@ -238,7 +245,7 @@ public class WeatherIcons
             }
 
             int numCond = conditions.size();
-            int numBitmaps = bitmapCache.size();
+            int numBitmaps = bitmapCache.GetSize();
             Log.d(TAG, "numBitmaps=" + Integer.toString(numBitmaps) + " numCond=" + Integer.toString(numCond));
         }
         catch(JSONException e)
