@@ -3,20 +3,18 @@ package com.mappy.widgets.weather.widget;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.appwidget.AppWidgetProviderInfo;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.os.StrictMode;
 import android.util.Log;
 import android.widget.RemoteViews;
 
 import com.mappy.widgets.R;
-import com.mappy.widgets.calendar.util.Week;
-import com.mappy.widgets.calendar.widget.MainWidget;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -71,6 +69,8 @@ public class Weather_Widget
         // WeatherForecast.Callback
         public void ForecastComplete(WeatherForecast.Record[] records)
         {
+            Log.d(TAG, "Got forecast");
+
             mRecords = records;
             new WeatherIcons(mContext, this);
         }
@@ -78,6 +78,8 @@ public class Weather_Widget
         // WeatherIcons.Callback
         public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
         {
+            Log.d(TAG, "Got icons");
+
             int index = 0;
             for(Map.Entry<WeatherIcons.Key, WeatherIcons.Condition> entry : conditions.entrySet())
             {
@@ -94,12 +96,16 @@ public class Weather_Widget
                 }*/
             }
 
+            boolean dateDebug = false;
+
             Calendar calendarNow = Calendar.getInstance();
             calendarNow.set(Calendar.MINUTE, 0);
             calendarNow.set(Calendar.SECOND, 0);
             calendarNow.set(Calendar.MILLISECOND, 0);
             Date now = new Date();
             now.setTime(calendarNow.getTimeInMillis());
+            if (dateDebug)
+                Log.d(TAG, "Now: " + now.toString());
 
             int outIndex = 0;
             for(WeatherForecast.Record record : mRecords)
@@ -120,7 +126,10 @@ public class Weather_Widget
                     e.printStackTrace();
                 }
 
-                if (date != null && !date.before(now) && outIndex < MaxDays)
+                boolean add = (date != null && !date.before(now) && outIndex < MaxDays);
+                if (dateDebug)
+                    Log.d(TAG, "Rec: " + date.toString() + " " + (add ? "adding" : ""));
+                if (add)
                 {
                     RemoteViews view = mDayViews[outIndex];
                     String shortTime;
@@ -150,6 +159,7 @@ public class Weather_Widget
                 }
             }
 
+            Log.d(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);
         }
     };
@@ -178,5 +188,30 @@ public class Weather_Widget
         Log.d(TAG, "weather updateAppWidget");
 
         new Leecher(context, appWidgetManager, appWidgetId);//mWidgetData.put(appWidgetId, new Leecher(context, appWidgetManager, appWidgetId));
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent)
+    {
+        super.onReceive(context, intent);
+
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        String action = intent.getAction();
+
+        switch(action)
+        {
+            case Intent.ACTION_DATE_CHANGED:
+            case Intent.ACTION_TIME_CHANGED:
+            case Intent.ACTION_TIMEZONE_CHANGED:
+            {
+                int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, Weather_Widget.class));
+                for(int widgetId : widgetIds)
+                {
+                    Log.d(TAG, "date/time/timezone change, updating widget " + widgetId);
+                    updateAppWidget(context, appWidgetManager, widgetId);
+                }
+            }
+            break;
+        }
     }
 }

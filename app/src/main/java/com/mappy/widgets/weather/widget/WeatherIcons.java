@@ -65,10 +65,12 @@ public class WeatherIcons
         {
             long start = System.currentTimeMillis();
 
-            DownloadWeatherIcons(context);
+            HashMap<Key, Condition> conditions = DownloadWeatherIcons(context);
 
             long time = System.currentTimeMillis() - start;
             Log.d(TAG, "Downloaded icons in " + Long.toString(time) + "ms");
+
+            mCallback.Completed(conditions);
         });
         thread.start();
     }
@@ -178,7 +180,7 @@ public class WeatherIcons
         }
     }
 
-    void DownloadWeatherIcons(Context context)
+    HashMap<Key, Condition> DownloadWeatherIcons(Context context)
     {
         HashMap<Key, Condition> conditions = new HashMap<>();
 
@@ -263,6 +265,6 @@ public class WeatherIcons
             Log.d(TAG, "oof: " + e);
         }
 
-        mCallback.Completed(conditions);
+        return conditions;
     }
 }
