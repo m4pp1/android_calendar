@@ -149,6 +149,8 @@ public class WeatherIcons
         // Process index
         try
         {
+            HashMap<String, Bitmap> bitmapCache = new HashMap<String, Bitmap>();
+
             String jsonString = LoadFileToString(context, outputFileName);
             if (jsonString != null)
             {
@@ -205,14 +207,27 @@ public class WeatherIcons
 
                                 if (ok)
                                 {
-                                    String pathedFilename = context.getCacheDir() + "/" + condition.mFilename;
-                                    Bitmap bitmap = BitmapFactory.decodeFile(pathedFilename);
+                                    Bitmap bitmap = null;
 
-                                    // cropping
-                                    int input_size = 100; // image dimension
-                                    int valid_size = 66;  // used area at the centre of that image
-                                    int offset = (input_size - valid_size) / 2;
-                                    condition.mBitmap = Bitmap.createBitmap(bitmap, offset, offset, valid_size, valid_size);
+                                    if (bitmapCache.containsKey(imageFilename))
+                                    {
+                                        bitmap = bitmapCache.get(imageFilename);
+                                    }
+                                    else
+                                    {
+                                        String pathedFilename = context.getCacheDir() + "/" + condition.mFilename;
+                                        Bitmap unprocessedBitmap = BitmapFactory.decodeFile(pathedFilename);
+
+                                        // cropping
+                                        int input_size = 100; // image dimension
+                                        int valid_size = 66;  // used area at the centre of that image
+                                        int offset = (input_size - valid_size) / 2;
+                                        bitmap = Bitmap.createBitmap(unprocessedBitmap, offset, offset, valid_size, valid_size);
+
+                                        bitmapCache.put(imageFilename, bitmap);
+                                    }
+
+                                    condition.mBitmap = bitmap;
                                 }
 
                                 conditions.put(outKey, condition);
@@ -221,6 +236,10 @@ public class WeatherIcons
                     }
                 }
             }
+
+            int numCond = conditions.size();
+            int numBitmaps = bitmapCache.size();
+            Log.d(TAG, "numBitmaps=" + Integer.toString(numBitmaps) + " numCond=" + Integer.toString(numCond));
         }
         catch(JSONException e)
         {
