@@ -178,8 +178,6 @@ public class Weather_Widget
                 Log.d(TAG, "WeatherWidget.onUpdate" + Integer.toString(appWidgetId));
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
-
-            Weather_Widget.updateAppWidget(context, appWidgetManager, appWidgetId);
         }
     }
 
