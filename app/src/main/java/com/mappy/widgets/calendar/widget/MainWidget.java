@@ -17,6 +17,7 @@ import android.widget.RemoteViews;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.FLogger;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -46,7 +47,7 @@ public class MainWidget
 
         WidgetData(Context context)
         {
-            Log.d(TAG, "ctor");
+            FLogger.Log(TAG, "ctor");
 
             String packageName = context.getPackageName();
             mMainView = new RemoteViews(packageName, R.layout.widget);
@@ -77,7 +78,7 @@ public class MainWidget
 
         public void CreateWeek(Context context, AppWidgetManager appWidgetManager, int id)
         {
-            Log.d(TAG, "CreateWeek");
+            FLogger.Log(TAG, "CreateWeek");
 
             mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
@@ -90,7 +91,7 @@ public class MainWidget
 
         public void Process(Day[] days)
         {
-            Log.d(TAG, "Process");
+            FLogger.Log(TAG, "Process");
 
             for(int dayIndex = 0; dayIndex < 7; ++dayIndex)
             {
@@ -138,7 +139,7 @@ public class MainWidget
             // Instruct the widget manager to update the widget
             //if (mFirstUpdate) << this initially appeared to avoid duplicate adds
             {
-                Log.d(TAG, "Calling updateAppWidget");
+                FLogger.Log(TAG, "Calling updateAppWidget");
                 mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
                 mFirstUpdate = false;
             }
@@ -168,20 +169,21 @@ public class MainWidget
             AppWidgetManager appWidgetManager,
             int appWidgetId)
     {
-        Log.d(TAG, "main updateAppWidget");
+        FLogger.Init(context); // TODO: move me to some common activity
+        FLogger.Log(TAG, "main updateAppWidget");
 
         // setup data, if it's not done already
         WidgetData data = mWidgetData.get(Integer.valueOf(appWidgetId));
         if (data == null)
         {
-            Log.d(TAG, "no cached data for" + appWidgetId + ": creating");
+            FLogger.Log(TAG, "no cached data for " + appWidgetId + ": creating");
 
             data = new WidgetData(context);
             mWidgetData.put(Integer.valueOf(appWidgetId), data);
         }
         else
         {
-            Log.d(TAG, "found cached data for" + appWidgetId);
+            FLogger.Log(TAG, "found cached data for" + appWidgetId);
         }
 
         // run create week, this will do some work and ultimately
@@ -198,7 +200,7 @@ public class MainWidget
             AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
             if (info.initialLayout == Layout)
             {
-                Log.d(TAG, "MainWidget.onUpdate" + Integer.toString(appWidgetId));
+                FLogger.Log(TAG, "MainWidget.onUpdate" + Integer.toString(appWidgetId));
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
         }
@@ -241,7 +243,7 @@ public class MainWidget
                     int[] widgetIds = getActiveWidgetIds(appWidgetManager, context);
                     for(int widgetId : widgetIds)
                     {
-                        Log.d(TAG, "date/time/timezone change, updating widget " + widgetId);
+                        FLogger.Log(TAG, "date/time/timezone change, updating widget " + widgetId);
                         updateAppWidget(context, appWidgetManager, widgetId);
                     }
                 }
@@ -251,13 +253,13 @@ public class MainWidget
         boolean debug = false;
         if (debug)
         {
-            Log.d(TAG, "onReceive " + action);
+            FLogger.Log(TAG, "onReceive " + action);
 
             int[] ids = getActiveWidgetIds(appWidgetManager, context);
             for (int id : ids) {
                 WidgetData data = mWidgetData.get(id);
                 boolean ok = (data != null);
-                Log.d(TAG, "- " + id + " " + (ok ? "valid" : "null"));
+                FLogger.Log(TAG, "- " + id + " " + (ok ? "valid" : "null"));
             }
         }
     }
@@ -268,7 +270,7 @@ public class MainWidget
         Context context, AppWidgetManager appWidgetManager,
         int appWidgetId, Bundle newOptions)
     {
-        Log.d(TAG, "onAppWidgetOptionsChanged " + appWidgetId);
+        FLogger.Log(TAG, "onAppWidgetOptionsChanged " + appWidgetId);
         updateAppWidget(context, appWidgetManager, appWidgetId);
     } */
 }

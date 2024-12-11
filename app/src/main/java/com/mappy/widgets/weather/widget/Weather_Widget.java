@@ -11,6 +11,7 @@ import android.util.Log;
 import android.widget.RemoteViews;
 
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.FLogger;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -40,7 +41,7 @@ public class Weather_Widget
 
         public Leecher(Context context, AppWidgetManager appWidgetManager, int id)
         {
-            Log.d(TAG, "Leecher ctor");
+            FLogger.Log(TAG, "Leecher ctor");
 
             mContext = context;
             mAppWidgetManager = appWidgetManager;
@@ -69,7 +70,7 @@ public class Weather_Widget
         // WeatherForecast.Callback
         public void ForecastComplete(WeatherForecast.Record[] records)
         {
-            Log.d(TAG, "Got forecast");
+            FLogger.Log(TAG, "Got forecast");
 
             mRecords = records;
             new WeatherIcons(mContext, this);
@@ -78,12 +79,12 @@ public class Weather_Widget
         // WeatherIcons.Callback
         public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
         {
-            Log.d(TAG, "Got icons");
+            FLogger.Log(TAG, "Got icons");
 
             int index = 0;
             for(Map.Entry<WeatherIcons.Key, WeatherIcons.Condition> entry : conditions.entrySet())
             {
-                /*Log.d(TAG,
+                /*FLogger.Log(TAG,
                         "[" + entry.getKey().mCode + "," + entry.getKey().mNight + "] = " +
                         "{" + entry.getValue().mText + "," + entry.getValue().mFilename);*/
 
@@ -105,7 +106,7 @@ public class Weather_Widget
             Date now = new Date();
             now.setTime(calendarNow.getTimeInMillis());
             if (dateDebug)
-                Log.d(TAG, "Now: " + now.toString());
+                FLogger.Log(TAG, "Now: " + now.toString());
 
             int outIndex = 0;
             for(WeatherForecast.Record record : mRecords)
@@ -128,7 +129,7 @@ public class Weather_Widget
 
                 boolean add = (date != null && !date.before(now) && outIndex < MaxDays);
                 if (dateDebug)
-                    Log.d(TAG, "Rec: " + date.toString() + " " + (add ? "adding" : ""));
+                    FLogger.Log(TAG, "Rec: " + date.toString() + " " + (add ? "adding" : ""));
                 if (add)
                 {
                     RemoteViews view = mDayViews[outIndex];
@@ -159,7 +160,7 @@ public class Weather_Widget
                 }
             }
 
-            Log.d(TAG, "Trigger Android update");
+            FLogger.Log(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);
         }
     };
@@ -175,7 +176,7 @@ public class Weather_Widget
             AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
             if (info.initialLayout == Layout)
             {
-                Log.d(TAG, "WeatherWidget.onUpdate" + Integer.toString(appWidgetId));
+                FLogger.Log(TAG, "WeatherWidget.onUpdate" + Integer.toString(appWidgetId));
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
         }
@@ -183,7 +184,8 @@ public class Weather_Widget
 
     public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId)
     {
-        Log.d(TAG, "weather updateAppWidget");
+        FLogger.Init(context); // TODO: move me to some common activity
+        FLogger.Log(TAG, "weather updateAppWidget");
 
         new Leecher(context, appWidgetManager, appWidgetId);//mWidgetData.put(appWidgetId, new Leecher(context, appWidgetManager, appWidgetId));
     }
@@ -205,7 +207,7 @@ public class Weather_Widget
                 int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, Weather_Widget.class));
                 for(int widgetId : widgetIds)
                 {
-                    Log.d(TAG, "date/time/timezone change, updating widget " + widgetId);
+                    FLogger.Log(TAG, "date/time/timezone change, updating widget " + widgetId);
                     updateAppWidget(context, appWidgetManager, widgetId);
                 }
             }
