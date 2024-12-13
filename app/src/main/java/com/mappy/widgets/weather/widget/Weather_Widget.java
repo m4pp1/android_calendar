@@ -36,7 +36,7 @@ public class Weather_Widget
         int mID;
 
         RemoteViews mMainView;
-        static int MaxDays = 8;
+        static int MaxDays = 8; // TODO: these are not 'days', they are records
         RemoteViews mDayViews[] = new RemoteViews[MaxDays];
 
         WeatherForecast.Record[] mRecords;
@@ -66,7 +66,7 @@ public class Weather_Widget
                     .ThreadPolicy.Builder().permitAll().build();
             StrictMode.setThreadPolicy(policy);
 
-            new WeatherForecast(this);
+            new WeatherForecast(mContext, this);
         }
 
         // WeatherForecast.Callback
@@ -84,7 +84,7 @@ public class Weather_Widget
             FLogger.Log(TAG, "Got icons");
 
             int index = 0;
-            for(Map.Entry<WeatherIcons.Key, WeatherIcons.Condition> entry : conditions.entrySet())
+            //for(Map.Entry<WeatherIcons.Key, WeatherIcons.Condition> entry : conditions.entrySet())
             {
                 /*FLogger.Log(TAG,
                         "[" + entry.getKey().mCode + "," + entry.getKey().mNight + "] = " +
@@ -110,57 +110,73 @@ public class Weather_Widget
             if (dateDebug)
                 FLogger.Log(TAG, "Now: " + now.toString());
 
-            int outIndex = 0;
-            for(WeatherForecast.Record record : mRecords)
+            if (mRecords == null || conditions == null)
             {
-                String isoTime = record.mTime;
-                int t = isoTime.indexOf('T');
-                isoTime = isoTime.replace('T', ' ');
+                FLogger.Log(TAG, "Error: mRecords:" + (mRecords != null) + " conditions:" + (conditions != null));
 
-                Date date = new Date();
-
-                try
+                for(int i = 0; i < MaxDays; ++i)
                 {
-                    SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-                    date = format.parse(isoTime);
-                }
-                catch(Exception e)
-                {
-                    e.printStackTrace();
-                }
+                    RemoteViews view = mDayViews[i];
 
-                boolean add = (date != null && !date.before(now) && outIndex < MaxDays);
-                if (dateDebug)
-                    FLogger.Log(TAG, "Rec: " + date.toString() + " " + (add ? "adding" : ""));
-                if (add)
-                {
-                    RemoteViews view = mDayViews[outIndex];
-                    String shortTime;
-                    if (t >= 0)
-                        shortTime = isoTime.substring(t + 1);
-                    else
-                        shortTime = "?";
-
-                    view.setTextViewText(R.id.rep_time, shortTime);
-                    view.setTextViewText(R.id.rep_rain, Integer.toString(record.mPrecipChance) + "%");
-                    view.setTextViewText(R.id.rep_temp, Integer.toString(record.mTemp) + "C");
-
-                    Calendar recordCalender = Calendar.getInstance();
-                    recordCalender.setTimeInMillis(date.getTime());
-                    int hour = recordCalender.get(Calendar.HOUR_OF_DAY);
-                    boolean day = (hour >= 8 && hour < 20);
-
-                    WeatherIcons.Key key = new WeatherIcons.Key();
-                    key.mCode = record.mWMOCode;
-                    key.mNight = !day;
-                    WeatherIcons.Condition condition = conditions.get(key);
-                    if (condition != null && condition.mBitmap != null)
-                        view.setImageViewBitmap(R.id.rep_icon, condition.mBitmap);
-                    //view.setTextViewText(R.id.rep_temp, Integer.toString(key.mCode)); // stomp!
-
-                    outIndex++;
+                    view.setTextViewText(R.id.rep_time, "HH:MM");
+                    view.setTextViewText(R.id.rep_rain, "0%");
+                    view.setTextViewText(R.id.rep_temp, "0C");
                 }
             }
+            else
+            {
+                int outIndex = 0;
+                for(WeatherForecast.Record record : mRecords)
+                {
+                    String isoTime = record.mTime;
+                    int t = isoTime.indexOf('T');
+                    isoTime = isoTime.replace('T', ' ');
+
+                    Date date = new Date();
+
+                    try
+                    {
+                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+                        date = format.parse(isoTime);
+                    }
+                    catch(Exception e)
+                    {
+                        e.printStackTrace();
+                    }
+
+                    boolean add = (date != null && !date.before(now) && outIndex < MaxDays);
+                    if (dateDebug)
+                        FLogger.Log(TAG, "Rec: " + date.toString() + " " + (add ? "adding" : ""));
+                    if (add)
+                    {
+                        RemoteViews view = mDayViews[outIndex];
+                        String shortTime;
+                        if (t >= 0)
+                            shortTime = isoTime.substring(t + 1);
+                        else
+                            shortTime = "?";
+
+                        view.setTextViewText(R.id.rep_time, shortTime);
+                        view.setTextViewText(R.id.rep_rain, Integer.toString(record.mPrecipChance) + "%");
+                        view.setTextViewText(R.id.rep_temp, Integer.toString(record.mTemp) + "C");
+
+                        Calendar recordCalender = Calendar.getInstance();
+                        recordCalender.setTimeInMillis(date.getTime());
+                        int hour = recordCalender.get(Calendar.HOUR_OF_DAY);
+                        boolean day = (hour >= 8 && hour < 20);
+
+                        WeatherIcons.Key key = new WeatherIcons.Key();
+                        key.mCode = record.mWMOCode;
+                        key.mNight = !day;
+                        WeatherIcons.Condition condition = conditions.get(key);
+                        if (condition != null && condition.mBitmap != null)
+                            view.setImageViewBitmap(R.id.rep_icon, condition.mBitmap);
+                        //view.setTextViewText(R.id.rep_temp, Integer.toString(key.mCode)); // stomp!
+
+                        outIndex++;
+                    }
+                }
+                }
 
             FLogger.Log(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);

@@ -1,9 +1,27 @@
 package com.mappy.widgets.weather.widget;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.LocationSettingsRequest;
+import com.google.android.gms.location.LocationSettingsResponse;
+import com.google.android.gms.location.SettingsClient;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+import com.mappy.widgets.common.FLogger;
+
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -15,6 +33,8 @@ import java.net.URL;
 public class WeatherForecast
 {
     private static final String TAG = "WeatherForecast";
+    static float FallbackLat = 50.79f;
+    static float FallbackLon = -1.068f;
 
     public class Record
     {
@@ -49,15 +69,91 @@ public class WeatherForecast
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
-    WeatherForecast(Callback callback)
+    WeatherForecast(Context context, Callback callback)
     {
         mCallback = callback;
+        StartLocationRequest(context);
+    }
 
+    @SuppressLint("MissingPermission")
+    public void StartLocationRequest(Context context)
+    {
+        FLogger.Log(TAG, "StartLocationRequest");
+
+        int permissions = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION);
+        if (permissions != PackageManager.PERMISSION_GRANTED)
+        {
+            FLogger.Log(TAG, "Permission fail, blundering on regardless");
+        }
+
+        // Process
+        // - https://developer.android.com/develop/sensors-and-location/location/retrieve-current
+        //   and following page
+        // Configuring emulator location:
+        // - https://stackoverflow.com/questions/2279647/how-to-emulate-gps-location-in-the-android-emulator
+        // TODO: clearly we need some way of indicating failure (eg. toast) but also success (chosen lat/lon)
+        LocationRequest locationRequest = LocationRequest.create();
+        LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder()
+            .addLocationRequest(locationRequest);
+
+        SettingsClient client = LocationServices.getSettingsClient(context);
+        Task<LocationSettingsResponse> task = client.checkLocationSettings(builder.build());
+        task.addOnSuccessListener(new OnSuccessListener<LocationSettingsResponse>()
+        {
+            @Override
+            public void onSuccess(LocationSettingsResponse locationSettingsResponse)
+            {
+                FusedLocationProviderClient client = LocationServices.getFusedLocationProviderClient(context);
+                Task<Location> lastLocation = client.getLastLocation();
+                lastLocation.addOnSuccessListener(
+                    new OnSuccessListener<Location>()
+                    {
+                        @Override
+                        public void onSuccess(Location location)
+                        {
+                            float lat = FallbackLat;
+                            float lon = FallbackLon;
+                            boolean legit = false;
+
+                            if (location != null)
+                            {
+                                lat = (float)location.getLatitude();
+                                lon = (float)location.getLongitude();
+                                legit = true;
+                            }
+
+                            OnLocation(lat, lon, legit);
+                        }
+                    });
+                lastLocation.addOnFailureListener(
+                    new OnFailureListener()
+                    {
+                        @Override
+                        public void onFailure(@NonNull Exception e)
+                        {
+                            OnLocation(FallbackLat, FallbackLon, false);
+                        }
+                    });
+            }
+        });
+        task.addOnFailureListener(new OnFailureListener()
+        {
+            @Override
+            public void onFailure(@NonNull Exception e)
+            {
+                OnLocation(FallbackLat, FallbackLon, false);
+            }
+        });
+    }
+
+    public void OnLocation(float lat, float lon, boolean legit)
+    {
+        FLogger.Log(TAG, "OnLocation Lat:" + lat + " Lon:" + lon + " legit:" + legit);
         Thread thread = new Thread(() ->
         {
             long start = System.currentTimeMillis();
 
-            String urlPath = BuildURL();
+            String urlPath = BuildURL(lat, lon);
             String json = DownloadForecast(urlPath);
             Record[] records = BuildRecords(json);
 
@@ -69,10 +165,8 @@ public class WeatherForecast
         thread.start();
     }
 
-    String BuildURL()
+    String BuildURL(float latitude, float longitude)
     {
-        float latitude  = 50.79f;
-        float longitude = -1.068f;
         int numDays = 2; // need an extra day to straddle midnight
 
         String urlPath = "https://api.open-meteo.com/v1/forecast";
