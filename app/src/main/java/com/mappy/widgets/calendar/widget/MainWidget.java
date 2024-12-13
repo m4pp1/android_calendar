@@ -9,6 +9,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.StrictMode;
 import android.provider.CalendarContract;
 import android.util.Log;
 import android.view.View;
@@ -155,6 +156,7 @@ public class MainWidget
             // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
             Alarm.set(mContext, AlarmConfig, true);
 
+            mWeek = null; // there's no benefit in keeping this, so let it GC
             mBusy = false;
         }
 
@@ -184,6 +186,13 @@ public class MainWidget
     {
         FLogger.Init(context); // TODO: move me to some common activity
         FLogger.Log(TAG, "main updateAppWidget");
+
+        /* see Week.onLoadComplete()
+        StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
+                .detectLeakedClosableObjects()
+                .penaltyLog()
+                .build());
+        */
 
         // setup data, if it's not done already
         WidgetData data = mWidgetData.get(Integer.valueOf(appWidgetId));

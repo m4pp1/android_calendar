@@ -90,6 +90,12 @@ public class Week
             Log.d(TAG, "Found calendar " + calendarId + ": " + calendarName);
         }
 
+        // see Week.onLoadComplete()
+        loader.unregisterListener(this);
+        loader.cancelLoad();
+        loader.stopLoading();
+        loader.reset();
+
         if (numCalendars == 0)
             Log.d(TAG, "No calendars, that's probably bad");
 

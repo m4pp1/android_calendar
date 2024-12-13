@@ -164,6 +164,14 @@ class Query
             results.events.add(event);
         }
 
+        // Fix: A resource failed to call close
+        // Identified the source with: https://stackoverflow.com/questions/56911580/w-system-a-resource-failed-to-call-release
+        // Fixed with: https://stackoverflow.com/questions/8696146/can-you-use-a-loadermanager-from-a-service
+        mCursorLoader.unregisterListener(this);
+        mCursorLoader.cancelLoad();
+        mCursorLoader.stopLoading();
+        mCursorLoader.reset();
+
         if (QueryDebug)
             Log.d(TAG, "Q Done");
 
