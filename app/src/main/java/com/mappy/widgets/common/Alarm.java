@@ -1,5 +1,4 @@
 // thanks: https://www.appsrox.com/android/tutorials/dailyvocab/2/
-// code there includes a boot timer, i instead re-set() from update
 package com.mappy.widgets.common;
 
 import android.app.AlarmManager;

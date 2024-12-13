@@ -264,6 +264,7 @@ public class MainWidget
             case Intent.ACTION_DATE_CHANGED:
             case Intent.ACTION_TIME_CHANGED:
             case Intent.ACTION_TIMEZONE_CHANGED:
+            case Intent.ACTION_BOOT_COMPLETED: // Alarm.set() call is in widget update
                 update = true;
                 break;
         }
