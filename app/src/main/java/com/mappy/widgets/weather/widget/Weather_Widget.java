@@ -11,6 +11,7 @@ import android.util.Log;
 import android.widget.RemoteViews;
 
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 
 import java.text.SimpleDateFormat;
@@ -23,6 +24,7 @@ public class Weather_Widget
     extends AppWidgetProvider
 {
     private static final String TAG = "Weather";
+    private static Alarm.Config AlarmConfig = new Alarm.Config(Weather_Widget.class, "REFRESH", 60);
     public static int Layout = R.layout.weather_main;
 
     static class Leecher implements
@@ -162,6 +164,10 @@ public class Weather_Widget
 
             FLogger.Log(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);
+
+            // Primarily for debugging: ensure timer is set up
+            // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
+            Alarm.set(mContext, AlarmConfig, true);
         }
     };
 
@@ -191,27 +197,50 @@ public class Weather_Widget
     }
 
     @Override
+    public void onEnabled(Context context)
+    {
+        // Enter relevant functionality for when the first widget is created
+        FLogger.Log(TAG, "onEnabled");
+        Alarm.set(context, AlarmConfig, false);
+    }
+
+    @Override
+    public void onDisabled(Context context)
+    {
+        // Enter relevant functionality for when the last widget is disabled
+        FLogger.Log(TAG, "onDisabled");
+        Alarm.cancel(context, AlarmConfig);
+    }
+
+    @Override
     public void onReceive(Context context, Intent intent)
     {
         super.onReceive(context, intent);
 
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, Weather_Widget.class));
         String action = intent.getAction();
+        boolean update = false;
 
         switch(action)
         {
             case Intent.ACTION_DATE_CHANGED:
             case Intent.ACTION_TIME_CHANGED:
             case Intent.ACTION_TIMEZONE_CHANGED:
+                update = true;
+                break;
+        }
+
+        if (action.equals(AlarmConfig.mActionName))
+            update = true;
+
+        if (update)
+        {
+            for(int widgetId : widgetIds)
             {
-                int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, Weather_Widget.class));
-                for(int widgetId : widgetIds)
-                {
-                    FLogger.Log(TAG, "date/time/timezone change, updating widget " + widgetId);
-                    updateAppWidget(context, appWidgetManager, widgetId);
-                }
+                FLogger.Log(TAG, "date/time/timezone change or alarm, updating widget " + widgetId);
+                updateAppWidget(context, appWidgetManager, widgetId);
             }
-            break;
         }
     }
 }

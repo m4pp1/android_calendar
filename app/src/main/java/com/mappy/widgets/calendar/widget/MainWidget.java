@@ -17,6 +17,7 @@ import android.widget.RemoteViews;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 
 import java.util.Calendar;
@@ -29,17 +30,20 @@ public class MainWidget
     extends AppWidgetProvider
 {
     private static final String TAG = MainWidget.class.getName();
+    private static Alarm.Config AlarmConfig = new Alarm.Config(MainWidget.class, "REFRESH", 60);
     public static int Layout = R.layout.calendar_activity_main;
 
     // data to keep per id
     private static class WidgetData
         implements Week.Handler
     {
+        Context mContext;
         RemoteViews mMainView;
         RemoteViews mDayViews[] = new RemoteViews[Week.NumDays];
         Week mWeek;
         AppWidgetManager mAppWidgetManager;
         int mAppWidgetId;
+        boolean mBusy;
 
         // hack: we seem to need this first time,
         // but multiple calls cause the ui to get re-added (seemingly without a ctor call)
@@ -48,6 +52,7 @@ public class MainWidget
         WidgetData(Context context)
         {
             FLogger.Log(TAG, "ctor");
+            mContext = context;
 
             String packageName = context.getPackageName();
             mMainView = new RemoteViews(packageName, R.layout.widget);
@@ -79,6 +84,8 @@ public class MainWidget
         public void CreateWeek(Context context, AppWidgetManager appWidgetManager, int id)
         {
             FLogger.Log(TAG, "CreateWeek");
+            if (mBusy) return;
+            mBusy = true;
 
             mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
@@ -139,10 +146,16 @@ public class MainWidget
             // Instruct the widget manager to update the widget
             //if (mFirstUpdate) << this initially appeared to avoid duplicate adds
             {
-                FLogger.Log(TAG, "Calling updateAppWidget");
+                FLogger.Log(TAG, "Calling updateAppWidget (mFirstUpdate=" + mFirstUpdate + ")");
                 mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
                 mFirstUpdate = false;
             }
+
+            // Primarily for debugging: ensure timer is set up
+            // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
+            Alarm.set(mContext, AlarmConfig, true);
+
+            mBusy = false;
         }
 
         void SetClickIntent(Context context, int flags)
@@ -210,20 +223,16 @@ public class MainWidget
     public void onEnabled(Context context)
     {
         // Enter relevant functionality for when the first widget is created
+        FLogger.Log(TAG, "onEnabled");
+        Alarm.set(context, AlarmConfig, false);
     }
 
     @Override
     public void onDisabled(Context context)
     {
         // Enter relevant functionality for when the last widget is disabled
-    }
-
-
-    // message debugs
-    private static int[] getActiveWidgetIds(AppWidgetManager appWidgetManager, Context context)
-    {
-        int[] ids = appWidgetManager.getAppWidgetIds(new ComponentName(context, MainWidget.class));
-        return ids;
+        FLogger.Log(TAG, "onDisabled");
+        Alarm.cancel(context, AlarmConfig);
     }
 
     @Override
@@ -232,22 +241,29 @@ public class MainWidget
         super.onReceive(context, intent);
 
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, MainWidget.class));
         String action = intent.getAction();
+        boolean update = false;
 
         switch(action)
         {
             case Intent.ACTION_DATE_CHANGED:
             case Intent.ACTION_TIME_CHANGED:
             case Intent.ACTION_TIMEZONE_CHANGED:
-                {
-                    int[] widgetIds = getActiveWidgetIds(appWidgetManager, context);
-                    for(int widgetId : widgetIds)
-                    {
-                        FLogger.Log(TAG, "date/time/timezone change, updating widget " + widgetId);
-                        updateAppWidget(context, appWidgetManager, widgetId);
-                    }
-                }
+                update = true;
                 break;
+        }
+
+        if (action.equals(AlarmConfig.mActionName))
+            update = true;
+
+        if (update)
+        {
+            for(int widgetId : widgetIds)
+            {
+                FLogger.Log(TAG, "date/time/timezone change or alarm, updating widget " + widgetId);
+                updateAppWidget(context, appWidgetManager, widgetId);
+            }
         }
 
         boolean debug = false;
@@ -255,8 +271,8 @@ public class MainWidget
         {
             FLogger.Log(TAG, "onReceive " + action);
 
-            int[] ids = getActiveWidgetIds(appWidgetManager, context);
-            for (int id : ids) {
+            for (int id : widgetIds)
+            {
                 WidgetData data = mWidgetData.get(id);
                 boolean ok = (data != null);
                 FLogger.Log(TAG, "- " + id + " " + (ok ? "valid" : "null"));

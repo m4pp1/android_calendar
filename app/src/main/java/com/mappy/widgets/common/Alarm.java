@@ -1,0 +1,82 @@
+// thanks: https://www.appsrox.com/android/tutorials/dailyvocab/2/
+// code there includes a boot timer, i instead re-set() from update
+package com.mappy.widgets.common;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+
+import java.util.Calendar;
+
+public class Alarm
+{
+    private static final String TAG = "Alarm";
+
+    public static class Config
+    {
+        public Config(Class cls, String actionName, int intervalMinutes)
+        {
+            mClass = cls;
+            mActionName = actionName;
+            mIntervalMinutes = intervalMinutes;
+        }
+
+        public Class mClass;
+        public String mActionName;
+        public int mIntervalMinutes;
+    }
+
+    public static void set(Context context, Config config, boolean ignoreIfAlreadySet)
+    {
+        AlarmManager alarmManager = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
+        long intervalMS = config.mIntervalMinutes * 60L * 1000L;
+
+        if (ignoreIfAlreadySet)
+        {
+            // beware: if we specify a new interval, we'll also early out here
+            PendingIntent testIntent = createIntent(context, config, PendingIntent.FLAG_NO_CREATE);
+            if (testIntent != null)
+            {
+                FLogger.Log(TAG, "Alarm already exists for " + config.mClass.getName() + " " + config.mActionName);
+                return;
+            }
+        }
+
+        // A quirk of this approach of zeroing things is that we'll set our initial
+        // trigger time to be in the past, which Android triggers immediately,
+        // so callers may have to handle two updates firing at the same time.
+        // The advantage though is that a one hour interval triggers on the hour.
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.MILLISECOND, 0);
+        calendar.set(Calendar.SECOND, 0);
+        if (config.mIntervalMinutes >= 60) calendar.set(Calendar.MINUTE, 0);
+        if (config.mIntervalMinutes >= 60 * 24) calendar.set(Calendar.HOUR, 0);
+
+        PendingIntent pendingIntent = createIntent(context, config, 0);
+
+        alarmManager.cancel(pendingIntent);
+        alarmManager.setInexactRepeating(
+            AlarmManager.RTC,
+            calendar.getTimeInMillis(),
+            intervalMS,
+            pendingIntent);
+
+        FLogger.Log(TAG, "Setting alarm for " + config.mClass.getName() + " " + config.mActionName);
+    }
+
+    public static void cancel(Context context, Config config)
+    {
+        AlarmManager alarmManager = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
+        PendingIntent pendingIntent = createIntent(context, config, 0);
+        alarmManager.cancel(pendingIntent);
+    }
+
+    static PendingIntent createIntent(Context context, Config config, int flags)
+    {
+        Intent intent = new Intent(context, config.mClass);
+        intent.setAction(config.mActionName);
+
+        return PendingIntent.getBroadcast(context, 0, intent, flags);
+    }
+}
