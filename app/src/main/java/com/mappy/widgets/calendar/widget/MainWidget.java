@@ -41,7 +41,6 @@ public class MainWidget
         Context mContext;
         RemoteViews mMainView;
         RemoteViews mDayViews[] = new RemoteViews[Week.NumDays];
-        Week mWeek;
         AppWidgetManager mAppWidgetManager;
         int mAppWidgetId;
         boolean mBusy;
@@ -85,18 +84,25 @@ public class MainWidget
         public void CreateWeek(Context context, AppWidgetManager appWidgetManager, int id)
         {
             FLogger.Log(TAG, "CreateWeek");
-            if (mBusy) return;
+            if (mBusy)
+            {
+                // if we call CreateWeek() while another is in flight,
+                // Process() will double fire
+                // i can't see a problem with that currently, but it is weird
+                return;
+            }
             mBusy = true;
 
             mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
 
-            mWeek = new Week(context, Week.GetTodayStart(), this);
+            new Week(context, Week.GetTodayStart(), this);
 
             // update the click intent from the current time
             SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT);
         }
 
+        // Week.Handler callback
         public void Process(Day[] days)
         {
             FLogger.Log(TAG, "Process");
@@ -156,7 +162,6 @@ public class MainWidget
             // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
             Alarm.set(mContext, AlarmConfig, true);
 
-            mWeek = null; // there's no benefit in keeping this, so let it GC
             mBusy = false;
         }
 

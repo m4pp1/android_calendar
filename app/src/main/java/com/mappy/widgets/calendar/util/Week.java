@@ -143,6 +143,7 @@ public class Week
         }
     }
 
+    // Query.ResultsHandler callback
     public void ProcessResults(Results results, int resultsParam)
     {
         // set mDayResults[dayIndex]
