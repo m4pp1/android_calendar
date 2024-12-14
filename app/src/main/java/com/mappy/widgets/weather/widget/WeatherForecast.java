@@ -121,6 +121,8 @@ public class WeatherForecast
                                 lon = (float)location.getLongitude();
                                 legit = true;
                             }
+                            else
+                                FLogger.Log(TAG, "- null location");
 
                             OnLocation(lat, lon, legit);
                         }
@@ -131,6 +133,7 @@ public class WeatherForecast
                         @Override
                         public void onFailure(@NonNull Exception e)
                         {
+                            FLogger.Log(TAG, "- getLastLocation failure: " + e);
                             OnLocation(FallbackLat, FallbackLon, false);
                         }
                     });
@@ -141,6 +144,7 @@ public class WeatherForecast
             @Override
             public void onFailure(@NonNull Exception e)
             {
+                FLogger.Log(TAG, "- checkLocationSettings failure: " + e);
                 OnLocation(FallbackLat, FallbackLon, false);
             }
         });
