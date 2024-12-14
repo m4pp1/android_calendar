@@ -7,7 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.StrictMode;
-import android.util.Log;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import com.mappy.widgets.R;
@@ -18,7 +18,6 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Map;
 
 public class Weather_Widget
     extends AppWidgetProvider
@@ -26,6 +25,7 @@ public class Weather_Widget
     private static final String TAG = "Weather";
     private static Alarm.Config AlarmConfig = new Alarm.Config(Weather_Widget.class, "REFRESH", 60);
     public static int Layout = R.layout.weather_main;
+    private static boolean UseSVG = true;
 
     static class Leecher implements
         WeatherIcons.Callback,
@@ -169,8 +169,18 @@ public class Weather_Widget
                         key.mCode = record.mWMOCode;
                         key.mNight = !day;
                         WeatherIcons.Condition condition = conditions.get(key);
-                        if (condition != null && condition.mBitmap != null)
-                            view.setImageViewBitmap(R.id.rep_icon, condition.mBitmap);
+                        if (UseSVG)
+                        {
+                            view.setImageViewResource(R.id.rep_icon_svg, condition.mResource);
+                            view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
+                            view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
+                        }
+                        else if (condition != null && condition.mBitmap != null)
+                        {
+                            view.setImageViewBitmap(R.id.rep_icon_bitmap, condition.mBitmap);
+                            view.setViewVisibility(R.id.rep_icon_bitmap, View.VISIBLE);
+                            view.setViewVisibility(R.id.rep_icon_svg, View.GONE);
+                        }
                         //view.setTextViewText(R.id.rep_temp, Integer.toString(key.mCode)); // stomp!
 
                         outIndex++;

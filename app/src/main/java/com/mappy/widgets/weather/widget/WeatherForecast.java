@@ -33,8 +33,11 @@ import java.net.URL;
 public class WeatherForecast
 {
     private static final String TAG = "WeatherForecast";
-    static float FallbackLat = 50.79f;
-    static float FallbackLon = -1.068f;
+
+    static boolean MountainView = false; // else: home
+    static boolean ForceFallback = false;
+    static float FallbackLat = MountainView ?  37.423424f : 50.79f;
+    static float FallbackLon = MountainView ? -122.083954f : -1.068f;
 
     public class Record
     {
@@ -115,7 +118,9 @@ public class WeatherForecast
                             float lon = FallbackLon;
                             boolean legit = false;
 
-                            if (location != null)
+                            if (ForceFallback)
+                                ;
+                            else if (location != null)
                             {
                                 lat = (float)location.getLatitude();
                                 lon = (float)location.getLongitude();

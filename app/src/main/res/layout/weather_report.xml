@@ -47,14 +47,26 @@
             android:textSize="13dp" />
 
         <ImageView
-            android:id="@+id/rep_icon"
+            android:id="@+id/rep_icon_bitmap"
             android:layout_width="match_parent"
             android:layout_height="fill_parent"
             android:layout_gravity="center_vertical"
             android:layout_weight="1"
             android:background="@drawable/weather_backgound"
             android:scaleType="fitCenter"
+            android:visibility="gone"
             app:srcCompat="@android:drawable/btn_star_big_on" />
+
+        <ImageView
+            android:id="@+id/rep_icon_svg"
+            android:layout_width="match_parent"
+            android:layout_height="fill_parent"
+            android:layout_gravity="center_vertical"
+            android:layout_weight="1"
+            android:maxWidth="20dp"
+            android:scaleType="centerCrop"
+            android:visibility="visible"
+            app:srcCompat="@drawable/weather_d_01" />
 
         <TextView
             android:id="@+id/rep_temp"

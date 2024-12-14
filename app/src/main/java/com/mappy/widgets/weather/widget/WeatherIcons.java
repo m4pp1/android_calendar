@@ -5,6 +5,10 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
 
+import androidx.annotation.IdRes;
+
+import com.mappy.widgets.R;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -49,6 +53,7 @@ public class WeatherIcons
         String mText;
         String mFilename;
         Bitmap mBitmap;
+        int mResource;
     };
 
     public interface Callback
@@ -242,13 +247,15 @@ public class WeatherIcons
 
                                 // Write
                                 Key outKey = new Key();
+                                boolean day = (todKey == "day");
                                 outKey.mCode = Integer.valueOf(key);
-                                outKey.mNight = (todKey == "night");
+                                outKey.mNight = !day;
 
                                 Condition condition = new Condition();
                                 condition.mText = description;
                                 condition.mFilename = imageFilename;
                                 condition.mBitmap = bitmapCache.Fetch(context, imageFilename);
+                                condition.mResource = GetWeatherResource(day, imageFilename);
                                 conditions.put(outKey, condition);
                             }
                         }
@@ -267,4 +274,43 @@ public class WeatherIcons
 
         return conditions;
     }
+
+    // mappings from filenames obseved in descriptions.json
+    // to cc0 icons from https://github.com/amedia/meteo-icons
+    // performed by hand
+    private static int GetWeatherResource(boolean day, String filename)
+    {
+        int imageIndex = Integer.valueOf(filename.substring(0,2));
+        if (day)
+        {
+            switch(imageIndex)
+            {
+                case  1: return R.drawable.weather_d_01; // clear
+                case  2: return R.drawable.weather_d_03; // partly cloudy
+                case  3: return R.drawable.weather_d_04; // cloudy
+                case  9: return R.drawable.weather_d_09; // drizzle
+                case 10: return R.drawable.weather_d_10; // rain
+                case 11: return R.drawable.weather_d_11; // thunder
+                case 13: return R.drawable.weather_d_49; // frost
+                case 50: return R.drawable.weather_d_15; // fog
+            }
+        }
+        else
+        {
+            switch(imageIndex)
+            {
+                case  1: return R.drawable.weather_n_01;
+                case  2: return R.drawable.weather_n_03;
+                case  3: return R.drawable.weather_n_04;
+                case  9: return R.drawable.weather_n_09;
+                case 10: return R.drawable.weather_n_10;
+                case 11: return R.drawable.weather_n_11;
+                case 13: return R.drawable.weather_n_49;
+                case 50: return R.drawable.weather_n_15;
+            }
+        }
+
+        return R.drawable.weather_d_01;
+    }
+
 }
