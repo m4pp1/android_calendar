@@ -278,6 +278,7 @@ public class WeatherIcons
     // mappings from filenames obseved in descriptions.json
     // to cc0 icons from https://github.com/amedia/meteo-icons
     // performed by hand
+    // TODO: Attribution and probably rework to remove descriptions.json lookup altogether
     private static int GetWeatherResource(boolean day, String filename)
     {
         int imageIndex = Integer.valueOf(filename.substring(0,2));
