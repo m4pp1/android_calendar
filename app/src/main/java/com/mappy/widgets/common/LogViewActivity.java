@@ -1,7 +1,12 @@
 package com.mappy.widgets.common;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
 
 import androidx.fragment.app.FragmentActivity;
@@ -19,21 +24,57 @@ import java.util.List;
 public class LogViewActivity
     extends FragmentActivity
 {
+    ListView mListView;
+    ArrayAdapter<String> mAdapter;
+
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.log_view);
 
-        ListView listView = (ListView)findViewById(R.id.list_view);
-        String[] lines = loadLines();
-        ArrayAdapter<String> arrayAdapter = new ArrayAdapter<String>(
+        mListView = (ListView)findViewById(R.id.list_view);
+        String[] lines = LoadLines();
+        mAdapter = new ArrayAdapter<String>(
                 this, R.layout.log_entry, R.id.log_text, lines);
-        listView.setAdapter(arrayAdapter);
-        listView.setSelection(arrayAdapter.getCount() - 1);
+        mListView.setAdapter(mAdapter);
+        ScrollToBottom();
+
+        EditText searchText = (EditText)findViewById(R.id.search_text);
+        searchText.addTextChangedListener(
+            new TextWatcher()
+            {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after)
+                {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count)
+                {
+                    mAdapter.getFilter().filter(s.toString());
+                    ScrollToBottom();
+                }
+
+                @Override
+                public void afterTextChanged(Editable s)
+                {
+                }
+            });
+
+        Button button = findViewById(R.id.log_scroll_bottom);
+        button.setOnClickListener(
+            new View.OnClickListener()
+            {
+                @Override
+                public void onClick(View v)
+                {
+                    ScrollToBottom();
+                }
+            });
     }
 
-    String[] loadLines()
+    String[] LoadLines()
     {
         List<String> lines = new ArrayList<String>();
 
@@ -57,5 +98,10 @@ public class LogViewActivity
         }
 
         return lines.toArray(new String[0]);
+    }
+
+    void ScrollToBottom()
+    {
+        mListView.setSelection(mAdapter.getCount() - 1);
     }
 }
