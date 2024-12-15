@@ -3,6 +3,7 @@ package com.mappy.widgets.common;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -20,12 +21,19 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class LogViewActivity
     extends FragmentActivity
 {
+    private static final String TAG = "Common.LogView";
+
+    BufferedReader mReader;
+
     ListView mListView;
     ArrayAdapter<String> mAdapter;
+    ArrayList<String> mLines = new ArrayList<String>();
 
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -34,10 +42,12 @@ public class LogViewActivity
         setContentView(R.layout.log_view);
 
         mListView = (ListView)findViewById(R.id.list_view);
-        String[] lines = LoadLines();
         mAdapter = new ArrayAdapter<String>(
-                this, R.layout.log_entry, R.id.log_text, lines);
+                this, R.layout.log_entry, R.id.log_text, mLines);
         mListView.setAdapter(mAdapter);
+
+        OpenFile();
+        AddLines();
         ScrollToBottom();
 
         EditText searchText = (EditText)findViewById(R.id.search_text);
@@ -62,42 +72,85 @@ public class LogViewActivity
                 }
             });
 
-        Button button = findViewById(R.id.log_scroll_bottom);
-        button.setOnClickListener(
-            new View.OnClickListener()
+
+        Button addDummy = findViewById(R.id.log_add_dummy);
+        addDummy.setOnClickListener(v ->
             {
+                FLogger.Log(TAG, "Dummy line");
+                //AddLines(); << let the timer do this instead
+            });
+
+        Button scrollButton = findViewById(R.id.log_scroll_bottom);
+        scrollButton.setOnClickListener(v -> ScrollToBottom());
+
+        Timer timer = new Timer();
+        timer.schedule(
+            new TimerTask() {
                 @Override
-                public void onClick(View v)
+                public void run()
                 {
-                    ScrollToBottom();
+                    TimerMethod();
+                }
+            }, 0, 1000);
+    }
+
+    void TimerMethod()
+    {
+        this.runOnUiThread(
+            new Runnable()
+            {
+                public void run()
+                {
+                    AddLines();
                 }
             });
     }
 
-    String[] LoadLines()
+    void OpenFile()
     {
-        List<String> lines = new ArrayList<String>();
-
         File logFile = new File(getCacheDir(), "log.txt");
         if (logFile.exists())
         {
             try
             {
                 FileInputStream inputStream = new FileInputStream(logFile);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-                String line;
-                while( (line = reader.readLine()) != null )
-                {
-                    lines.add(line);
-                }
+                mReader = new BufferedReader(new InputStreamReader(inputStream));
             }
             catch(IOException e)
             {
-                lines.add("Error reading: " + e);
+                Log.d(TAG, "Error opening: " + e);
             }
         }
+    }
 
-        return lines.toArray(new String[0]);
+    void AddLines()
+    {
+        try
+        {
+            int lastPosition = mAdapter.getCount() - 1;
+            int currPosition = mListView.getSelectedItemPosition(); // TODO: always returns -1
+            boolean wasAtBottom = (currPosition == lastPosition);
+
+            String line;
+            boolean gotLines = false;
+            while( (line = mReader.readLine()) != null )
+            {
+                mLines.add(line);
+                gotLines = true;
+            }
+
+            if (gotLines)
+                mAdapter.notifyDataSetChanged();
+
+            if (wasAtBottom || true)
+            {
+                ScrollToBottom();
+            }
+        }
+        catch(IOException e)
+        {
+            Log.d(TAG, "Error adding: " + e);
+        }
     }
 
     void ScrollToBottom()
