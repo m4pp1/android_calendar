@@ -9,9 +9,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
-import com.mappy.widgets.R;
 import com.mappy.widgets.calendar.widget.MainWidget;    // bad
-import com.mappy.widgets.weather.widget.Weather_Widget; // bad
+import com.mappy.widgets.weather.widget.WeatherWidget; // bad
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 
 // thanks: https://developer.android.com/develop/ui/views/appwidgets/configuration#java
@@ -92,8 +91,8 @@ public class ConfigureActivity
         AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(mWidgetId);
         if (info.initialLayout == MainWidget.Layout)
             MainWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
-        else if (info.initialLayout == Weather_Widget.Layout)
-            Weather_Widget.updateAppWidget(context, appWidgetManager, mWidgetId);
+        else if (info.initialLayout == WeatherWidget.Layout)
+            WeatherWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
         else
             Log.d(TAG, "unrecognised layout type");
     }

@@ -19,11 +19,11 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 
-public class Weather_Widget
+public class WeatherWidget
     extends AppWidgetProvider
 {
     private static final String TAG = "Weather";
-    private static Alarm.Config AlarmConfig = new Alarm.Config(Weather_Widget.class, "REFRESH", 60);
+    private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH", 60);
     public static int Layout = R.layout.weather_main;
     private static boolean UseSVG = true;
 
@@ -244,7 +244,7 @@ public class Weather_Widget
         super.onReceive(context, intent);
 
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-        int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, Weather_Widget.class));
+        int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, WeatherWidget.class));
         String action = intent.getAction();
         boolean update = false;
 

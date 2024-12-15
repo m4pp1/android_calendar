@@ -49,7 +49,7 @@
                 android:resource="@xml/calendar_widget_info"/>
         </receiver>
 
-        <receiver android:name=".weather.widget.Weather_Widget" android:label="Weather widget">
+        <receiver android:name=".weather.widget.WeatherWidget" android:label="Weather widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
                 <action android:name="android.appwidget.action.APPWIDGET_DISABLED"/>
