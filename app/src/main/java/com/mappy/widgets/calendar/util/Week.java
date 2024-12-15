@@ -20,7 +20,7 @@ import androidx.loader.content.Loader;
 public class Week
     implements Query.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
 {
-    private static final String TAG = Week.class.getName();
+    private static final String TAG = "Calendar.Week";
 
     //
     // public interface

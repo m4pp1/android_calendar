@@ -22,7 +22,8 @@ import java.util.HashMap;
 public class WeatherWidget
     extends AppWidgetProvider
 {
-    private static final String TAG = "Weather";
+    private static final String TAG = "Weather.Widget";
+
     private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH", 60);
     public static int Layout = R.layout.weather_main;
     private static boolean UseSVG = true;

@@ -25,7 +25,7 @@ import java.util.Objects;
 
 public class WeatherIcons
 {
-    private static final String TAG = "WeatherIcons";
+    private static final String TAG = "Weather.Icons";
     private static boolean Debug = false;
 
     static public class Key

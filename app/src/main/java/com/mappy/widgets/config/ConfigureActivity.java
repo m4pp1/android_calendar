@@ -9,7 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
-import com.mappy.widgets.calendar.widget.MainWidget;    // bad
+import com.mappy.widgets.calendar.widget.CalendarWidget;    // bad
 import com.mappy.widgets.weather.widget.WeatherWidget; // bad
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 
@@ -89,8 +89,8 @@ public class ConfigureActivity
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
 
         AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(mWidgetId);
-        if (info.initialLayout == MainWidget.Layout)
-            MainWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
+        if (info.initialLayout == CalendarWidget.Layout)
+            CalendarWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
         else if (info.initialLayout == WeatherWidget.Layout)
             WeatherWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
         else

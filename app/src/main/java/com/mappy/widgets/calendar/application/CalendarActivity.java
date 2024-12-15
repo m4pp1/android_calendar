@@ -19,11 +19,11 @@ import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
 
-public class MainActivity
+public class CalendarActivity
     extends PermissionsRequiringActivity
     implements PermissionsRequiringActivity.Callback, Week.Handler
 {
-    private static final String TAG = MainActivity.class.getName();
+    private static final String TAG = "Calendar.Activity";
 
     private final int mDayViewIds[] =
     {

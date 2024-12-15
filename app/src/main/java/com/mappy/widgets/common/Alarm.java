@@ -10,7 +10,7 @@ import java.util.Calendar;
 
 public class Alarm
 {
-    private static final String TAG = "Alarm";
+    private static final String TAG = "Common.Alarm";
 
     public static class Config
     {

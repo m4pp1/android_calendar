@@ -14,7 +14,7 @@ import java.util.List;
 public class PermissionsRequiringActivity
     extends FragmentActivity
 {
-    private static final String TAG = "Permissions";
+    private static final String TAG = "Common.Permissions";
     private static final int RC_ALL = 0;
 
     public interface Callback

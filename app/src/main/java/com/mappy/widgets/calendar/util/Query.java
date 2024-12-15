@@ -25,6 +25,8 @@ import com.mappy.widgets.R;
 class Query
     implements Loader.OnLoadCompleteListener<Cursor>
 {
+    private static final String TAG = "Calendar.Query";
+
     //
     // public interface
     //
@@ -77,8 +79,6 @@ class Query
     //
     // private interface
     //
-
-    private static final String TAG = Query.class.getName();
 
     private static final int MY_LOADER_ID = 0;
 

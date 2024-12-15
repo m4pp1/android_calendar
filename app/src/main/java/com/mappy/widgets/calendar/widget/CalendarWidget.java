@@ -9,9 +9,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.StrictMode;
 import android.provider.CalendarContract;
-import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -27,11 +25,11 @@ import java.util.HashMap;
 /**
  * Implementation of App Widget functionality.
  */
-public class MainWidget
+public class CalendarWidget
     extends AppWidgetProvider
 {
-    private static final String TAG = MainWidget.class.getName();
-    private static Alarm.Config AlarmConfig = new Alarm.Config(MainWidget.class, "REFRESH", 60);
+    private static final String TAG = "Calendar.Widget";
+    private static Alarm.Config AlarmConfig = new Alarm.Config(CalendarWidget.class, "REFRESH", 60);
     public static int Layout = R.layout.calendar_activity_main;
 
     // data to keep per id
@@ -255,7 +253,7 @@ public class MainWidget
         super.onReceive(context, intent);
 
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-        int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, MainWidget.class));
+        int[] widgetIds = appWidgetManager.getAppWidgetIds(new ComponentName(context, CalendarWidget.class));
         String action = intent.getAction();
         boolean update = false;
 

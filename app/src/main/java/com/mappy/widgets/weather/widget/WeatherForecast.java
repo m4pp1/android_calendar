@@ -32,7 +32,7 @@ import java.net.URL;
 
 public class WeatherForecast
 {
-    private static final String TAG = "WeatherForecast";
+    private static final String TAG = "Weather.Forecast";
 
     static boolean MountainView = false; // else: home
     static boolean ForceFallback = false;

@@ -17,7 +17,7 @@
         android:theme="@style/AppTheme">
 
         <!-- this can be removed to simplify widget debugging -->
-        <activity android:name=".calendar.application.MainActivity">
+        <activity android:name=".calendar.application.CalendarActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 
@@ -32,7 +32,7 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name=".calendar.widget.MainWidget" android:label="Calendar widget">
+        <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
                 <action android:name="android.appwidget.action.APPWIDGET_DISABLED"/>
