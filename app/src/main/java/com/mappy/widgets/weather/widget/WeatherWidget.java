@@ -1,5 +1,6 @@
 package com.mappy.widgets.weather.widget;
 
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.appwidget.AppWidgetProviderInfo;
@@ -13,6 +14,7 @@ import android.widget.RemoteViews;
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
+import com.mappy.widgets.common.LogViewActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -61,6 +63,11 @@ public class WeatherWidget
                 mMainView.addView(parentId, dayView);
                 mDayViews[i] = dayView;
             }
+
+            // SetClickIntent()
+            Intent intent = new Intent(context, LogViewActivity.class);
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);
+            mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
 
             // apparently extreme evil
             StrictMode.ThreadPolicy policy = new StrictMode

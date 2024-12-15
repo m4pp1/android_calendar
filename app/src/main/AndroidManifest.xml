@@ -32,6 +32,9 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".common.LogViewActivity">
+        </activity>
+
         <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
