@@ -76,7 +76,7 @@ public class WeatherWidget
             FLogger.Log(TAG, "Got forecast");
 
             mRecords = records;
-            new WeatherIcons(mContext, this);
+            new WeatherIcons(mContext, UseSVG, this);
         }
 
         // WeatherIcons.Callback
@@ -166,9 +166,7 @@ public class WeatherWidget
                         int hour = recordCalender.get(Calendar.HOUR_OF_DAY);
                         boolean day = (hour >= 8 && hour < 20);
 
-                        WeatherIcons.Key key = new WeatherIcons.Key();
-                        key.mCode = record.mWMOCode;
-                        key.mNight = !day;
+                        WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
                         WeatherIcons.Condition condition = conditions.get(key);
                         if (UseSVG)
                         {
