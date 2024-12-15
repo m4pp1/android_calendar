@@ -266,7 +266,7 @@ public class WeatherWidget
         {
             for(int widgetId : widgetIds)
             {
-                FLogger.Log(TAG, "date/time/timezone change or alarm, updating widget " + widgetId);
+                FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
                 updateAppWidget(context, appWidgetManager, widgetId);
             }
         }
