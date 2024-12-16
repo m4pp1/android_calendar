@@ -7,7 +7,9 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 
 public class FLogger
 {
@@ -58,7 +60,13 @@ public class FLogger
         mInstance.Log(text);
     }*/
 
+    public interface LogHandler
+    {
+        void Receive(String message);
+    }
+
     static File mCacheDir;
+    static List<LogHandler> mHandlers = new ArrayList<>();
 
     public static void Init(Context context)
     {
@@ -69,13 +77,23 @@ public class FLogger
         }
     }
 
+    public static void Register(LogHandler handler)
+    {
+        mHandlers.add(handler);
+    }
+
+    public static void Unregister(LogHandler handler)
+    {
+        mHandlers.remove(handler);
+    }
+
     public static void Log(String tag, String text)
     {
+        Calendar calendarNow = Calendar.getInstance();
+        String line = calendarNow.getTime().toString() + " " + tag + ": " + text;
+
         if (mCacheDir != null)
         {
-            Calendar calendarNow = Calendar.getInstance();
-            String line = calendarNow.getTime().toString() + " " + tag + ": " + text;
-
             File logFile = new File(mCacheDir, "log.txt");
             try
             {
@@ -95,6 +113,9 @@ public class FLogger
                 e.printStackTrace();
             }
         }
+
+        for(LogHandler handler : mHandlers)
+            handler.Receive(line);
 
         Log.d(tag, text);
     }

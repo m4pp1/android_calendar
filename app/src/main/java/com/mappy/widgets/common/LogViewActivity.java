@@ -26,15 +26,15 @@ import java.util.TimerTask;
 
 public class LogViewActivity
     extends FragmentActivity
+    implements FLogger.LogHandler
 {
     private static final String TAG = "Common.LogView";
-
-    BufferedReader mReader;
 
     ListView mListView;
     ArrayAdapter<String> mAdapter;
     ArrayList<String> mLines = new ArrayList<String>();
 
+    @Override
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
@@ -45,10 +45,6 @@ public class LogViewActivity
         mAdapter = new ArrayAdapter<String>(
                 this, R.layout.log_entry, R.id.log_text, mLines);
         mListView.setAdapter(mAdapter);
-
-        OpenFile();
-        AddLines();
-        ScrollToBottom();
 
         EditText searchText = (EditText)findViewById(R.id.search_text);
         searchText.addTextChangedListener(
@@ -83,30 +79,20 @@ public class LogViewActivity
         Button scrollButton = findViewById(R.id.log_scroll_bottom);
         scrollButton.setOnClickListener(v -> ScrollToBottom());
 
-        Timer timer = new Timer();
-        timer.schedule(
-            new TimerTask() {
-                @Override
-                public void run()
-                {
-                    TimerMethod();
-                }
-            }, 0, 1000);
+        ReadLog();
+        FLogger.Register(this);
+        ScrollToBottom();
     }
 
-    void TimerMethod()
+    @Override
+    public void onDestroy()
     {
-        this.runOnUiThread(
-            new Runnable()
-            {
-                public void run()
-                {
-                    AddLines();
-                }
-            });
+        super.onDestroy();
+
+        FLogger.Unregister(this);
     }
 
-    void OpenFile()
+    void ReadLog()
     {
         File logFile = new File(getCacheDir(), "log.txt");
         if (logFile.exists())
@@ -114,47 +100,48 @@ public class LogViewActivity
             try
             {
                 FileInputStream inputStream = new FileInputStream(logFile);
-                mReader = new BufferedReader(new InputStreamReader(inputStream));
+                BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+
+                String line;
+                while( (line = reader.readLine()) != null )
+                    mLines.add(line);
+
+                mAdapter.notifyDataSetChanged();
             }
             catch(IOException e)
             {
-                Log.d(TAG, "Error opening: " + e);
+                Log.d(TAG, "Error reading log: " + e);
             }
-        }
-    }
-
-    void AddLines()
-    {
-        try
-        {
-            int lastPosition = mAdapter.getCount() - 1;
-            int currPosition = mListView.getSelectedItemPosition(); // TODO: always returns -1
-            boolean wasAtBottom = (currPosition == lastPosition);
-
-            String line;
-            boolean gotLines = false;
-            while( (line = mReader.readLine()) != null )
-            {
-                mLines.add(line);
-                gotLines = true;
-            }
-
-            if (gotLines)
-                mAdapter.notifyDataSetChanged();
-
-            if (wasAtBottom || true)
-            {
-                ScrollToBottom();
-            }
-        }
-        catch(IOException e)
-        {
-            Log.d(TAG, "Error adding: " + e);
         }
     }
 
     void ScrollToBottom()
     {
         mListView.setSelection(mAdapter.getCount() - 1);
+    }
+
+    // LogHandler
+    public void Receive(String message)
+    {
+        this.runOnUiThread(
+            new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    int lastPosition = mAdapter.getCount() - 1;
+                    int currPosition = mListView.getSelectedItemPosition(); // TODO: always returns -1
+                    boolean wasAtBottom = (currPosition == lastPosition);
+
+                    mLines.add(message);
+
+                    mAdapter.notifyDataSetChanged();
+
+                    if (wasAtBottom || true)
+                    {
+                        ScrollToBottom();
+                    }
+                }
+            });
     }
 }
