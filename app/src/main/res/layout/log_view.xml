@@ -2,8 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
+    android:theme="@style/ThemeOverlay.AppCompat.Dark"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
+    <!-- ^^ TODO: for now i've forced any theme other than AppTheme, which i've managed to ruin -->
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -50,11 +52,12 @@
             android:layout_weight="1"
             android:text="Add dummy" />
 
-        <Button
-            android:id="@+id/log_scroll_bottom"
+        <CheckBox
+            android:id="@+id/log_tail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Scroll to bottom" />
+            android:minHeight="48dp"
+            android:text="Tail log" />
     </LinearLayout>
 </LinearLayout>

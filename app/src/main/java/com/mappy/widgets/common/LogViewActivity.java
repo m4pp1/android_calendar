@@ -7,6 +7,8 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ListView;
 
@@ -32,7 +34,9 @@ public class LogViewActivity
 
     ListView mListView;
     ArrayAdapter<String> mAdapter;
-    ArrayList<String> mLines = new ArrayList<String>();
+
+    ArrayList<String> mLines = new ArrayList<>();
+    boolean mFollowTail = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -76,8 +80,22 @@ public class LogViewActivity
                 //AddLines(); << let the timer do this instead
             });
 
-        Button scrollButton = findViewById(R.id.log_scroll_bottom);
-        scrollButton.setOnClickListener(v -> ScrollToBottom());
+        //Button scrollButton = findViewById(R.id.log_scroll_bottom);
+        //scrollButton.setOnClickListener(v -> ScrollToBottom());
+
+        CheckBox checkBox = findViewById(R.id.log_tail);
+        checkBox.setOnCheckedChangeListener(
+            new CompoundButton.OnCheckedChangeListener()
+            {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked)
+                {
+                    mFollowTail = isChecked;
+
+                    if (isChecked)
+                        ScrollToBottom();
+                }
+            });
 
         ReadLog();
         FLogger.Register(this);
@@ -137,7 +155,7 @@ public class LogViewActivity
 
                     mAdapter.notifyDataSetChanged();
 
-                    if (wasAtBottom || true)
+                    if (wasAtBottom || mFollowTail)
                     {
                         ScrollToBottom();
                     }
