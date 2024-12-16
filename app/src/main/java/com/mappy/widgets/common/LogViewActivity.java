@@ -33,7 +33,7 @@ public class LogViewActivity
     private static final String TAG = "Common.LogView";
 
     ListView mListView;
-    ArrayAdapter<String> mAdapter;
+    LogViewAdapter mAdapter;
 
     ArrayList<String> mLines = new ArrayList<>();
     boolean mFollowTail = true;
@@ -46,7 +46,7 @@ public class LogViewActivity
         setContentView(R.layout.log_view);
 
         mListView = (ListView)findViewById(R.id.list_view);
-        mAdapter = new ArrayAdapter<String>(
+        mAdapter = new LogViewAdapter(
                 this, R.layout.log_entry, R.id.log_text, mLines);
         mListView.setAdapter(mAdapter);
 
@@ -84,6 +84,7 @@ public class LogViewActivity
         //scrollButton.setOnClickListener(v -> ScrollToBottom());
 
         CheckBox checkBox = findViewById(R.id.log_tail);
+        checkBox.setChecked(mFollowTail);
         checkBox.setOnCheckedChangeListener(
             new CompoundButton.OnCheckedChangeListener()
             {
