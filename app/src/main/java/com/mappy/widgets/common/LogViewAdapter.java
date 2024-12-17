@@ -1,11 +1,13 @@
 package com.mappy.widgets.common;
 
 import android.content.Context;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
@@ -22,6 +24,25 @@ public class LogViewAdapter extends ArrayAdapter<String>
     ArrayList<String> mStrings;
     LayoutInflater mInflater;
     int mDateSpaces;
+
+    public class Line
+    {
+        public Line(String line)
+        {
+            String[] allWords = line.split(" ");
+            String[] shortTimeWords = Arrays.copyOfRange(allWords, 3, mDateSpaces - 2);
+            String[] timeWords = Arrays.copyOfRange(allWords, 0, mDateSpaces);
+            String[] textWords = Arrays.copyOfRange(allWords, mDateSpaces, allWords.length);
+
+            mShortTime = String.join(" ", shortTimeWords);
+            mTime = String.join(" ", timeWords);
+            mText = String.join(" ", textWords);
+        }
+
+        public String mTime;
+        public String mShortTime;
+        public String mText;
+    };
 
     public LogViewAdapter(
         Context applicationContext,
@@ -44,20 +65,22 @@ public class LogViewAdapter extends ArrayAdapter<String>
     {
         view = mInflater.inflate(R.layout.log_entry, null);
 
-        String line = getItem(position);
-
-        String[] allWords = line.split(" ");
-        String[] timeWords = Arrays.copyOfRange(allWords, /*TODO:de-fudge*/1, mDateSpaces /*TODO:de-fudge*/- 2);
-        String[] textWords = Arrays.copyOfRange(allWords, mDateSpaces, allWords.length);
-
-        String time = String.join(" ", timeWords);
-        String text = String.join(" ", textWords);
+        String text = getItem(position);
+        Line line = new Line(text);
 
         TextView timeTextView = view.findViewById(R.id.log_time);
         TextView textTextView = view.findViewById(R.id.log_text);
-        timeTextView.setText(time);
-        textTextView.setText(text);
+        timeTextView.setText(line.mShortTime);
+        textTextView.setText(line.mText);
 
         return view;
+    }
+
+    public void onItemClick(View view, int position, long id)
+    {
+        String text = getItem(position);
+        Line line = new Line(text);
+
+        Toast.makeText(mContext, line.mTime, Toast.LENGTH_SHORT).show();
     }
 }

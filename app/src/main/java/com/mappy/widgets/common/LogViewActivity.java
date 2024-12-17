@@ -5,6 +5,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -49,6 +50,15 @@ public class LogViewActivity
         mAdapter = new LogViewAdapter(
                 this, R.layout.log_entry, R.id.log_text, mLines);
         mListView.setAdapter(mAdapter);
+        mListView.setOnItemClickListener(
+            new AdapterView.OnItemClickListener()
+            {
+                @Override
+                public void onItemClick(AdapterView<?> parent, View view, int position, long id)
+                {
+                    mAdapter.onItemClick(view, position, id);
+                }
+            });
 
         EditText searchText = (EditText)findViewById(R.id.search_text);
         searchText.addTextChangedListener(
