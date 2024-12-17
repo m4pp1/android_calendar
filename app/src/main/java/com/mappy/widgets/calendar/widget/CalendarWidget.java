@@ -208,7 +208,7 @@ public class CalendarWidget
         }
         else
         {
-            FLogger.Log(TAG, "found cached data for" + appWidgetId);
+            FLogger.Log(TAG, "found cached data for " + appWidgetId);
         }
 
         // run create week, this will do some work and ultimately
@@ -225,7 +225,7 @@ public class CalendarWidget
             AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
             if (info.initialLayout == Layout)
             {
-                FLogger.Log(TAG, "MainWidget.onUpdate" + Integer.toString(appWidgetId));
+                FLogger.Log(TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId));
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
         }

@@ -198,6 +198,8 @@ public class WeatherForecast
         {
             URL url = new URL(urlPath);
             HttpURLConnection connection = (HttpURLConnection)url.openConnection();
+            connection.setConnectTimeout(10 * 1000);
+            connection.setReadTimeout(10 * 1000);
 
             InputStream inputStream = connection.getInputStream();
             InputStreamReader inputStreamReader = new InputStreamReader(inputStream, "utf-8");
@@ -223,6 +225,15 @@ public class WeatherForecast
     {
         try
         {
+            if (jsonString == null)
+            {
+                // happens if DownloadForecast() fails
+                // simpler to catch this early
+                // afaics root and hourly are non-null in this case, and array becomes null
+                FLogger.Log(TAG, "BuildRecords: null string");
+                return null;
+            }
+
             JSONObject root = new JSONObject(jsonString);
             JSONObject hourly = root.getJSONObject("hourly");
             if (hourly != null)
@@ -235,7 +246,11 @@ public class WeatherForecast
                     String statName = StatName[statIndex];
                     JSONArray array = hourly.getJSONArray(statName);
 
-                    if (statIndex == 0)
+                    if (array == null)
+                    {
+                        FLogger.Log(TAG, "BuildRecords: empty array at " + statIndex);
+                    }
+                    else if (statIndex == 0)
                     {
                         ok = true;
                         numRecords = array.length();

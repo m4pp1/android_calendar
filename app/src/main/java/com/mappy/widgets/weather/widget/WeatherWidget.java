@@ -214,7 +214,7 @@ public class WeatherWidget
             AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
             if (info.initialLayout == Layout)
             {
-                FLogger.Log(TAG, "WeatherWidget.onUpdate" + Integer.toString(appWidgetId));
+                FLogger.Log(TAG, "WeatherWidget.onUpdate " + Integer.toString(appWidgetId));
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
         }
