@@ -167,7 +167,7 @@ public class WeatherForecast
             Record[] records = BuildRecords(json);
 
             long time = System.currentTimeMillis() - start;
-            Log.d(TAG, "Got forecast in " + Long.toString(time) + "ms");
+            FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
 
             mCallback.ForecastComplete(records);
         });
@@ -214,7 +214,7 @@ public class WeatherForecast
         }
         catch(Exception e)
         {
-            Log.d(TAG, "oof: " + e);
+            FLogger.Log(TAG, "DownloadForecast: " + e);
             return null;
         }
     }
@@ -241,7 +241,10 @@ public class WeatherForecast
                         numRecords = array.length();
                     }
                     else if (array.length() != numRecords)
+                    {
+                        FLogger.Log(TAG, "BuildRecords: array length discrepancy at " + statIndex);
                         ok = false;
+                    }
 
                     stats[statIndex] = array;
                 }
@@ -268,11 +271,15 @@ public class WeatherForecast
 
                     return records;
                 }
+                else
+                    FLogger.Log(TAG, "BuildRecords: !ok");
             }
+            else
+                FLogger.Log(TAG, "BuildRecords: no hourly data");
         }
         catch(/*JSON*/Exception e)
         {
-            Log.d(TAG, "oof: " + e);
+            FLogger.Log(TAG, "BuildRecords: " + e);
         }
 
         return null;
