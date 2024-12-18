@@ -15,6 +15,8 @@ import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.common.LogViewActivity;
+import com.mappy.widgets.weather.forecast.Record;
+import com.mappy.widgets.weather.forecast.Query;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -32,7 +34,8 @@ public class WeatherWidget
 
     static class Leecher implements
         WeatherIcons.Callback,
-        WeatherForecast.Callback
+        Location.Callback,
+        Query.Callback
     {
         Context mContext;
         AppWidgetManager mAppWidgetManager;
@@ -42,7 +45,7 @@ public class WeatherWidget
         static int MaxDays = 8; // TODO: these are not 'days', they are records
         RemoteViews mDayViews[] = new RemoteViews[MaxDays];
 
-        WeatherForecast.Record[] mRecords;
+        Record[] mRecords;
 
         public Leecher(Context context, AppWidgetManager appWidgetManager, int id)
         {
@@ -74,11 +77,19 @@ public class WeatherWidget
                     .ThreadPolicy.Builder().permitAll().build();
             StrictMode.setThreadPolicy(policy);
 
-            new WeatherForecast(mContext, this);
+            new Location(mContext, this);
+        }
+
+        // Location.Callback
+        public void OnLocation(float lat, float lon, boolean legit)
+        {
+            FLogger.Log(TAG, "Got location Lat:" + lat + " Lon:" + lon + " legit:" + legit);
+
+            new Query(mContext, this, lat, lon, legit);
         }
 
         // WeatherForecast.Callback
-        public void ForecastComplete(WeatherForecast.Record[] records)
+        public void ForecastComplete(Record[] records)
         {
             FLogger.Log(TAG, "Got forecast");
 
@@ -134,7 +145,7 @@ public class WeatherWidget
             else
             {
                 int outIndex = 0;
-                for(WeatherForecast.Record record : mRecords)
+                for(Record record : mRecords)
                 {
                     String isoTime = record.mTime;
                     int t = isoTime.indexOf('T');

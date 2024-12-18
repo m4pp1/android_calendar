@@ -1,24 +1,7 @@
-package com.mappy.widgets.weather.widget;
+package com.mappy.widgets.weather.forecast;
 
-import android.Manifest;
-import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.pm.PackageManager;
-import android.location.Location;
-import android.util.Log;
 
-import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
-
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationRequest;
-import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.location.LocationSettingsRequest;
-import com.google.android.gms.location.LocationSettingsResponse;
-import com.google.android.gms.location.SettingsClient;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.android.gms.tasks.Task;
 import com.mappy.widgets.common.FLogger;
 
 import org.json.JSONArray;
@@ -30,22 +13,9 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-public class WeatherForecast
+public class Query
 {
     private static final String TAG = "Weather.Forecast";
-
-    static boolean MountainView = false; // else: home
-    static boolean ForceFallback = false;
-    static float FallbackLat = MountainView ?  37.423424f : 50.79f;
-    static float FallbackLon = MountainView ? -122.083954f : -1.068f;
-
-    public class Record
-    {
-        String mTime;
-        int mPrecipChance;
-        int mTemp;
-        int mWMOCode;
-    };
 
     public interface Callback
     {
@@ -72,92 +42,10 @@ public class WeatherForecast
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
-    WeatherForecast(Context context, Callback callback)
+    public Query(Context context, Callback callback, float lat, float lon, boolean legit)
     {
         mCallback = callback;
-        StartLocationRequest(context);
-    }
 
-    @SuppressLint("MissingPermission")
-    public void StartLocationRequest(Context context)
-    {
-        FLogger.Log(TAG, "StartLocationRequest");
-
-        int permissions = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION);
-        if (permissions != PackageManager.PERMISSION_GRANTED)
-        {
-            FLogger.Log(TAG, "Permission fail, blundering on regardless");
-        }
-
-        // Process
-        // - https://developer.android.com/develop/sensors-and-location/location/retrieve-current
-        //   and following page
-        // Configuring emulator location:
-        // - https://stackoverflow.com/questions/2279647/how-to-emulate-gps-location-in-the-android-emulator
-        // TODO: clearly we need some way of indicating failure (eg. toast) but also success (chosen lat/lon)
-        LocationRequest locationRequest = LocationRequest.create();
-        LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder()
-            .addLocationRequest(locationRequest);
-
-        SettingsClient client = LocationServices.getSettingsClient(context);
-        Task<LocationSettingsResponse> task = client.checkLocationSettings(builder.build());
-        task.addOnSuccessListener(new OnSuccessListener<LocationSettingsResponse>()
-        {
-            @Override
-            public void onSuccess(LocationSettingsResponse locationSettingsResponse)
-            {
-                FusedLocationProviderClient client = LocationServices.getFusedLocationProviderClient(context);
-                Task<Location> lastLocation = client.getLastLocation();
-                lastLocation.addOnSuccessListener(
-                    new OnSuccessListener<Location>()
-                    {
-                        @Override
-                        public void onSuccess(Location location)
-                        {
-                            float lat = FallbackLat;
-                            float lon = FallbackLon;
-                            boolean legit = false;
-
-                            if (ForceFallback)
-                                ;
-                            else if (location != null)
-                            {
-                                lat = (float)location.getLatitude();
-                                lon = (float)location.getLongitude();
-                                legit = true;
-                            }
-                            else
-                                FLogger.Log(TAG, "- null location");
-
-                            OnLocation(lat, lon, legit);
-                        }
-                    });
-                lastLocation.addOnFailureListener(
-                    new OnFailureListener()
-                    {
-                        @Override
-                        public void onFailure(@NonNull Exception e)
-                        {
-                            FLogger.Log(TAG, "- getLastLocation failure: " + e);
-                            OnLocation(FallbackLat, FallbackLon, false);
-                        }
-                    });
-            }
-        });
-        task.addOnFailureListener(new OnFailureListener()
-        {
-            @Override
-            public void onFailure(@NonNull Exception e)
-            {
-                FLogger.Log(TAG, "- checkLocationSettings failure: " + e);
-                OnLocation(FallbackLat, FallbackLon, false);
-            }
-        });
-    }
-
-    public void OnLocation(float lat, float lon, boolean legit)
-    {
-        FLogger.Log(TAG, "OnLocation Lat:" + lat + " Lon:" + lon + " legit:" + legit);
         Thread thread = new Thread(() ->
         {
             long start = System.currentTimeMillis();
