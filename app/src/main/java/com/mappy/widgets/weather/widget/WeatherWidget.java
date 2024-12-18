@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.StrictMode;
+import android.text.format.DateUtils;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -15,6 +16,7 @@ import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.common.LogViewActivity;
+import com.mappy.widgets.weather.forecast.Cache;
 import com.mappy.widgets.weather.forecast.Record;
 import com.mappy.widgets.weather.forecast.Query;
 
@@ -31,6 +33,7 @@ public class WeatherWidget
     private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH", 60);
     public static int Layout = R.layout.weather_main;
     private static boolean UseSVG = true;
+    private static boolean UseCache = false;
 
     static class Leecher implements
         WeatherIcons.Callback,
@@ -40,6 +43,7 @@ public class WeatherWidget
         Context mContext;
         AppWidgetManager mAppWidgetManager;
         int mID;
+        Cache mCache;
 
         RemoteViews mMainView;
         static int MaxDays = 8; // TODO: these are not 'days', they are records
@@ -47,13 +51,14 @@ public class WeatherWidget
 
         Record[] mRecords;
 
-        public Leecher(Context context, AppWidgetManager appWidgetManager, int id)
+        public Leecher(Context context, AppWidgetManager appWidgetManager, int id, Cache cache)
         {
             FLogger.Log(TAG, "Leecher ctor");
 
             mContext = context;
             mAppWidgetManager = appWidgetManager;
             mID = id;
+            mCache = cache;
 
             String packageName = context.getPackageName();
             mMainView = new RemoteViews(packageName, R.layout.widget);
@@ -77,7 +82,10 @@ public class WeatherWidget
                     .ThreadPolicy.Builder().permitAll().build();
             StrictMode.setThreadPolicy(policy);
 
-            new Location(mContext, this);
+            if (UseCache)
+                mCache.Request(this);
+            else
+                new Location(mContext, this);
         }
 
         // Location.Callback
@@ -144,24 +152,13 @@ public class WeatherWidget
             }
             else
             {
+                SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+
                 int outIndex = 0;
                 for(Record record : mRecords)
                 {
-                    String isoTime = record.mTime;
-                    int t = isoTime.indexOf('T');
-                    isoTime = isoTime.replace('T', ' ');
-
                     Date date = new Date();
-
-                    try
-                    {
-                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-                        date = format.parse(isoTime);
-                    }
-                    catch(Exception e)
-                    {
-                        e.printStackTrace();
-                    }
+                    date.setTime(record.mTime.getTimeInMillis());
 
                     boolean add = (date != null && !date.before(now) && outIndex < MaxDays);
                     if (dateDebug)
@@ -169,11 +166,7 @@ public class WeatherWidget
                     if (add)
                     {
                         RemoteViews view = mDayViews[outIndex];
-                        String shortTime;
-                        if (t >= 0)
-                            shortTime = isoTime.substring(t + 1);
-                        else
-                            shortTime = "?";
+                        String shortTime = shortDateFormat.format(date);
 
                         view.setTextViewText(R.id.rep_time, shortTime);
                         view.setTextViewText(R.id.rep_rain, Integer.toString(record.mPrecipChance) + "%");
@@ -214,7 +207,7 @@ public class WeatherWidget
         }
     };
 
-    //static HashMap<Integer, Leecher> mWidgetData = new HashMap<Integer, Leecher>();
+    static HashMap<Integer, Cache> mCache = new HashMap<Integer, Cache>();
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds)
@@ -236,7 +229,24 @@ public class WeatherWidget
         FLogger.Init(context); // TODO: move me to some common activity
         FLogger.Log(TAG, "weather updateAppWidget");
 
-        new Leecher(context, appWidgetManager, appWidgetId);//mWidgetData.put(appWidgetId, new Leecher(context, appWidgetManager, appWidgetId));
+        Cache cache = null;
+
+        if (UseCache)
+        {
+            cache = mCache.get(appWidgetId);
+            if (cache == null)
+            {
+                // TODO: hardcoding lat an lon is obviously bad
+                // if we want a cache and we're attempting to read from the device location
+                // then we need to either find the nearest known one to match against the cache
+                // or simply enforce a (choosable) location per widget id
+                Cache.Location location = new Cache.Location(50.79f, -1.068f);
+                cache = new Cache(context, location);
+                mCache.put(appWidgetId, cache);
+            }
+        }
+
+        new Leecher(context, appWidgetManager, appWidgetId, cache);
     }
 
     @Override

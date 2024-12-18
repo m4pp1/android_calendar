@@ -12,10 +12,14 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 
 public class Query
 {
-    private static final String TAG = "Weather.Forecast";
+    private static final String TAG = "Weather.Forecast.Query";
 
     public interface Callback
     {
@@ -33,7 +37,7 @@ public class Query
 
         Num
     };
-    static String StatName[] =
+    static String[] StatName =
     {
         "time",                      // Time. ISO8601
         "temperature_2m",            // TempActual
@@ -90,7 +94,7 @@ public class Query
             connection.setReadTimeout(10 * 1000);
 
             InputStream inputStream = connection.getInputStream();
-            InputStreamReader inputStreamReader = new InputStreamReader(inputStream, "utf-8");
+            InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
             BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
 
             StringBuilder builder = new StringBuilder();
@@ -164,7 +168,8 @@ public class Query
                     {
                         Record record = new Record();
 
-                        record.mTime =         time.getString(recordIndex);
+                        record.mTimeString =   time.getString(recordIndex);
+                        record.mTime =         TimeStringToTime(record.mTimeString);
                         record.mTemp =         (int)temp.getDouble(recordIndex);
                         record.mPrecipChance = rain.getInt(recordIndex);
                         record.mWMOCode =      code.getInt(recordIndex);
@@ -186,5 +191,27 @@ public class Query
         }
 
         return null;
+    }
+
+    Calendar TimeStringToTime(String time)
+    {
+        String isoTime = time;
+        isoTime = isoTime.replace('T', ' ');
+
+        Date date = new Date();
+
+        try
+        {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+            date = format.parse(isoTime);
+        }
+        catch(Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(date.getTime());
+        return calendar;
     }
 }
