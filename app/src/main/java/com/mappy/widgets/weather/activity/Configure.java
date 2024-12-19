@@ -1,0 +1,161 @@
+package com.mappy.widgets.weather.activity;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.ListView;
+import android.widget.TextView;
+
+import androidx.annotation.IdRes;
+import androidx.annotation.LayoutRes;
+import androidx.fragment.app.FragmentActivity;
+
+import com.mappy.widgets.R;
+import com.mappy.widgets.common.LogViewActivity;
+import com.mappy.widgets.weather.forecast.Cache;
+import com.mappy.widgets.weather.forecast.Record;
+import com.mappy.widgets.weather.widget.WeatherIcons;
+import com.mappy.widgets.weather.widget.WeatherWidget;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+
+public class Configure
+    extends FragmentActivity
+    implements WeatherIcons.Callback
+{
+    private static final String TAG = "Weather.Configure";
+
+    //
+    // public
+    //
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState)
+    {
+        super.onCreate(savedInstanceState);
+        mWidgetId = getIntent().getIntExtra("widgetId", -1);
+
+        setContentView(R.layout.weather_config);
+
+        new WeatherIcons(this, true, this);
+    }
+
+    // WeatherIcons.Callback
+    public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
+    {
+        mConditions = conditions;
+
+        Date date = GetAlignedDate();
+        int row = -1;
+
+        // get records
+        Cache cache = WeatherWidget.mCache.get(mWidgetId);
+        Record[] records = cache.GetCachedRecords();
+        mRecords = new ArrayList<>();
+        for(int i = 0; i < records.length; ++i)
+        {
+            Record record = records[i];
+
+            if (record.mDate.equals(date))
+                row = i;
+
+            mRecords.add(record);
+        }
+
+        // widget id
+        TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
+        widgetIdTextView.setText(Integer.toString(mWidgetId));
+
+        // list
+        ListView listView = findViewById(R.id.weather_cfg_list);
+        mAdapter = new Adapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
+        listView.setAdapter(mAdapter);
+        if (row != -1)
+            listView.setSelection(row);
+
+        // show logs
+        Button showLogsButton = findViewById(R.id.weather_cfg_logs);
+        showLogsButton.setOnClickListener(v ->
+        {
+            Intent intent = new Intent(this, LogViewActivity.class);
+            startActivity(intent);
+        });
+    }
+
+    //
+    // private
+    //
+
+    int mWidgetId;
+    HashMap<WeatherIcons.Key, WeatherIcons.Condition> mConditions;
+    ArrayList<Record> mRecords;
+    Adapter mAdapter;
+
+    static Date GetAlignedDate()
+    {
+        Calendar now = Calendar.getInstance();
+        now.set(Calendar.MINUTE, 0);
+        now.set(Calendar.SECOND, 0);
+        now.set(Calendar.MILLISECOND, 0);
+
+        Date dateNow = new Date();
+        dateNow.setTime(now.getTimeInMillis());
+        return dateNow;
+    }
+
+    class Adapter extends ArrayAdapter<Record>
+    {
+        public Adapter(
+            Context applicationContext,
+            @LayoutRes int resource,
+            @IdRes int textViewResourceId,
+            ArrayList<Record> records)
+        {
+            super(applicationContext, resource, textViewResourceId, records);
+
+            mInflater = LayoutInflater.from(applicationContext);
+        }
+
+        @Override
+        public View getView(int position, View view, ViewGroup parent)
+        {
+            view = mInflater.inflate(R.layout.weather_config_row, null);
+
+            Record record = getItem(position);
+            Date dateNow = GetAlignedDate();
+
+            WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.IsDay());
+            WeatherIcons.Condition condition = mConditions.get(key);
+
+            TextView timeTextView   = view.findViewById(R.id.weatherrow_col_time);
+            TextView rainTextView   = view.findViewById(R.id.weatherrow_col_rain);
+            TextView tempTextView   = view.findViewById(R.id.weatherrow_col_temp);
+            ImageView iconImageView = view.findViewById(R.id.weatherrow_col_icon);
+            ImageView nowImageView  = view.findViewById(R.id.weatherrow_col_now );
+
+            SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM HH:mm");
+            timeTextView.setText(shortDateFormat.format(record.mDate));
+            rainTextView.setText(record.mPrecipChance + "%");
+            tempTextView.setText(record.mTemp + "C");
+            iconImageView.setImageResource(condition.mResource);
+            if (record.mDate.equals(dateNow))
+                nowImageView.setImageResource(android.R.drawable.btn_star_big_on);
+            else
+                nowImageView.setImageResource(0);
+
+            return view;
+        }
+
+        LayoutInflater mInflater;
+    };
+}

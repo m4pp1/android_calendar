@@ -35,6 +35,9 @@
         <activity android:name=".common.LogViewActivity">
         </activity>
 
+        <activity android:name=".weather.activity.Configure">
+        </activity>
+
         <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>

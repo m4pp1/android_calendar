@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="18dp"
             android:layout_weight="0"
-            android:text="22:00"
+            android:text="@string/weather_dummy_time"
             android:textAlignment="center"
             android:textSize="14dp" />
     </LinearLayout>
@@ -41,7 +41,7 @@
             android:layout_width="match_parent"
             android:layout_height="15dp"
             android:layout_gravity="start"
-            android:text="15%"
+            android:text="@string/weather_dummy_rain"
             android:textAlignment="center"
             android:textColor="@android:color/white"
             android:textSize="13dp" />
@@ -73,7 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="16dp"
             android:layout_gravity="end"
-            android:text="25C"
+            android:text="@string/weather_dummy_temp"
             android:textAlignment="center"
             android:textColor="@android:color/white"
             android:textSize="13dp" />

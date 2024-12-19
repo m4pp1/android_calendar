@@ -34,7 +34,7 @@ public class WeatherIcons
         public int     mCode;
         public boolean mNight;
 
-        Key(int code, boolean night)
+        public Key(int code, boolean night)
         {
             mCode = code;
             mNight = night;
@@ -60,7 +60,7 @@ public class WeatherIcons
         String mText;
         String mFilename;
         Bitmap mBitmap;
-        int mResource;
+        public int mResource;
     };
 
     public interface Callback

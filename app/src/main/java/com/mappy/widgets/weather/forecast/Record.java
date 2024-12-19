@@ -6,6 +6,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 
 public class Record
@@ -17,6 +18,14 @@ public class Record
     public int mPrecipChance;
     public int mTemp;
     public int mWMOCode;
+
+    public boolean IsDay()
+    {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(mDate.getTime());
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        return (hour >= 8 && hour < 20);
+    }
 
     public boolean Read(JSONObject jsonObject)
     {

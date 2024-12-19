@@ -54,6 +54,11 @@ public class Cache implements
         LoadCache();
     }
 
+    public Record[] GetCachedRecords()
+    {
+        return mRecords;
+    }
+
     public void Request(Query.Callback callback)
     {
         if (mRecords == null || AreRecordsStale())

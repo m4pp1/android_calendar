@@ -1,5 +1,7 @@
 package com.mappy.widgets.weather.widget;
 
+import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
+
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -16,6 +18,8 @@ import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.common.LogViewActivity;
+import com.mappy.widgets.config.ConfigureActivity;
+import com.mappy.widgets.weather.activity.Configure;
 import com.mappy.widgets.weather.forecast.Cache;
 import com.mappy.widgets.weather.forecast.Record;
 import com.mappy.widgets.weather.forecast.Query;
@@ -73,8 +77,9 @@ public class WeatherWidget
             }
 
             // SetClickIntent()
-            Intent intent = new Intent(context, LogViewActivity.class);
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, 0);
+            Intent intent = new Intent(context, Configure.class);
+            intent.putExtra("widgetId", id);
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
             mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
 
             // apparently extreme evil
@@ -153,8 +158,7 @@ public class WeatherWidget
                     view.setTextViewText(R.id.rep_rain, Integer.toString(record.mPrecipChance) + "%");
                     view.setTextViewText(R.id.rep_temp, Integer.toString(record.mTemp) + "C");
 
-                    int hour = calendarNow.get(Calendar.HOUR_OF_DAY);
-                    boolean day = (hour >= 8 && hour < 20);
+                    boolean day = record.IsDay();
 
                     WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
                     WeatherIcons.Condition condition = conditions.get(key);
@@ -202,7 +206,7 @@ public class WeatherWidget
         }
     };
 
-    static HashMap<Integer, Cache> mCache = new HashMap<Integer, Cache>();
+    public static HashMap<Integer, Cache> mCache = new HashMap<Integer, Cache>();
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds)
