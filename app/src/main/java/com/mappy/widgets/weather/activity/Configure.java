@@ -60,6 +60,9 @@ public class Configure
 
         // get records
         Cache cache = WeatherWidget.mCache.get(mWidgetId);
+        if (cache == null)
+            return; // widget not found in cache, so cache is bad
+
         Record[] records = cache.GetCachedRecords();
         mRecords = new ArrayList<>();
         for(int i = 0; i < records.length; ++i)
