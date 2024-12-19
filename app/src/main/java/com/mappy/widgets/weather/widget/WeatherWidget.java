@@ -151,8 +151,7 @@ public class WeatherWidget
                 int outIndex = 0;
                 for(Record record : mRecords)
                 {
-                    Date date = new Date();
-                    date.setTime(record.mTime.getTimeInMillis());
+                    Date date = record.mDate;
 
                     boolean add = (date != null && !date.before(now) && outIndex < MaxDays);
                     if (dateDebug)

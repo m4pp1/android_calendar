@@ -14,6 +14,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
+import java.util.Date;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
 public class Cache implements
@@ -189,7 +190,7 @@ public class Cache implements
             Calendar now = Calendar.getInstance();
             now.add(Calendar.HOUR_OF_DAY, 8);
 
-            Calendar lastRecord = mRecords[mRecords.length - 1].mTime;
+            Date lastRecord = mRecords[mRecords.length - 1].mDate;
             if (now.before(lastRecord))
             {
                 return false;

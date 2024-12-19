@@ -169,7 +169,7 @@ public class Query
                         Record record = new Record();
                         String timeString = time.getString(recordIndex);
 
-                        record.mTime =         TimeStringToTime(timeString);
+                        record.mDate =         TimeStringToDate(timeString);
                         record.mTemp =         (int)temp.getDouble(recordIndex);
                         record.mPrecipChance = rain.getInt(recordIndex);
                         record.mWMOCode =      code.getInt(recordIndex);
@@ -193,12 +193,12 @@ public class Query
         return null;
     }
 
-    Calendar TimeStringToTime(String time)
+    Date TimeStringToDate(String time)
     {
         String isoTime = time;
         isoTime = isoTime.replace('T', ' ');
 
-        Date date = new Date();
+        Date date = null;
 
         try
         {
@@ -210,8 +210,6 @@ public class Query
             e.printStackTrace();
         }
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(date.getTime());
-        return calendar;
+        return date;
     }
 }

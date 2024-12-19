@@ -6,7 +6,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 
 public class Record
@@ -14,7 +13,7 @@ public class Record
     private static final String TAG = "Weather.Forecast.Record";
 
     // strictly we should store a Location here
-    public Calendar mTime;
+    public Date mDate;
     public int mPrecipChance;
     public int mTemp;
     public int mWMOCode;
@@ -24,12 +23,8 @@ public class Record
         try
         {
             String time = jsonObject.getString("time");
-            Date date = GetDateFormat().parse(time);
 
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTimeInMillis(date.getTime());
-
-            mTime = calendar;
+            mDate = GetDateFormat().parse(time);
             mPrecipChance = jsonObject.getInt("precip");
             mTemp = jsonObject.getInt("temp");
             mWMOCode = jsonObject.getInt("wmo");
@@ -49,7 +44,7 @@ public class Record
         try
         {
             Date date = new Date();
-            date.setTime(mTime.getTimeInMillis());
+            date.setTime(mDate.getTime());
 
             String time = GetDateFormat().format(date);
 
