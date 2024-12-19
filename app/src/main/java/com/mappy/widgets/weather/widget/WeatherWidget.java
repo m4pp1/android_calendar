@@ -30,7 +30,7 @@ public class WeatherWidget
 {
     private static final String TAG = "Weather.Widget";
 
-    private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH", 60);
+    private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.weather_main;
     private static boolean UseSVG = true;
     private static boolean UseCache = true;
@@ -189,7 +189,7 @@ public class WeatherWidget
 
             // Primarily for debugging: ensure timer is set up
             // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
-            Alarm.set(mContext, AlarmConfig, true);
+            Alarm.set(mContext, AlarmConfig, null,true);
         }
 
         Record GetRecordForDate(Date date, Record[] records)
@@ -249,7 +249,7 @@ public class WeatherWidget
     {
         // Enter relevant functionality for when the first widget is created
         FLogger.Log(TAG, "onEnabled");
-        Alarm.set(context, AlarmConfig, false);
+        Alarm.set(context, AlarmConfig, null, false);
     }
 
     @Override
@@ -282,6 +282,16 @@ public class WeatherWidget
 
         if (action.equals(AlarmConfig.mActionName))
             update = true;
+
+        for(int widgetId : widgetIds)
+        {
+            Cache cache = mCache.get(widgetId);
+            if (cache != null && cache.IsActionFor(action))
+            {
+                FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
+                cache.HandleAction(action);
+            }
+        }
 
         if (update)
         {

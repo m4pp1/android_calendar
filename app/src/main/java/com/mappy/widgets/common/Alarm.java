@@ -26,7 +26,7 @@ public class Alarm
         public int mIntervalMinutes;
     }
 
-    public static void set(Context context, Config config, boolean ignoreIfAlreadySet)
+    public static void set(Context context, Config config, Calendar nextTime, boolean ignoreIfAlreadySet)
     {
         AlarmManager alarmManager = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
         long intervalMS = config.mIntervalMinutes * 60L * 1000L;
@@ -46,22 +46,28 @@ public class Alarm
         // trigger time to be in the past, which Android triggers immediately,
         // so callers may have to handle two updates firing at the same time.
         // The advantage though is that a one hour interval triggers on the hour.
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.MILLISECOND, 0);
-        calendar.set(Calendar.SECOND, 0);
-        if (config.mIntervalMinutes >= 60) calendar.set(Calendar.MINUTE, 0);
-        if (config.mIntervalMinutes >= 60 * 24) calendar.set(Calendar.HOUR, 0);
+        if (nextTime == null)
+        {
+            nextTime = Calendar.getInstance();
+            nextTime.set(Calendar.MILLISECOND, 0);
+            nextTime.set(Calendar.SECOND, 0);
+            if (config.mIntervalMinutes >= 60) nextTime.set(Calendar.MINUTE, 0);
+            if (config.mIntervalMinutes >= 60 * 24) nextTime.set(Calendar.HOUR, 0);
+        }
 
         PendingIntent pendingIntent = createIntent(context, config, 0);
 
         alarmManager.cancel(pendingIntent);
-        alarmManager.setInexactRepeating(
-            AlarmManager.RTC,
-            calendar.getTimeInMillis(),
-            intervalMS,
-            pendingIntent);
+        if (config.mIntervalMinutes > 0)
+            alarmManager.setInexactRepeating(
+                    AlarmManager.RTC,
+                    nextTime.getTimeInMillis(),
+                    intervalMS,
+                    pendingIntent);
+        else
+            alarmManager.set(AlarmManager.RTC, nextTime.getTimeInMillis(), pendingIntent);
 
-        FLogger.Log(TAG, "Setting alarm for " + config.mClass.getName() + " " + config.mActionName);
+        FLogger.Log(TAG, "Setting alarm for " + config.mClass.getName() + " " + config.mActionName + " interval " + Integer.toString(config.mIntervalMinutes));
     }
 
     public static void cancel(Context context, Config config)

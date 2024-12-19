@@ -29,7 +29,7 @@ public class CalendarWidget
     extends AppWidgetProvider
 {
     private static final String TAG = "Calendar.Widget";
-    private static Alarm.Config AlarmConfig = new Alarm.Config(CalendarWidget.class, "REFRESH", 60);
+    private static Alarm.Config AlarmConfig = new Alarm.Config(CalendarWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.calendar_activity_main;
 
     // data to keep per id
@@ -158,7 +158,7 @@ public class CalendarWidget
 
             // Primarily for debugging: ensure timer is set up
             // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
-            Alarm.set(mContext, AlarmConfig, true);
+            Alarm.set(mContext, AlarmConfig, null, true);
 
             mBusy = false;
         }
@@ -236,7 +236,7 @@ public class CalendarWidget
     {
         // Enter relevant functionality for when the first widget is created
         FLogger.Log(TAG, "onEnabled");
-        Alarm.set(context, AlarmConfig, false);
+        Alarm.set(context, AlarmConfig, null, false);
     }
 
     @Override

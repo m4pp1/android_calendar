@@ -3,6 +3,9 @@ package com.mappy.widgets.weather.forecast;
 import android.content.Context;
 import android.util.Log;
 
+import com.mappy.widgets.common.Alarm;
+import com.mappy.widgets.weather.widget.WeatherWidget;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -21,6 +24,7 @@ public class Cache implements
     Query.Callback
 {
     private static final String TAG = "Weather.Forecast.Cache";
+    private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_FORECAST", 0);
 
     //
     // public interface
@@ -69,9 +73,18 @@ public class Cache implements
 
         QueryEnd(records);
 
-        // TODO: queue another forecast request
-        // - if success: in N hours
-        // - if fail: in M minutes (maybe)
+        QueueNextAlarm(success);
+    }
+
+    public boolean IsActionFor(String action)
+    {
+        return action.equals(AlarmConfig.mActionName);
+    }
+
+    public void HandleAction(String action)
+    {
+        if (mQuery == null)
+            QueryStart(this);
     }
 
     //
@@ -151,6 +164,7 @@ public class Cache implements
         {
             if (!file.exists())
             {
+                //noinspection ResultOfMethodCallIgnored
                 file.createNewFile();
             }
 
@@ -177,7 +191,8 @@ public class Cache implements
 
     void QueryEnd(Record[] records)
     {
-        mCallback.ForecastComplete(records);
+        if (mCallback != null && mCallback != this)
+            mCallback.ForecastComplete(records);
 
         mCallback = null;
         mQuery = null;
@@ -198,5 +213,17 @@ public class Cache implements
         }
 
         return true;
+    }
+
+    void QueueNextAlarm(boolean success)
+    {
+        Calendar next = Calendar.getInstance();
+
+        if (success)
+            next.add(Calendar.HOUR_OF_DAY, 6);
+        else
+            next.add(Calendar.MINUTE, 30);
+
+        Alarm.set(mContext, AlarmConfig, next, false);
     }
 }
