@@ -126,72 +126,62 @@ public class WeatherWidget
                 }*/
             }
 
-            boolean dateDebug = false;
-
             Calendar calendarNow = Calendar.getInstance();
             calendarNow.set(Calendar.MINUTE, 0);
             calendarNow.set(Calendar.SECOND, 0);
             calendarNow.set(Calendar.MILLISECOND, 0);
-            Date now = new Date();
-            now.setTime(calendarNow.getTimeInMillis());
-            if (dateDebug)
-                FLogger.Log(TAG, "Now: " + now.toString());
 
-            if (mRecords == null || conditions == null)
+            boolean gotData = (mRecords != null || conditions != null);
+            if (gotData == false)
             {
                 FLogger.Log(TAG, "Error: mRecords:" + (mRecords != null) + " conditions:" + (conditions != null));
-
-                for(int i = 0; i < MaxDays; ++i)
-                    WriteInvalidDay(i);
             }
-            else
+
+            SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+            for(int dayIndex = 0; dayIndex < MaxDays; ++dayIndex)
             {
-                SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+                RemoteViews view = mDayViews[dayIndex];
 
-                int outIndex = 0;
-                for(Record record : mRecords)
+                Date dateNow = new Date();
+                dateNow.setTime(calendarNow.getTimeInMillis());
+                String shortTime = shortDateFormat.format(dateNow);
+                view.setTextViewText(R.id.rep_time, shortTime);
+
+                Record record = gotData ? GetRecordForDate(dateNow, mRecords) : null;
+                if (record != null)
                 {
-                    Date date = record.mDate;
+                    view.setTextViewText(R.id.rep_rain, Integer.toString(record.mPrecipChance) + "%");
+                    view.setTextViewText(R.id.rep_temp, Integer.toString(record.mTemp) + "C");
 
-                    boolean add = (date != null && !date.before(now) && outIndex < MaxDays);
-                    if (dateDebug)
-                        FLogger.Log(TAG, "Rec: " + date.toString() + " " + (add ? "adding" : ""));
-                    if (add)
+                    int hour = calendarNow.get(Calendar.HOUR_OF_DAY);
+                    boolean day = (hour >= 8 && hour < 20);
+
+                    WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
+                    WeatherIcons.Condition condition = conditions.get(key);
+                    if (UseSVG)
                     {
-                        RemoteViews view = mDayViews[outIndex];
-                        String shortTime = shortDateFormat.format(date);
-
-                        view.setTextViewText(R.id.rep_time, shortTime);
-                        view.setTextViewText(R.id.rep_rain, Integer.toString(record.mPrecipChance) + "%");
-                        view.setTextViewText(R.id.rep_temp, Integer.toString(record.mTemp) + "C");
-
-                        Calendar recordCalender = Calendar.getInstance();
-                        recordCalender.setTimeInMillis(date.getTime());
-                        int hour = recordCalender.get(Calendar.HOUR_OF_DAY);
-                        boolean day = (hour >= 8 && hour < 20);
-
-                        WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
-                        WeatherIcons.Condition condition = conditions.get(key);
-                        if (UseSVG)
-                        {
-                            view.setImageViewResource(R.id.rep_icon_svg, condition.mResource);
-                            view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
-                            view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
-                        }
-                        else if (condition != null && condition.mBitmap != null)
-                        {
-                            view.setImageViewBitmap(R.id.rep_icon_bitmap, condition.mBitmap);
-                            view.setViewVisibility(R.id.rep_icon_bitmap, View.VISIBLE);
-                            view.setViewVisibility(R.id.rep_icon_svg, View.GONE);
-                        }
-                        //view.setTextViewText(R.id.rep_temp, Integer.toString(key.mCode)); // stomp!
-
-                        outIndex++;
+                        view.setImageViewResource(R.id.rep_icon_svg, condition.mResource);
+                        view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
+                        view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
+                    }
+                    else if (condition != null && condition.mBitmap != null)
+                    {
+                        view.setImageViewBitmap(R.id.rep_icon_bitmap, condition.mBitmap);
+                        view.setViewVisibility(R.id.rep_icon_bitmap, View.VISIBLE);
+                        view.setViewVisibility(R.id.rep_icon_svg, View.GONE);
                     }
                 }
+                else
+                {
+                    view.setImageViewResource(R.id.rep_icon_svg, android.R.drawable.ic_delete); // TODO: breaks spacing if some are missing
+                    view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
+                    view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
 
-                for(;outIndex < MaxDays; ++outIndex)
-                    WriteInvalidDay(outIndex);
+                    view.setTextViewText(R.id.rep_rain, "0%");
+                    view.setTextViewText(R.id.rep_temp, "0C");
+                }
+
+                calendarNow.add(Calendar.HOUR_OF_DAY, 1);
             }
 
             FLogger.Log(TAG, "Trigger Android update");
@@ -202,17 +192,13 @@ public class WeatherWidget
             Alarm.set(mContext, AlarmConfig, true);
         }
 
-        void WriteInvalidDay(int dayIndex)
+        Record GetRecordForDate(Date date, Record[] records)
         {
-            RemoteViews view = mDayViews[dayIndex];
+            for(Record record : mRecords)
+                if (record.mDate.equals(date))
+                    return record;
 
-            view.setImageViewResource(R.id.rep_icon_svg, android.R.drawable.ic_delete);
-            view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
-            view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
-
-            view.setTextViewText(R.id.rep_time, "HH:MM");
-            view.setTextViewText(R.id.rep_rain, "0%");
-            view.setTextViewText(R.id.rep_temp, "0C");
+            return null;
         }
     };
 
