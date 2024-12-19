@@ -12,16 +12,34 @@
 
         <TextView
             android:id="@+id/textView2"
-            android:layout_width="80dp"
+            android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
+            android:gravity="center_vertical"
             android:text="@string/weather_cfg_widget_id" />
 
         <TextView
             android:id="@+id/weather_cfg_id"
+            android:layout_width="30dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical" />
+
+        <CheckBox
+            android:id="@+id/widget_cfg_widget_alarm"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:clickable="false"
+            android:text="Widget Alarm" />
+
+        <CheckBox
+            android:id="@+id/widget_cfg_cache_alarm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:clickable="false"
+            android:text="Cache Alarm" />
     </LinearLayout>
 
     <LinearLayout
@@ -31,7 +49,7 @@
 
         <TextView
             android:id="@+id/textView4"
-            android:layout_width="80dp"
+            android:layout_width="100dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="8dp"
             android:gravity="center_vertical"

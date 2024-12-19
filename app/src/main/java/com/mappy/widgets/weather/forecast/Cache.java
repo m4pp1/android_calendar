@@ -25,7 +25,7 @@ public class Cache implements
     Query.Callback
 {
     private static final String TAG = "Weather.Forecast.Cache";
-    private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_FORECAST", 0);
+    public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_FORECAST", 0);
 
     //
     // public interface

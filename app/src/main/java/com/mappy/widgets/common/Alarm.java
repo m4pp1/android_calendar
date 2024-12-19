@@ -26,6 +26,12 @@ public class Alarm
         public int mIntervalMinutes;
     }
 
+    public static boolean isSet(Context context, Config config)
+    {
+        PendingIntent testIntent = createIntent(context, config, PendingIntent.FLAG_NO_CREATE);
+        return (testIntent != null);
+    }
+
     public static void set(Context context, Config config, Calendar nextTime, boolean ignoreIfAlreadySet)
     {
         AlarmManager alarmManager = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
@@ -34,8 +40,7 @@ public class Alarm
         if (ignoreIfAlreadySet)
         {
             // beware: if we specify a new interval, we'll also early out here
-            PendingIntent testIntent = createIntent(context, config, PendingIntent.FLAG_NO_CREATE);
-            if (testIntent != null)
+            if (isSet(context, config))
             {
                 FLogger.Log(TAG, "Alarm already exists for " + config.mClass.getName() + " " + config.mActionName);
                 return;

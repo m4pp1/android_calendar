@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -17,6 +18,7 @@ import androidx.annotation.LayoutRes;
 import androidx.fragment.app.FragmentActivity;
 
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.LogViewActivity;
 import com.mappy.widgets.weather.forecast.Cache;
 import com.mappy.widgets.weather.forecast.Record;
@@ -55,36 +57,46 @@ public class Configure
     {
         mConditions = conditions;
 
-        Date date = GetAlignedDate();
-        int row = -1;
+        CheckBox widgetAlarmCheckBox = findViewById(R.id.widget_cfg_widget_alarm);
+        widgetAlarmCheckBox.setChecked(Alarm.isSet(this, Cache.AlarmConfig));
+
+        CheckBox cacheAlarmCheckBox = findViewById(R.id.widget_cfg_cache_alarm);
+        cacheAlarmCheckBox.setChecked(Alarm.isSet(this, WeatherWidget.AlarmConfig));
 
         // get records
         Cache cache = WeatherWidget.mCache.get(mWidgetId);
         if (cache == null)
-            return; // widget not found in cache, so cache is bad
-
-        Record[] records = cache.GetCachedRecords();
-        mRecords = new ArrayList<>();
-        for(int i = 0; i < records.length; ++i)
         {
-            Record record = records[i];
-
-            if (record.mDate.equals(date))
-                row = i;
-
-            mRecords.add(record);
+            // widget not found in cache, so cache is bad
         }
+        else
+        {
+            Date date = GetAlignedDate();
+            int row = -1;
 
-        // widget id
-        TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
-        widgetIdTextView.setText(Integer.toString(mWidgetId));
+            Record[] records = cache.GetCachedRecords();
+            mRecords = new ArrayList<>();
+            for(int i = 0; i < records.length; ++i)
+            {
+                Record record = records[i];
 
-        // list
-        ListView listView = findViewById(R.id.weather_cfg_list);
-        mAdapter = new Adapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
-        listView.setAdapter(mAdapter);
-        if (row != -1)
-            listView.setSelection(row);
+                if (record.mDate.equals(date))
+                    row = i;
+
+                mRecords.add(record);
+            }
+
+            // widget id
+            TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
+            widgetIdTextView.setText(Integer.toString(mWidgetId));
+
+            // list
+            ListView listView = findViewById(R.id.weather_cfg_list);
+            mAdapter = new Adapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
+            listView.setAdapter(mAdapter);
+            if (row != -1)
+                listView.setSelection(row);
+        }
 
         // show logs
         Button showLogsButton = findViewById(R.id.weather_cfg_logs);

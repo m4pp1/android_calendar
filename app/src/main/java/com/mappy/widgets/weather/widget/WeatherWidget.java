@@ -34,7 +34,7 @@ public class WeatherWidget
 {
     private static final String TAG = "Weather.Widget";
 
-    private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_WIDGET", 60);
+    public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.weather_main;
     private static boolean UseSVG = true;
     private static boolean UseCache = true;
