@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.mappy.widgets.common.Alarm;
+import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.weather.widget.WeatherWidget;
 
 import org.json.JSONArray;
@@ -56,15 +57,26 @@ public class Cache implements
     public void Request(Query.Callback callback)
     {
         if (mRecords == null || AreRecordsStale())
+        {
+            FLogger.Log(TAG, "Request: starting query " + ((mRecords == null) ? "null records" : "stale records"));
             QueryStart(callback);
+        }
         else
+        {
+            FLogger.Log(TAG, "Request: returning cached data");
             callback.ForecastComplete(mRecords);
+
+            QueueNextAlarm(true, true);
+        }
     }
 
     // Query.Callback interface
     public void ForecastComplete(Record[] records)
     {
         boolean success = (records != null);
+
+        FLogger.Log(TAG, "ForecastComplete: " + (success ? "success" : "failed"));
+
         if (success)
         {
             mRecords = records;
@@ -73,7 +85,7 @@ public class Cache implements
 
         QueryEnd(records);
 
-        QueueNextAlarm(success);
+        QueueNextAlarm(success, false);
     }
 
     public boolean IsActionFor(String action)
@@ -83,6 +95,8 @@ public class Cache implements
 
     public void HandleAction(String action)
     {
+        FLogger.Log(TAG, "HandleAction: " + ((mQuery == null) ? "starting query" : "skipping"));
+
         if (mQuery == null)
             QueryStart(this);
     }
@@ -116,11 +130,12 @@ public class Cache implements
                 String jsonString = new String(buffer, StandardCharsets.UTF_8);
                 JSONObject jsonObject = new JSONObject(jsonString);
                 JSONArray jsonArray = jsonObject.getJSONArray("cache");
+                int numRecords = jsonArray.length();
 
-                if (jsonArray.length() > 0)
+                if (numRecords > 0)
                 {
-                    mRecords = new Record[jsonArray.length()];
-                    for(int i = 0; i < jsonArray.length(); ++i)
+                    mRecords = new Record[numRecords];
+                    for(int i = 0; i < numRecords; ++i)
                     {
                         JSONObject object = jsonArray.getJSONObject(i);
                         Record record = new Record();
@@ -128,11 +143,17 @@ public class Cache implements
                         mRecords[i] = record;
                     }
                 }
+
+                FLogger.Log(TAG, "LoadCache: read " + numRecords + " records");
             }
             catch(Exception e)
             {
-                Log.d(TAG, "Error reading log: " + e);
+                FLogger.Log(TAG, "LoadCache: exception " + e);
             }
+        }
+        else
+        {
+            FLogger.Log(TAG, "LoadCache: none found");
         }
     }
 
@@ -174,7 +195,7 @@ public class Cache implements
         }
         catch (IOException e)
         {
-            e.printStackTrace();
+            FLogger.Log(TAG, "SaveCache: exception " + e);
         }
     }
 
@@ -205,8 +226,11 @@ public class Cache implements
             Calendar now = Calendar.getInstance();
             now.add(Calendar.HOUR_OF_DAY, 8);
 
+            Date nowDate = new Date();
+            nowDate.setTime(now.getTimeInMillis());
+
             Date lastRecord = mRecords[mRecords.length - 1].mDate;
-            if (now.before(lastRecord))
+            if (nowDate.before(lastRecord))
             {
                 return false;
             }
@@ -215,7 +239,7 @@ public class Cache implements
         return true;
     }
 
-    void QueueNextAlarm(boolean success)
+    void QueueNextAlarm(boolean success, boolean ignoreIfAlreadySet)
     {
         Calendar next = Calendar.getInstance();
 
@@ -224,6 +248,10 @@ public class Cache implements
         else
             next.add(Calendar.MINUTE, 30);
 
-        Alarm.set(mContext, AlarmConfig, next, false);
+        Date date = new Date();
+        date.setTime(next.getTimeInMillis());
+        FLogger.Log(TAG, "QueueNextAlarm: " + date.toString());
+
+        Alarm.set(mContext, AlarmConfig, next, ignoreIfAlreadySet);
     }
 }
