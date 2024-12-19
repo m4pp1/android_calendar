@@ -167,9 +167,9 @@ public class Query
                     for(int recordIndex = 0; recordIndex < numRecords; ++recordIndex)
                     {
                         Record record = new Record();
+                        String timeString = time.getString(recordIndex);
 
-                        record.mTimeString =   time.getString(recordIndex);
-                        record.mTime =         TimeStringToTime(record.mTimeString);
+                        record.mTime =         TimeStringToTime(timeString);
                         record.mTemp =         (int)temp.getDouble(recordIndex);
                         record.mPrecipChance = rain.getInt(recordIndex);
                         record.mWMOCode =      code.getInt(recordIndex);

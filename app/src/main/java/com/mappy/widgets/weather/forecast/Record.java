@@ -15,7 +15,6 @@ public class Record
 
     // strictly we should store a Location here
     public Calendar mTime;
-    public String mTimeString;
     public int mPrecipChance;
     public int mTemp;
     public int mWMOCode;
@@ -31,7 +30,6 @@ public class Record
             calendar.setTimeInMillis(date.getTime());
 
             mTime = calendar;
-            mTimeString = jsonObject.getString("timeString");
             mPrecipChance = jsonObject.getInt("precip");
             mTemp = jsonObject.getInt("temp");
             mWMOCode = jsonObject.getInt("wmo");
@@ -56,7 +54,6 @@ public class Record
             String time = GetDateFormat().format(date);
 
             jsonObject.put("time", time);
-            jsonObject.put("timeString", mTimeString);
             jsonObject.put("precip", mPrecipChance);
             jsonObject.put("temp", mTemp);
             jsonObject.put("wmo", mWMOCode);
