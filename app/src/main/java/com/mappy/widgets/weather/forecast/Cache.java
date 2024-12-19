@@ -7,16 +7,13 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Calendar;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
 public class Cache implements
@@ -53,10 +50,10 @@ public class Cache implements
 
     public void Request(Query.Callback callback)
     {
-        if (mRecords != null)
-            callback.ForecastComplete(mRecords);
-        else
+        if (mRecords == null || AreRecordsStale())
             QueryStart(callback);
+        else
+            callback.ForecastComplete(mRecords);
     }
 
     // Query.Callback interface
@@ -183,5 +180,22 @@ public class Cache implements
 
         mCallback = null;
         mQuery = null;
+    }
+
+    boolean AreRecordsStale()
+    {
+        if (mRecords != null && mRecords.length >= 1)
+        {
+            Calendar now = Calendar.getInstance();
+            now.add(Calendar.HOUR_OF_DAY, 8);
+
+            Calendar lastRecord = mRecords[mRecords.length - 1].mTime;
+            if (now.before(lastRecord))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

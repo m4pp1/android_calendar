@@ -33,7 +33,7 @@ public class WeatherWidget
     private static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH", 60);
     public static int Layout = R.layout.weather_main;
     private static boolean UseSVG = true;
-    private static boolean UseCache = false;
+    private static boolean UseCache = true;
 
     static class Leecher implements
         WeatherIcons.Callback,
@@ -142,13 +142,7 @@ public class WeatherWidget
                 FLogger.Log(TAG, "Error: mRecords:" + (mRecords != null) + " conditions:" + (conditions != null));
 
                 for(int i = 0; i < MaxDays; ++i)
-                {
-                    RemoteViews view = mDayViews[i];
-
-                    view.setTextViewText(R.id.rep_time, "HH:MM");
-                    view.setTextViewText(R.id.rep_rain, "0%");
-                    view.setTextViewText(R.id.rep_temp, "0C");
-                }
+                    WriteInvalidDay(i);
             }
             else
             {
@@ -196,7 +190,10 @@ public class WeatherWidget
                         outIndex++;
                     }
                 }
-                }
+
+                for(;outIndex < MaxDays; ++outIndex)
+                    WriteInvalidDay(outIndex);
+            }
 
             FLogger.Log(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);
@@ -204,6 +201,19 @@ public class WeatherWidget
             // Primarily for debugging: ensure timer is set up
             // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
             Alarm.set(mContext, AlarmConfig, true);
+        }
+
+        void WriteInvalidDay(int dayIndex)
+        {
+            RemoteViews view = mDayViews[dayIndex];
+
+            view.setImageViewResource(R.id.rep_icon_svg, android.R.drawable.ic_delete);
+            view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
+            view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
+
+            view.setTextViewText(R.id.rep_time, "HH:MM");
+            view.setTextViewText(R.id.rep_rain, "0%");
+            view.setTextViewText(R.id.rep_temp, "0C");
         }
     };
 
