@@ -246,6 +246,13 @@ public class Cache implements
 
     void QueueNextAlarm(boolean success, boolean ignoreIfAlreadySet)
     {
+        if (ignoreIfAlreadySet && Alarm.isSet(mContext, AlarmConfig))
+        {
+            // we'd skip it anyway, but let's avoid any confusing logging
+            FLogger.Log(TAG, "QueueNextAlarm: already set, skipping");
+            return;
+        }
+
         Calendar next = Calendar.getInstance();
 
         if (success)
