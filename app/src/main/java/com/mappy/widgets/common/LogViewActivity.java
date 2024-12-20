@@ -72,8 +72,9 @@ public class LogViewActivity
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count)
                 {
-                    mAdapter.getFilter().filter(s.toString());
-                    ScrollToBottom();
+                    mAdapter.setSearchString(s.toString());
+                    //mAdapter.getFilter().filter(s.toString());
+                    //ScrollToBottom();
                 }
 
                 @Override
@@ -87,8 +88,12 @@ public class LogViewActivity
         addDummy.setOnClickListener(v ->
             {
                 FLogger.Log(TAG, "Dummy line");
-                //AddLines(); << let the timer do this instead
             });
+
+        Button searchNextButton = findViewById(R.id.search_next);
+        Button searchPrevButton = findViewById(R.id.search_prev);
+        searchNextButton.setOnClickListener(v -> { SearchNext(1); });
+        searchPrevButton.setOnClickListener(v -> { SearchNext(-1); });
 
         //Button scrollButton = findViewById(R.id.log_scroll_bottom);
         //scrollButton.setOnClickListener(v -> ScrollToBottom());
@@ -172,5 +177,32 @@ public class LogViewActivity
                     }
                 }
             });
+    }
+
+    void SearchNext(int delta)
+    {
+        int maxLines = mAdapter.getCount();
+        if (maxLines == 0 || !mAdapter.hasSearchString())
+            return;
+
+        int index = mAdapter.mSearchLine;
+        do
+        {
+            index += delta;
+            if (index >= maxLines)
+                index = 0;
+            else if (index < 0)
+                index = maxLines - 1;
+
+            String line = mAdapter.getItem(index);
+            if (mAdapter.matchesSearchString(line))
+            {
+                // setting by list index only works if adapter doesn't have filter
+                mAdapter.mSearchLine = index;
+                mAdapter.notifyDataSetChanged();
+                mListView.setSelection(index);
+                break;
+            }
+        } while(index != mAdapter.mSearchLine);
     }
 }

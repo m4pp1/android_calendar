@@ -21,4 +21,7 @@
     <string name="weather_dummy_rain">15%</string>
     <string name="weather_dummy_temp">25C</string>
 
+    <string name="search_next">Next</string>
+    <string name="search_prev">Prev</string>
+
 </resources>
