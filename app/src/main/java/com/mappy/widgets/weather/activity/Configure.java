@@ -10,6 +10,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -103,6 +104,11 @@ public class Configure
         // widget id
         TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
         widgetIdTextView.setText(Integer.toString(mWidgetId));
+
+        // header
+        LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
+        if (mAdapter != null)
+            mAdapter.setColumnHeaders(linearLayout);
 
         // load cache
         Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
@@ -213,10 +219,10 @@ public class Configure
 
             SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE\ndd MMM\nHH:mm");
             timeTextView.setText(shortDateFormat.format(record.mDate));
-            rainChanceTextView.setText(record.mRainChance + "%");
-            rainMMTextView.setText(record.mRainMM + "\nmm");
-            tempActualTextView.setText(record.mTempActual + "C");
-            windSpeedTextView.setText(record.mWindSpeed + "\nkm/h");
+            rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
+            rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
+            tempActualTextView.setText(Double.toString(record.mTempActual));
+            windSpeedTextView.setText(Double.toString(record.mWindSpeed));
             iconImageView.setImageResource(condition.mResource);
             if (record.mDate.equals(dateNow))
                 nowImageView.setImageResource(android.R.drawable.btn_star_big_on);
@@ -224,6 +230,31 @@ public class Configure
                 nowImageView.setImageResource(0);
 
             return view;
+        }
+
+        public void setColumnHeaders(LinearLayout linearLayout)
+        {
+            int backgroundColor = getResources().getColor(R.color.colorBorder);
+            linearLayout.setBackgroundColor(backgroundColor);
+
+            TextView time = linearLayout.findViewById(R.id.weatherrow_col_time);
+            time.setText("Time");
+
+            TextView rainChance = linearLayout.findViewById(R.id.weatherrow_col_rain_chance);
+            rainChance.setText("Rain\n%");
+
+            TextView rainMM = linearLayout.findViewById(R.id.weatherrow_col_rain_mm);
+            rainMM.setText("Rain\nmm");
+
+            ImageView icon = linearLayout.findViewById(R.id.weatherrow_col_icon);
+            icon.setImageResource(R.drawable.weather_d_01);
+            icon.setVisibility(View.INVISIBLE); // INVISIBLE but not GONE
+
+            TextView tempActual = linearLayout.findViewById(R.id.weatherrow_col_temp_actual);
+            tempActual.setText("Temp\n°C");
+
+            TextView windSpeed = linearLayout.findViewById(R.id.weatherrow_col_windspeed);
+            windSpeed.setText("Wind\nkm/h");
         }
 
         LayoutInflater mInflater;
