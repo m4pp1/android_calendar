@@ -43,10 +43,15 @@ public class Cache implements
         public float mLat, mLon;
     }
 
-    public Cache(Context context, Location location)
+    public Cache(Context context, int widgetId)
     {
         mContext = context;
-        mLocation = location;
+
+        // TODO: hardcoding lat an lon is obviously bad
+        // if we want a cache and we're attempting to read from the device location
+        // then we need to either find the nearest known one to match against the cache
+        // or simply enforce a (choosable) location per widget id
+        mLocation = new Location(50.79f, -1.068f);
 
         // TODO: find a way to either encode the location into the filename or use as a key
         mCacheFilename = context.getCacheDir() + "/" + "ForecastCache.txt";

@@ -19,9 +19,11 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
+import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.common.LogViewActivity;
 import com.mappy.widgets.weather.forecast.Cache;
 import com.mappy.widgets.weather.forecast.Record;
+import com.mappy.widgets.weather.forecast.Query;
 import com.mappy.widgets.weather.widget.WeatherIcons;
 import com.mappy.widgets.weather.widget.WeatherWidget;
 
@@ -33,7 +35,7 @@ import java.util.HashMap;
 
 public class Configure
     extends FragmentActivity
-    implements WeatherIcons.Callback
+    implements WeatherIcons.Callback, Query.Callback
 {
     private static final String TAG = "Weather.Configure";
 
@@ -46,6 +48,7 @@ public class Configure
     {
         super.onCreate(savedInstanceState);
         mWidgetId = getIntent().getIntExtra("widgetId", -1);
+        mCache = WeatherWidget.mCache.get(mWidgetId); // if widget is unloaded, afaics will instantiate a WeatherWidget to call static methods
 
         setContentView(R.layout.weather_config);
 
@@ -61,13 +64,11 @@ public class Configure
 
     private void CompletedOnMainThread()
     {
-        // TODO: stepping implies WeatherWidget.AlarmConfig is instantiating a WeatherWidget, which isn't what i had in mind
         ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
         ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
 
         // get records
-        Cache cache = WeatherWidget.mCache.get(mWidgetId);
-        if (cache == null)
+        if (mCache == null)
         {
             // widget not found in cache, so cache is bad
         }
@@ -76,16 +77,19 @@ public class Configure
             Date date = GetAlignedDate();
             int row = -1;
 
-            Record[] records = cache.GetCachedRecords();
+            Record[] records = mCache.GetCachedRecords();
             mRecords = new ArrayList<>();
-            for(int i = 0; i < records.length; ++i)
+            if (records != null)
             {
-                Record record = records[i];
+                for (int i = 0; i < records.length; ++i)
+                {
+                    Record record = records[i];
 
-                if (record.mDate.equals(date))
-                    row = i;
+                    if (record.mDate.equals(date))
+                        row = i;
 
-                mRecords.add(record);
+                    mRecords.add(record);
+                }
             }
 
             // list
@@ -99,6 +103,23 @@ public class Configure
         // widget id
         TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
         widgetIdTextView.setText(Integer.toString(mWidgetId));
+
+        // load cache
+        Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
+        loadCacheButton.setEnabled(mCache == null);
+        loadCacheButton.setOnClickListener(v ->
+        {
+            if (mWidgetId == -1)
+                FLogger.Log(TAG, "mWidgetId == -1");
+            else
+            {
+                // to avoid callback complications involving the main widget,
+                // we'll just create our own local cache here
+                mCache = new Cache(this, mWidgetId);
+                // cache load is synchronous, so it's fine to request immediately
+                mCache.Request(this);
+            }
+        });
 
         // show logs
         Button showLogsButton = findViewById(R.id.weather_cfg_logs);
@@ -117,6 +138,7 @@ public class Configure
     HashMap<WeatherIcons.Key, WeatherIcons.Condition> mConditions;
     ArrayList<Record> mRecords;
     Adapter mAdapter;
+    Cache mCache;
 
     void ConfigureTextAndEnabled(Alarm.Config config, @IdRes int idEnabled, @IdRes int idTime)
     {
@@ -136,6 +158,13 @@ public class Configure
             text = format.format(date) + " " + this.getString(R.string.weather_approx_suffix);
         }
         textView.setText(text);
+    }
+
+    // forecast.Query.Callback (fka WeatherForecast.Callback)
+    @Override
+    public void ForecastComplete(Record[] records)
+    {
+        this.runOnUiThread(this::CompletedOnMainThread);
     }
 
     static Date GetAlignedDate()

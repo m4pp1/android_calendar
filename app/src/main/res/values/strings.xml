@@ -19,6 +19,7 @@
     <string name="weather_cfg_enabled_label">Enabled</string>
     <string name="weather_cfg_location_label">Location:</string>
     <string name="weather_cfg_location_button">Set</string>
+    <string name="weather_cfg_load_cache">Load cache</string>
     <string name="weather_cfg_logs">Open logs</string>
 
     <string name="weather_dummy_time">HH:MM</string>

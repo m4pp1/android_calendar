@@ -235,12 +235,7 @@ public class WeatherWidget
             cache = mCache.get(appWidgetId);
             if (cache == null)
             {
-                // TODO: hardcoding lat an lon is obviously bad
-                // if we want a cache and we're attempting to read from the device location
-                // then we need to either find the nearest known one to match against the cache
-                // or simply enforce a (choosable) location per widget id
-                Cache.Location location = new Cache.Location(50.79f, -1.068f);
-                cache = new Cache(context, location);
+                cache = new Cache(context, appWidgetId);
                 mCache.put(appWidgetId, cache);
             }
         }
@@ -262,6 +257,8 @@ public class WeatherWidget
         // Enter relevant functionality for when the last widget is disabled
         FLogger.Log(TAG, "onDisabled");
         Alarm.cancel(context, AlarmConfig);
+
+        mCache.clear(); // TODO: ideally we'd remove each one as we went
     }
 
     @Override
