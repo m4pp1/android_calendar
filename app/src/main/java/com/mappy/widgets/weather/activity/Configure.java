@@ -88,10 +88,6 @@ public class Configure
                 mRecords.add(record);
             }
 
-            // widget id
-            TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
-            widgetIdTextView.setText(Integer.toString(mWidgetId));
-
             // list
             ListView listView = findViewById(R.id.weather_cfg_list);
             mAdapter = new Adapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
@@ -99,6 +95,10 @@ public class Configure
             if (row != -1)
                 listView.setSelection(row);
         }
+
+        // widget id
+        TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
+        widgetIdTextView.setText(Integer.toString(mWidgetId));
 
         // show logs
         Button showLogsButton = findViewById(R.id.weather_cfg_logs);
