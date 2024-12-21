@@ -5,12 +5,21 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 
+import com.mappy.widgets.R;
+
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 
 public class Alarm
 {
     private static final String TAG = "Common.Alarm";
+
+    //
+    // public (mainly :P)
+    //
 
     public static class Config
     {
@@ -30,6 +39,57 @@ public class Alarm
     {
         PendingIntent testIntent = createIntent(context, config, PendingIntent.FLAG_NO_CREATE);
         return (testIntent != null);
+    }
+
+    public static Calendar getNextTime(Context context, Config config)
+    {
+        SharedPreferences prefs = getPrefs(context);
+        String key = getKey(config);
+        String value = prefs.getString(key, null);
+        if (value != null)
+        {
+            try
+            {
+                Date date = getDateFormat().parse(value);
+                Calendar nextTime = Calendar.getInstance();
+                nextTime.setTimeInMillis(date.getTime());
+
+                if (config.mIntervalMinutes > 0)
+                {
+                    Calendar now = Calendar.getInstance();
+                    while(nextTime.before(now))
+                        nextTime.add(Calendar.MINUTE, config.mIntervalMinutes);
+                }
+
+                return nextTime;
+            }
+            catch(Exception e)
+            {
+                e.printStackTrace();
+            }
+        }
+
+        return null;
+    }
+
+    private static void setNextTime(Context context, Config config, Calendar nextTime)
+    {
+        try {
+            Date date = new Date();
+            date.setTime(nextTime.getTimeInMillis());
+
+            SharedPreferences prefs = getPrefs(context);
+            String key = getKey(config);
+            String value = getDateFormat().format(date);
+
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putString(key, value);
+            editor.apply(); // async
+        }
+        catch(Exception e)
+        {
+            e.printStackTrace();
+        }
     }
 
     public static void set(Context context, Config config, Calendar nextTime, boolean ignoreIfAlreadySet)
@@ -72,6 +132,8 @@ public class Alarm
         else
             alarmManager.set(AlarmManager.RTC, nextTime.getTimeInMillis(), pendingIntent);
 
+        setNextTime(context, config, nextTime);
+
         FLogger.Log(TAG, "Setting alarm for " + config.mClass.getName() + " " + config.mActionName + " interval " + Integer.toString(config.mIntervalMinutes));
     }
 
@@ -82,11 +144,31 @@ public class Alarm
         alarmManager.cancel(pendingIntent);
     }
 
+    //
+    // private
+    //
+
     static PendingIntent createIntent(Context context, Config config, int flags)
     {
         Intent intent = new Intent(context, config.mClass);
         intent.setAction(config.mActionName);
 
         return PendingIntent.getBroadcast(context, 0, intent, flags);
+    }
+
+    private static SharedPreferences getPrefs(Context context)
+    {
+        String key = context.getString(R.string.prefs_name);
+        return context.getSharedPreferences(key, Context.MODE_PRIVATE);
+    }
+
+    private static String getKey(Config config)
+    {
+        return config.mClass.getName() + "_" + config.mActionName + "_NextAlarm";
+    }
+
+    public static SimpleDateFormat getDateFormat()
+    {
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm");
     }
 }

@@ -56,12 +56,14 @@ public class Configure
     public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
     {
         mConditions = conditions;
+        this.runOnUiThread(this::CompletedOnMainThread);
+    }
 
-        CheckBox widgetAlarmCheckBox = findViewById(R.id.widget_cfg_widget_alarm);
-        widgetAlarmCheckBox.setChecked(Alarm.isSet(this, Cache.AlarmConfig));
-
-        CheckBox cacheAlarmCheckBox = findViewById(R.id.widget_cfg_cache_alarm);
-        cacheAlarmCheckBox.setChecked(Alarm.isSet(this, WeatherWidget.AlarmConfig));
+    private void CompletedOnMainThread()
+    {
+        // TODO: stepping implies WeatherWidget.AlarmConfig is instantiating a WeatherWidget, which isn't what i had in mind
+        ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
+        ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
 
         // get records
         Cache cache = WeatherWidget.mCache.get(mWidgetId);
@@ -115,6 +117,26 @@ public class Configure
     HashMap<WeatherIcons.Key, WeatherIcons.Condition> mConditions;
     ArrayList<Record> mRecords;
     Adapter mAdapter;
+
+    void ConfigureTextAndEnabled(Alarm.Config config, @IdRes int idEnabled, @IdRes int idTime)
+    {
+        Calendar alarmTime = Alarm.getNextTime(this, config);
+
+        CheckBox checkBox = findViewById(idEnabled);
+        checkBox.setChecked(Alarm.isSet(this, config));
+
+        TextView textView = findViewById(idTime);
+        String text = "?";
+        if (alarmTime != null)
+        {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+            Date date = new Date();
+            date.setTime(alarmTime.getTimeInMillis());
+
+            text = format.format(date) + " " + this.getString(R.string.weather_approx_suffix);
+        }
+        textView.setText(text);
+    }
 
     static Date GetAlignedDate()
     {
