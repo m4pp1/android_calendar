@@ -14,7 +14,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 
 public class Query
@@ -32,7 +31,9 @@ public class Query
         Time,
         TempActual,
         TempFeelsLike,
+        RainMM,
         RainChance,
+        WindSpeed,
         WMOCode,
 
         Num
@@ -42,7 +43,9 @@ public class Query
         "time",                      // Time. ISO8601
         "temperature_2m",            // TempActual
         "apparent_temperature",      // TempFeelsLike
+        "rain",                      // RainMM
         "precipitation_probability", // RainChance (0..100)
+        "wind_speed_10m",            // WindSpeed
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
@@ -158,10 +161,13 @@ public class Query
 
                 if (ok)
                 {
-                    JSONArray time = stats[Stat.Time.ordinal()];
-                    JSONArray temp = stats[Stat.TempActual.ordinal()];
-                    JSONArray rain = stats[Stat.RainChance.ordinal()];
-                    JSONArray code = stats[Stat.WMOCode.ordinal()];
+                    JSONArray time          = stats[Stat.Time.ordinal()];
+                    JSONArray temp          = stats[Stat.TempActual.ordinal()];
+                    JSONArray tempFeelsLike = stats[Stat.TempFeelsLike.ordinal()];
+                    JSONArray rainChance    = stats[Stat.RainChance.ordinal()];
+                    JSONArray rainMM        = stats[Stat.RainMM.ordinal()];
+                    JSONArray windSpeed     = stats[Stat.WindSpeed.ordinal()];
+                    JSONArray code          = stats[Stat.WMOCode.ordinal()];
 
                     Record[] records = new Record[numRecords];
                     for(int recordIndex = 0; recordIndex < numRecords; ++recordIndex)
@@ -169,10 +175,13 @@ public class Query
                         Record record = new Record();
                         String timeString = time.getString(recordIndex);
 
-                        record.mDate =         TimeStringToDate(timeString);
-                        record.mTemp =         (int)temp.getDouble(recordIndex);
-                        record.mPrecipChance = rain.getInt(recordIndex);
-                        record.mWMOCode =      code.getInt(recordIndex);
+                        record.mDate         = TimeStringToDate(timeString);
+                        record.mTempActual   = temp.getDouble(recordIndex);
+                        record.mTempFeelsLike= tempFeelsLike.getDouble(recordIndex);
+                        record.mRainChance   = rainChance.getInt(recordIndex);
+                        record.mRainMM       = rainMM.getDouble(recordIndex);
+                        record.mWindSpeed    = windSpeed.getDouble(recordIndex);
+                        record.mWMOCode      = code.getInt(recordIndex);
 
                         records[recordIndex] = record;
                     }

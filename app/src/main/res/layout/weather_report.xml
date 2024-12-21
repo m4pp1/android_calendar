@@ -41,7 +41,7 @@
             android:layout_width="match_parent"
             android:layout_height="15dp"
             android:layout_gravity="start"
-            android:text="@string/weather_dummy_rain"
+            android:text="@string/weather_dummy_rain_chance"
             android:textAlignment="center"
             android:textColor="@android:color/white"
             android:textSize="13dp" />

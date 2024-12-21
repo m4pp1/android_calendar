@@ -14,12 +14,20 @@
         android:text="@string/weather_dummy_time" />
 
     <TextView
-        android:id="@+id/weatherrow_col_rain"
+        android:id="@+id/weatherrow_col_rain_chance"
+        android:layout_width="30dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:text="@string/weather_dummy_rain_chance" />
+
+    <TextView
+        android:id="@+id/weatherrow_col_rain_mm"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:gravity="center_vertical"
-        android:text="@string/weather_dummy_rain" />
+        android:text="@string/weather_dummy_rain_mm" />
 
     <ImageView
         android:id="@+id/weatherrow_col_icon"
@@ -30,12 +38,20 @@
         app:srcCompat="@drawable/weather_d_01" />
 
     <TextView
-        android:id="@+id/weatherrow_col_temp"
+        android:id="@+id/weatherrow_col_temp_actual"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:text="@string/weather_dummy_temp" />
+
+    <TextView
+        android:id="@+id/weatherrow_col_windspeed"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:text="@string/weather_dummy_windspeed" />
 
     <ImageView
         android:id="@+id/weatherrow_col_now"

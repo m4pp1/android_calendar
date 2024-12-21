@@ -15,8 +15,11 @@ public class Record
 
     // strictly we should store a Location here
     public Date mDate;
-    public int mPrecipChance;
-    public int mTemp;
+    public int mRainChance;
+    public double mRainMM;
+    public double mTempActual;
+    public double mTempFeelsLike;
+    public double mWindSpeed;
     public int mWMOCode;
 
     public boolean IsDay()
@@ -32,11 +35,14 @@ public class Record
         try
         {
             String time = jsonObject.getString("time");
-
             mDate = GetDateFormat().parse(time);
-            mPrecipChance = jsonObject.getInt("precip");
-            mTemp = jsonObject.getInt("temp");
-            mWMOCode = jsonObject.getInt("wmo");
+
+            mRainChance     = jsonObject.getInt("rainChance");
+            mRainMM         = jsonObject.getDouble("rainMM");
+            mTempActual     = jsonObject.getDouble("tempActual");
+            mTempFeelsLike  = jsonObject.getDouble("tempFeelsLike");
+            mWindSpeed      = jsonObject.getDouble("windSpeed");
+            mWMOCode        = jsonObject.getInt("wmoCode");
 
             return true;
         }
@@ -58,9 +64,12 @@ public class Record
             String time = GetDateFormat().format(date);
 
             jsonObject.put("time", time);
-            jsonObject.put("precip", mPrecipChance);
-            jsonObject.put("temp", mTemp);
-            jsonObject.put("wmo", mWMOCode);
+            jsonObject.put("rainChance",    mRainChance);
+            jsonObject.put("rainMM",        mRainMM);
+            jsonObject.put("tempActual",    mTempActual);
+            jsonObject.put("tempFeelsLike", mTempFeelsLike);
+            jsonObject.put("windSpeed",     mWindSpeed);
+            jsonObject.put("wmoCode",       mWMOCode);
         }
         catch (JSONException e)
         {

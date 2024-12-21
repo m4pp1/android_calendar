@@ -1,7 +1,5 @@
 package com.mappy.widgets.weather.widget;
 
-import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
-
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -10,15 +8,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.StrictMode;
-import android.text.format.DateUtils;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
-import com.mappy.widgets.common.LogViewActivity;
-import com.mappy.widgets.config.ConfigureActivity;
 import com.mappy.widgets.weather.activity.Configure;
 import com.mappy.widgets.weather.forecast.Cache;
 import com.mappy.widgets.weather.forecast.Record;
@@ -155,8 +150,8 @@ public class WeatherWidget
                 Record record = gotData ? GetRecordForDate(dateNow, mRecords) : null;
                 if (record != null)
                 {
-                    view.setTextViewText(R.id.rep_rain, Integer.toString(record.mPrecipChance) + "%");
-                    view.setTextViewText(R.id.rep_temp, Integer.toString(record.mTemp) + "C");
+                    view.setTextViewText(R.id.rep_rain, Integer.toString(record.mRainChance) + "%");
+                    view.setTextViewText(R.id.rep_temp, Integer.toString((int)record.mTempActual) + "C");
 
                     boolean day = record.IsDay();
 

@@ -23,8 +23,10 @@
     <string name="weather_cfg_logs">Open logs</string>
 
     <string name="weather_dummy_time">HH:MM</string>
-    <string name="weather_dummy_rain">15%</string>
+    <string name="weather_dummy_rain_chance">100%</string>
+    <string name="weather_dummy_rain_mm">0.1mm</string>
     <string name="weather_dummy_temp">25C</string>
+    <string name="weather_dummy_windspeed">1.0km/h</string>
 
     <string name="weather_approx_suffix">(approx)</string>
 

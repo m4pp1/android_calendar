@@ -203,16 +203,20 @@ public class Configure
             WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.IsDay());
             WeatherIcons.Condition condition = mConditions.get(key);
 
-            TextView timeTextView   = view.findViewById(R.id.weatherrow_col_time);
-            TextView rainTextView   = view.findViewById(R.id.weatherrow_col_rain);
-            TextView tempTextView   = view.findViewById(R.id.weatherrow_col_temp);
-            ImageView iconImageView = view.findViewById(R.id.weatherrow_col_icon);
-            ImageView nowImageView  = view.findViewById(R.id.weatherrow_col_now );
+            TextView timeTextView         = view.findViewById(R.id.weatherrow_col_time);
+            TextView rainChanceTextView   = view.findViewById(R.id.weatherrow_col_rain_chance);
+            TextView rainMMTextView       = view.findViewById(R.id.weatherrow_col_rain_mm);
+            ImageView iconImageView       = view.findViewById(R.id.weatherrow_col_icon);
+            TextView tempActualTextView   = view.findViewById(R.id.weatherrow_col_temp_actual);
+            TextView windSpeedTextView    = view.findViewById(R.id.weatherrow_col_windspeed);
+            ImageView nowImageView        = view.findViewById(R.id.weatherrow_col_now );
 
-            SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM HH:mm");
+            SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE\ndd MMM\nHH:mm");
             timeTextView.setText(shortDateFormat.format(record.mDate));
-            rainTextView.setText(record.mPrecipChance + "%");
-            tempTextView.setText(record.mTemp + "C");
+            rainChanceTextView.setText(record.mRainChance + "%");
+            rainMMTextView.setText(record.mRainMM + "\nmm");
+            tempActualTextView.setText(record.mTempActual + "C");
+            windSpeedTextView.setText(record.mWindSpeed + "\nkm/h");
             iconImageView.setImageResource(condition.mResource);
             if (record.mDate.equals(dateNow))
                 nowImageView.setImageResource(android.R.drawable.btn_star_big_on);
