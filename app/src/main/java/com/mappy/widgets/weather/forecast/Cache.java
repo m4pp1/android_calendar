@@ -1,6 +1,7 @@
 package com.mappy.widgets.weather.forecast;
 
 import android.content.Context;
+import android.os.AsyncTask;
 import android.util.Log;
 
 import com.mappy.widgets.common.Alarm;
@@ -66,9 +67,20 @@ public class Cache implements
 
     public void Request(Query.Callback callback)
     {
-        if (mRecords == null || AreRecordsStale())
+        String error = "";
+        boolean ok = false;
+        if (mRecords == null)
+            error = "null records";
+        else if (AreRecordsStale())
+            error = "stale records";
+        else if (MissedForecastAlarm())
+            error = "missed alarm";
+        else
+            ok = true;
+
+        if (!ok)
         {
-            FLogger.Log(TAG, "Request: starting query " + ((mRecords == null) ? "null records" : "stale records"));
+            FLogger.Log(TAG, "Request: starting query - " + error);
             QueryStart(callback);
         }
         else
@@ -122,7 +134,7 @@ public class Cache implements
     Record[] mRecords;
 
     Query.Callback mCallback;
-    Query mQuery;
+    AsyncTask mQuery;
 
     void LoadCache()
     {
@@ -215,9 +227,7 @@ public class Cache implements
             mCallback.ForecastComplete(null);
 
         mCallback = callback;
-        mQuery = new Query(
-            mContext, this,
-            mLocation.mLat, mLocation.mLon, false);
+        mQuery = new Query(mContext, this, mLocation.mLat, mLocation.mLon, false).execute();
     }
 
     void QueryEnd(Record[] records)
@@ -247,6 +257,20 @@ public class Cache implements
         }
 
         return true;
+    }
+
+    // this can happen in a couple of cases
+    // - occasional: we get REFRESH_WIDGET and a REFRESH_FORECAST is still pending.
+    //   this is kinda fixable by having Request() create a new thread, sleep and return
+    // - very rare: the alarm gets missed
+    //   since this does happen, it seems simpler to avoid the threading approach
+    //   described above and instead just catch it here
+    boolean MissedForecastAlarm()
+    {
+        Calendar now = Calendar.getInstance();
+        Calendar forecastAlarmCalendar = Alarm.getNextTime(mContext, AlarmConfig);
+
+        return forecastAlarmCalendar.before(now);
     }
 
     void QueueNextAlarm(boolean success, boolean ignoreIfAlreadySet)

@@ -93,7 +93,7 @@ public class WeatherWidget
         {
             FLogger.Log(TAG, "Got location Lat:" + lat + " Lon:" + lon + " legit:" + legit);
 
-            new Query(mContext, this, lat, lon, legit);
+            new Query(mContext, this, lat, lon, legit).execute();
         }
 
         // WeatherForecast.Callback
@@ -102,7 +102,7 @@ public class WeatherWidget
             FLogger.Log(TAG, "Got forecast");
 
             mRecords = records;
-            new WeatherIcons(mContext, UseSVG, this);
+            new WeatherIcons(mContext, UseSVG, this).execute();
         }
 
         // WeatherIcons.Callback
@@ -131,7 +131,7 @@ public class WeatherWidget
             calendarNow.set(Calendar.SECOND, 0);
             calendarNow.set(Calendar.MILLISECOND, 0);
 
-            boolean gotData = (mRecords != null || conditions != null);
+            boolean gotData = (mRecords != null && conditions != null);
             if (gotData == false)
             {
                 FLogger.Log(TAG, "Error: mRecords:" + (mRecords != null) + " conditions:" + (conditions != null));

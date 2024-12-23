@@ -53,7 +53,7 @@ public class Configure
 
         setContentView(R.layout.weather_config);
 
-        new WeatherIcons(this, true, this);
+        new WeatherIcons(this, true, this).execute();
     }
 
     // WeatherIcons.Callback

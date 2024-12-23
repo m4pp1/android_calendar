@@ -1,6 +1,7 @@
 package com.mappy.widgets.weather.forecast;
 
 import android.content.Context;
+import android.os.AsyncTask;
 
 import com.mappy.widgets.common.FLogger;
 
@@ -16,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class Query
+public class Query extends AsyncTask<Void, Void, Record[]>
 {
     private static final String TAG = "Weather.Forecast.Query";
 
@@ -51,22 +52,36 @@ public class Query
 
     public Query(Context context, Callback callback, float lat, float lon, boolean legit)
     {
+        mContext = context;
         mCallback = callback;
+        mLon = lon;
+        mLat = lat;
+        mLegit = legit;
+    }
 
-        Thread thread = new Thread(() ->
-        {
-            long start = System.currentTimeMillis();
+    Context  mContext;
+    float mLat, mLon;
+    boolean  mLegit;
 
-            String urlPath = BuildURL(lat, lon);
-            String json = DownloadForecast(urlPath);
-            Record[] records = BuildRecords(json);
+    @Override
+    protected Record[] doInBackground(Void... voids)
+    {
+        long start = System.currentTimeMillis();
 
-            long time = System.currentTimeMillis() - start;
-            FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
+        String urlPath = BuildURL(mLat, mLon);
+        String json = DownloadForecast(urlPath);
+        Record[] records = BuildRecords(json);
 
-            mCallback.ForecastComplete(records);
-        });
-        thread.start();
+        long time = System.currentTimeMillis() - start;
+        FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
+
+        return records;
+    }
+
+    @Override
+    public void onPostExecute(Record[] records)
+    {
+        mCallback.ForecastComplete(records);
     }
 
     String BuildURL(float latitude, float longitude)

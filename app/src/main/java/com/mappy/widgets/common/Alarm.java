@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import com.mappy.widgets.R;
 
@@ -57,8 +58,13 @@ public class Alarm
                 if (config.mIntervalMinutes > 0)
                 {
                     Calendar now = Calendar.getInstance();
+                    long deltaMS = (long)config.mIntervalMinutes * 60L * 1000L;
                     while(nextTime.before(now))
-                        nextTime.add(Calendar.MINUTE, config.mIntervalMinutes);
+                    {
+                        Log.d(TAG, "add");
+                        //nextTime.add(Calendar.MINUTE, config.mIntervalMinutes);
+                        nextTime.setTimeInMillis(nextTime.getTimeInMillis() + deltaMS);
+                    }
                 }
 
                 return nextTime;

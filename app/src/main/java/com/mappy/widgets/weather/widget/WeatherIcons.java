@@ -3,11 +3,13 @@ package com.mappy.widgets.weather.widget;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.AsyncTask;
 import android.util.Log;
 
 import androidx.annotation.IdRes;
 
 import com.mappy.widgets.R;
+import com.mappy.widgets.weather.forecast.Record;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -24,7 +26,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 
-public class WeatherIcons
+public class WeatherIcons extends AsyncTask<Void, Void, HashMap<WeatherIcons.Key, WeatherIcons.Condition>>
 {
     private static final String TAG = "Weather.Icons";
     private static boolean Debug = false;
@@ -67,28 +69,39 @@ public class WeatherIcons
     {
         void Completed(HashMap<Key, Condition> conditions);
     };
+
+    Context mContext;
+    boolean mUseSVG;
     Callback mCallback;
 
     public WeatherIcons(Context context, boolean useSVG, Callback callback)
     {
+        mContext = context;
         mCallback = callback;
+        mUseSVG = useSVG;
+    }
 
-        Thread thread = new Thread(() ->
-        {
-            long start = System.currentTimeMillis();
+    @Override
+    protected HashMap<WeatherIcons.Key, WeatherIcons.Condition> doInBackground(Void... voids)
+    {
+        long start = System.currentTimeMillis();
 
-            HashMap<Key, Condition> conditions = null;
-            if (useSVG)
-                conditions = SVG.DownloadWeatherIcons();
-            else
-                conditions = Descriptions.DownloadWeatherIcons(context);
+        HashMap<Key, Condition> conditions = null;
+        if (mUseSVG)
+            conditions = SVG.DownloadWeatherIcons();
+        else
+            conditions = Descriptions.DownloadWeatherIcons(mContext);
 
-            long time = System.currentTimeMillis() - start;
-            Log.d(TAG, "Downloaded icons in " + Long.toString(time) + "ms");
+        long time = System.currentTimeMillis() - start;
+        Log.d(TAG, "Downloaded icons in " + Long.toString(time) + "ms");
 
-            mCallback.Completed(conditions);
-        });
-        thread.start();
+        return conditions;
+    }
+
+    @Override
+    public void onPostExecute(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
+    {
+        mCallback.Completed(conditions);
     }
 
     //
