@@ -1,7 +1,10 @@
 package com.mappy.widgets.weather.forecast;
 
+import static android.content.Context.POWER_SERVICE;
+
 import android.content.Context;
 import android.os.AsyncTask;
+import android.os.PowerManager;
 
 import com.mappy.widgets.common.FLogger;
 
@@ -104,12 +107,24 @@ public class Query extends AsyncTask<Void, Void, Record[]>
 
     String DownloadForecast(String urlPath)
     {
+        String result = null;
+
+        // just wrap a wakelock around the download, potentially we can wrap the whole process
+        // but this seems to break quite easily (ConnectException, SocketTimeoutException) without wakelocks
+        // TODO: potentially we could make this optional, but i hope it should be quick, esp with other timeouts
+        PowerManager powerManager = (PowerManager)mContext.getSystemService(POWER_SERVICE);
+        PowerManager.WakeLock wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                "Forecast::Wakelock");
+        wakeLock.acquire(30 * 1000);
+
+        FLogger.Log(TAG, "Taking wakelock");
+
         try
         {
             URL url = new URL(urlPath);
             HttpURLConnection connection = (HttpURLConnection)url.openConnection();
-            connection.setConnectTimeout(10 * 1000);
-            connection.setReadTimeout(10 * 1000);
+            connection.setConnectTimeout(15 * 1000);
+            connection.setReadTimeout(15 * 1000);
 
             InputStream inputStream = connection.getInputStream();
             InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
@@ -122,13 +137,16 @@ public class Query extends AsyncTask<Void, Void, Record[]>
 
             inputStream.close();
 
-            return builder.toString();
+            result = builder.toString();
         }
         catch(Exception e)
         {
             FLogger.Log(TAG, "DownloadForecast: " + e);
-            return null;
         }
+
+        wakeLock.release();
+
+        return result;
     }
 
     Record[] BuildRecords(String jsonString)
