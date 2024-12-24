@@ -32,7 +32,7 @@ public class LogViewAdapter extends ArrayAdapter<String>
     int mDateSpaces;
     String mLowerSearchString = "";
 
-    public class Line
+    private class Line
     {
         public Line(String line)
         {
