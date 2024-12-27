@@ -121,22 +121,30 @@ public class Query extends AsyncTask<Void, Void, Record[]>
 
         try
         {
+            FLogger.Log(TAG, "new URL");
+
             URL url = new URL(urlPath);
+
+            FLogger.Log(TAG, "openConnection");
             HttpURLConnection connection = (HttpURLConnection)url.openConnection();
             connection.setConnectTimeout(15 * 1000);
             connection.setReadTimeout(15 * 1000);
 
+            FLogger.Log(TAG, "create readers");
             InputStream inputStream = connection.getInputStream();
             InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
             BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
 
+            FLogger.Log(TAG, "read");
             StringBuilder builder = new StringBuilder();
             String line;
             while( (line = bufferedReader.readLine()) != null)
                 builder.append(line + "\n");
 
+            FLogger.Log(TAG, "close");
             inputStream.close();
 
+            FLogger.Log(TAG, "toString");
             result = builder.toString();
         }
         catch(Exception e)
@@ -144,6 +152,7 @@ public class Query extends AsyncTask<Void, Void, Record[]>
             FLogger.Log(TAG, "DownloadForecast: " + e);
         }
 
+        FLogger.Log(TAG, "release");
         wakeLock.release();
 
         return result;
