@@ -258,7 +258,7 @@ public class Cache
                 next.add(Calendar.MINUTE, 30);
                 break;
             case Success:
-                next.add(Calendar.HOUR_OF_DAY, 6);
+                next.add(Calendar.HOUR_OF_DAY, /*6*/2); // TODO: hacked this down to increase bug repros
                 // TODO: maybe set minute to some random number to avoid synchronising to the hour?
                 // (note: since we know hour has increased this can never be in the past)
                 break;
