@@ -78,7 +78,7 @@ public class Configure
             Date date = GetAlignedDate();
             int row = -1;
 
-            Record[] records = mCache.GetCachedRecords(false);
+            Record[] records = mCache.GetCachedRecords();
             mRecords = new ArrayList<>();
             if (records != null)
             {

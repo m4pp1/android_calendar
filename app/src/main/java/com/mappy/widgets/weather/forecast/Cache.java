@@ -58,32 +58,29 @@ public class Cache
     }
 
     // Widget refresh: return whatever we have cached, and optionally requeue
-    public Record[] GetCachedRecords(boolean requeueOnStale)
+    public Record[] GetCachedRecords()
     {
-        if (requeueOnStale)
-        {
-            String status = "";
-            boolean queue = true;
-
-            if (mRecords == null)
-                status = "null records";
-            else if (AreRecordsStale())
-                status = "stale records";
-            else if (MissedForecastAlarm())
-                status = "missed alarm";
-            else if (!Alarm.isSet(mContext, AlarmConfig))
-                status = "update alarm"; // generally happens on startup
-            else
-                queue = false;
-
-            if (queue)
-            {
-                FLogger.Log(TAG, "GetCachedRecords(): queueing forecast because " + status);
-                QueueNextAlarm(NextAlarmTime.FailRetryASAP);
-            }
-        }
-
         return mRecords;
+    }
+
+    public boolean NeedsForecast()
+    {
+        String status = "";
+        boolean queue = true;
+
+        if (mRecords == null)
+            status = "null records";
+        else if (AreRecordsStale())
+            status = "stale records";
+        else if (MissedForecastAlarm())
+            status = "missed alarm";
+        else if (!Alarm.isSet(mContext, AlarmConfig))
+            status = "update alarm"; // generally happens on startup
+        else
+            return false;
+
+       FLogger.Log(TAG, "NeedsForecast() returned true: " + status);
+       return true;
     }
 
     // Forecast refresh: enqueue work

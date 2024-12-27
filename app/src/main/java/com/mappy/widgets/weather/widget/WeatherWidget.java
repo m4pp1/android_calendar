@@ -84,7 +84,14 @@ public class WeatherWidget
 
             if (UseCache)
             {
-                Record[] records = mCache.GetCachedRecords(true);
+                // synchronously last good data
+                Record[] records = mCache.GetCachedRecords();
+
+                // if we need to fetch, setup callback data and start a Request
+                if (mCache.NeedsForecast())
+                    mCache.Request(new WidgetQueryCallback(context, appWidgetManager, id, cache));
+
+                // continue with our setup
                 ForecastComplete(records);
             }
             else
