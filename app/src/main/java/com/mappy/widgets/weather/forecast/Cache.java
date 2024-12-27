@@ -244,7 +244,6 @@ public class Cache
 
     enum NextAlarmTime
     {
-        FailRetryASAP,
         FailRetryLater,
         Success,
     }
@@ -255,9 +254,6 @@ public class Cache
 
         switch(nextAlarmTime)
         {
-            case FailRetryASAP:
-                next.add(Calendar.MINUTE, 1);
-                break;
             case FailRetryLater:
                 next.add(Calendar.MINUTE, 30);
                 break;
