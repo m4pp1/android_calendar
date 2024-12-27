@@ -11,9 +11,9 @@ import com.mappy.widgets.common.FLogger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -71,8 +71,9 @@ public class Query extends AsyncTask<Void, Void, Record[]>
     {
         long start = System.currentTimeMillis();
 
-        String urlPath = BuildURL(mLat, mLon);
-        String json = DownloadForecast(urlPath);
+        String urlPath = "https://api.open-meteo.com/v1/forecast";
+        String params = BuildParams(mLat, mLon);
+        String json = DownloadForecast(urlPath, params);
         Record[] records = BuildRecords(json);
 
         long time = System.currentTimeMillis() - start;
@@ -87,12 +88,12 @@ public class Query extends AsyncTask<Void, Void, Record[]>
         mCallback.ForecastComplete(records);
     }
 
-    String BuildURL(float latitude, float longitude)
+    String BuildParams(float latitude, float longitude)
     {
         int numDays = 2; // need an extra day to straddle midnight
 
-        String urlPath = "https://api.open-meteo.com/v1/forecast";
-        urlPath += "?latitude=" + Float.toString(latitude);
+        String urlPath = "";
+        urlPath += "latitude=" + Float.toString(latitude);
         urlPath += "&longitude=" + Float.toString(longitude);
         urlPath += "&forecast_days=" + Integer.toString(numDays);
         for(int statIndex = 0; statIndex < Stat.Num.ordinal(); ++statIndex)
@@ -105,7 +106,7 @@ public class Query extends AsyncTask<Void, Void, Record[]>
         return urlPath;
     }
 
-    String DownloadForecast(String urlPath)
+    String DownloadForecast(String urlPath, String params)
     {
         String result = null;
 
@@ -130,20 +131,26 @@ public class Query extends AsyncTask<Void, Void, Record[]>
             connection.setConnectTimeout(15 * 1000);
             connection.setReadTimeout(15 * 1000);
 
+            FLogger.Log(TAG, "POST");
+            byte[] out = params.getBytes(StandardCharsets.UTF_8);
+            int length = out.length;
+
+            connection.setDoOutput(true);
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Content-type", "application/x-www-form-urlencoded; charset=UTF-8");
+            connection.setRequestProperty("Content-Length", String.valueOf(length));
+            OutputStream outputStream = connection.getOutputStream();
+            outputStream.write(out);
+            outputStream.close();
+
             FLogger.Log(TAG, "create readers");
             InputStream inputStream = connection.getInputStream();
             InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
-            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
 
-            // we'll generally get a context switch during the reader setup above
-            // if all is well, we'll come back here later,
-            // otherwise we'll get an exception and possibly get task killed.
-            // this doesn't seem avoidable, so just behave as nicely as we can
-            FLogger.Log(TAG, "read");
             StringBuilder builder = new StringBuilder();
-            String line;
-            while( (line = bufferedReader.readLine()) != null)
-                builder.append(line + "\n");
+            char[] buffer = new char[1024];
+            for(int numRead = 0; (numRead = inputStreamReader.read(buffer, 0, buffer.length)) > 0; )
+                builder.append(buffer, 0, numRead);
 
             FLogger.Log(TAG, "close");
             inputStream.close();
