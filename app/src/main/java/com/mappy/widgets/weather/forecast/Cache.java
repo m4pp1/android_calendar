@@ -1,8 +1,6 @@
 package com.mappy.widgets.weather.forecast;
 
 import android.content.Context;
-import android.os.AsyncTask;
-import android.util.Log;
 
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
@@ -22,8 +20,7 @@ import java.util.Calendar;
 import java.util.Date;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
-public class Cache implements
-    Query.Callback
+public class Cache
 {
     private static final String TAG = "Weather.Forecast.Cache";
     public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_FORECAST", 0);
@@ -60,39 +57,50 @@ public class Cache implements
         LoadCache();
     }
 
-    public Record[] GetCachedRecords()
+    // Widget refresh: return whatever we have cached, and optionally requeue
+    public Record[] GetCachedRecords(boolean requeueOnStale)
     {
+        if (requeueOnStale)
+        {
+            String status = "";
+            boolean queue = true;
+
+            if (mRecords == null)
+                status = "null records";
+            else if (AreRecordsStale())
+                status = "stale records";
+            else if (MissedForecastAlarm())
+                status = "missed alarm";
+            else if (!Alarm.isSet(mContext, AlarmConfig))
+                status = "update alarm"; // generally happens on startup
+            else
+                queue = false;
+
+            if (queue)
+            {
+                FLogger.Log(TAG, "GetCachedRecords(): queueing forecast because " + status);
+                QueueNextAlarm(NextAlarmTime.FailRetryASAP);
+            }
+        }
+
         return mRecords;
+    }
+
+    // Forecast refresh: enqueue work
+    static public boolean IsActionFor(String action)
+    {
+        return action.equals(AlarmConfig.mActionName);
     }
 
     public void Request(Query.Callback callback)
     {
-        String error = "";
-        boolean ok = false;
-        if (mRecords == null)
-            error = "null records";
-        else if (AreRecordsStale())
-            error = "stale records";
-        else if (MissedForecastAlarm())
-            error = "missed alarm";
-        else
-            ok = true;
+        boolean useCustomCallback = (callback != null);
+        FLogger.Log(TAG, "Request: usesCustomCallback=" + useCustomCallback);
 
-        if (!ok)
-        {
-            FLogger.Log(TAG, "Request: starting query - " + error);
-            QueryStart(callback);
-        }
-        else
-        {
-            FLogger.Log(TAG, "Request: returning cached data");
-            callback.ForecastComplete(mRecords);
-
-            QueueNextAlarm(true, true);
-        }
+        new Query(mContext, callback, mLocation.mLat, mLocation.mLon, false).execute();
     }
 
-    // Query.Callback interface
+    // Query.Callback style-interface, though we don't derive it
     public void ForecastComplete(Record[] records)
     {
         boolean success = (records != null);
@@ -105,22 +113,7 @@ public class Cache implements
             SaveCache();
         }
 
-        QueryEnd(records);
-
-        QueueNextAlarm(success, false);
-    }
-
-    public boolean IsActionFor(String action)
-    {
-        return action.equals(AlarmConfig.mActionName);
-    }
-
-    public void HandleAction(String action)
-    {
-        FLogger.Log(TAG, "HandleAction: " + ((mQuery == null) ? "starting query" : "skipping"));
-
-        if (mQuery == null)
-            QueryStart(this);
+        QueueNextAlarm(success ? NextAlarmTime.Success : NextAlarmTime.FailRetryLater);
     }
 
     //
@@ -132,9 +125,6 @@ public class Cache implements
     String mCacheFilename;
 
     Record[] mRecords;
-
-    Query.Callback mCallback;
-    AsyncTask mQuery;
 
     void LoadCache()
     {
@@ -221,24 +211,6 @@ public class Cache implements
         }
     }
 
-    void QueryStart(Query.Callback callback)
-    {
-        if (mCallback != null)
-            mCallback.ForecastComplete(null);
-
-        mCallback = callback;
-        mQuery = new Query(mContext, this, mLocation.mLat, mLocation.mLon, false).execute();
-    }
-
-    void QueryEnd(Record[] records)
-    {
-        if (mCallback != null && mCallback != this)
-            mCallback.ForecastComplete(records);
-
-        mCallback = null;
-        mQuery = null;
-    }
-
     boolean AreRecordsStale()
     {
         if (mRecords != null && mRecords.length >= 1)
@@ -273,26 +245,36 @@ public class Cache implements
         return forecastAlarmCalendar.before(now);
     }
 
-    void QueueNextAlarm(boolean success, boolean ignoreIfAlreadySet)
+    enum NextAlarmTime
     {
-        if (ignoreIfAlreadySet && Alarm.isSet(mContext, AlarmConfig))
-        {
-            // we'd skip it anyway, but let's avoid any confusing logging
-            FLogger.Log(TAG, "QueueNextAlarm: already set, skipping");
-            return;
-        }
+        FailRetryASAP,
+        FailRetryLater,
+        Success,
+    }
 
+    void QueueNextAlarm(NextAlarmTime nextAlarmTime)
+    {
         Calendar next = Calendar.getInstance();
 
-        if (success)
-            next.add(Calendar.HOUR_OF_DAY, 6);
-        else
-            next.add(Calendar.MINUTE, 30);
+        switch(nextAlarmTime)
+        {
+            case FailRetryASAP:
+                next.add(Calendar.MINUTE, 1);
+                break;
+            case FailRetryLater:
+                next.add(Calendar.MINUTE, 30);
+                break;
+            case Success:
+                next.add(Calendar.HOUR_OF_DAY, 6);
+                // TODO: maybe set minute to some random number to avoid synchronising to the hour?
+                // (note: since we know hour has increased this can never be in the past)
+                break;
+        }
 
         Date date = new Date();
         date.setTime(next.getTimeInMillis());
         FLogger.Log(TAG, "QueueNextAlarm: " + date.toString());
 
-        Alarm.set(mContext, AlarmConfig, next, ignoreIfAlreadySet);
+        Alarm.set(mContext, AlarmConfig, next, false);
     }
 }

@@ -135,6 +135,10 @@ public class Query extends AsyncTask<Void, Void, Record[]>
             InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
             BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
 
+            // we'll generally get a context switch during the reader setup above
+            // if all is well, we'll come back here later,
+            // otherwise we'll get an exception and possibly get task killed.
+            // this doesn't seem avoidable, so just behave as nicely as we can
             FLogger.Log(TAG, "read");
             StringBuilder builder = new StringBuilder();
             String line;

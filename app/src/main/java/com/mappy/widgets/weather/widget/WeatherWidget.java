@@ -83,7 +83,10 @@ public class WeatherWidget
             StrictMode.setThreadPolicy(policy);
 
             if (UseCache)
-                mCache.Request(this);
+            {
+                Record[] records = mCache.GetCachedRecords(true);
+                ForecastComplete(records);
+            }
             else
                 new Location(mContext, this);
         }
@@ -285,7 +288,7 @@ public class WeatherWidget
             if (cache != null && cache.IsActionFor(action))
             {
                 FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
-                cache.HandleAction(action);
+                cache.Request(new WidgetQueryCallback(context, appWidgetManager, widgetId, cache));
             }
         }
 
@@ -298,4 +301,30 @@ public class WeatherWidget
             }
         }
     }
+
+    // Helper class, so Forecast callbacks can update the cache and the widget in one go
+    // (rather than having the cache send a widget update, which involves a delay)
+    static class WidgetQueryCallback implements Query.Callback
+    {
+        WidgetQueryCallback(Context context, AppWidgetManager widgetManager, int widgetId, Cache cache)
+        {
+            mContext = context;
+            mAppWidgetManager = widgetManager;
+            mWidgetId = widgetId;
+            mCache = cache;
+        }
+
+        @Override
+        public void ForecastComplete(Record[] records)
+        {
+            mCache.ForecastComplete(records);
+            updateAppWidget(mContext, mAppWidgetManager, mWidgetId);
+        }
+
+        Context mContext;
+        AppWidgetManager mAppWidgetManager;
+        int mWidgetId;
+        Cache mCache;
+    }
+
 }
