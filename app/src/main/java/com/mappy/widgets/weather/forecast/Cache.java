@@ -30,32 +30,20 @@ public class Cache
     // public interface
     //
 
-    // TODO: very scrappy, probably the Location should be passed to Request not ctor and we key by it
-    public static class Location
-    {
-        public Location(float lat, float lon)
-        {
-            mLat = lat;
-            mLon = lon;
-        }
-
-        public float mLat, mLon;
-    }
-
     public Cache(Context context, int widgetId)
     {
         mContext = context;
 
-        // TODO: hardcoding lat an lon is obviously bad
-        // if we want a cache and we're attempting to read from the device location
-        // then we need to either find the nearest known one to match against the cache
-        // or simply enforce a (choosable) location per widget id
-        mLocation = new Location(50.79f, -1.068f);
+        mLocation = Location.Get(context, widgetId);
 
-        // TODO: find a way to either encode the location into the filename or use as a key
-        mCacheFilename = context.getCacheDir() + "/" + "ForecastCache.txt";
+        mCacheFilename = context.getCacheDir() + "/" + "ForecastCache_" + mLocation.mName + ".txt";
 
         LoadCache();
+    }
+
+    public String GetLocationName()
+    {
+        return mLocation.GetDescription();
     }
 
     // Widget refresh: return whatever we have cached, and optionally requeue

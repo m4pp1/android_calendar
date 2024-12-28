@@ -105,6 +105,13 @@ public class Configure
         TextView widgetIdTextView = findViewById(R.id.weather_cfg_id);
         widgetIdTextView.setText(Integer.toString(mWidgetId));
 
+        //
+        Button locationButton = findViewById(R.id.weather_cfg_loc);
+        if (mCache != null)
+            locationButton.setText(mCache.GetLocationName());
+        else
+            locationButton.setText("no cache");
+
         // header
         LinearLayout linearLayout = findViewById(R.id.weather_cfg_header);
         if (mAdapter != null)
