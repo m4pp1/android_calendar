@@ -163,8 +163,18 @@ public class Query extends AsyncTask<Void, Void, Record[]>
             FLogger.Log(TAG, "DownloadForecast: " + e);
         }
 
-        FLogger.Log(TAG, "release");
-        wakeLock.release();
+        try
+        {
+            FLogger.Log(TAG, "release");
+            wakeLock.release();
+        }
+        catch(RuntimeException e)
+        {
+            // if we get a context switch above, then release throws with
+            // "WakeLock under-locked "
+            // let's at least handle that so we don't get our task killed
+            FLogger.Log(TAG, "DownloadForecast: caught exception in wakeLock.release" + e);
+        }
 
         return result;
     }
