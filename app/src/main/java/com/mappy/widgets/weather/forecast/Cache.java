@@ -23,6 +23,7 @@ import java.util.Date;
 public class Cache
 {
     private static final String TAG = "Weather.Forecast.Cache";
+    private boolean UseSynchronousQuery = true;
     public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_FORECAST", 0);
 
     //
@@ -94,7 +95,10 @@ public class Cache
         boolean useCustomCallback = (callback != null);
         FLogger.Log(TAG, "Request: usesCustomCallback=" + useCustomCallback);
 
-        new Query(mContext, callback, mLocation.mLat, mLocation.mLon, false).execute();
+        if (UseSynchronousQuery)
+            Query.SyncQuery(mContext, callback, mLocation.mLat, mLocation.mLon, false);
+        else
+            new Query(mContext, callback, mLocation.mLat, mLocation.mLon, false).execute();
     }
 
     // Query.Callback style-interface, though we don't derive it

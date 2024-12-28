@@ -53,6 +53,14 @@ public class Query extends AsyncTask<Void, Void, Record[]>
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
+    static public void SyncQuery(Context context, Callback callback, float lat, float lon, boolean legit)
+    {
+        Query query = new Query(context, callback, lat, lon, legit);
+        query.mNeedsWakeLock = false;
+        Record[] records = query.doInBackground();
+        query.onPostExecute(records);
+    }
+
     public Query(Context context, Callback callback, float lat, float lon, boolean legit)
     {
         mContext = context;
@@ -65,6 +73,7 @@ public class Query extends AsyncTask<Void, Void, Record[]>
     Context  mContext;
     float mLat, mLon;
     boolean  mLegit;
+    public boolean mNeedsWakeLock = true;
 
     @Override
     protected Record[] doInBackground(Void... voids)
@@ -113,12 +122,16 @@ public class Query extends AsyncTask<Void, Void, Record[]>
         // just wrap a wakelock around the download, potentially we can wrap the whole process
         // but this seems to break quite easily (ConnectException, SocketTimeoutException) without wakelocks
         // TODO: potentially we could make this optional, but i hope it should be quick, esp with other timeouts
-        PowerManager powerManager = (PowerManager)mContext.getSystemService(POWER_SERVICE);
-        PowerManager.WakeLock wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
-                "Forecast::Wakelock");
-        wakeLock.acquire(30 * 1000);
+        PowerManager.WakeLock wakeLock = null;
+        if (mNeedsWakeLock)
+        {
+            FLogger.Log(TAG, "Taking wakelock");
 
-        FLogger.Log(TAG, "Taking wakelock");
+            PowerManager powerManager = (PowerManager)mContext.getSystemService(POWER_SERVICE);
+            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                    "Forecast::Wakelock");
+            wakeLock.acquire(30 * 1000);
+        }
 
         try
         {
@@ -163,17 +176,20 @@ public class Query extends AsyncTask<Void, Void, Record[]>
             FLogger.Log(TAG, "DownloadForecast: " + e);
         }
 
-        try
+        if (mNeedsWakeLock)
         {
-            FLogger.Log(TAG, "release");
-            wakeLock.release();
-        }
-        catch(RuntimeException e)
-        {
-            // if we get a context switch above, then release throws with
-            // "WakeLock under-locked "
-            // let's at least handle that so we don't get our task killed
-            FLogger.Log(TAG, "DownloadForecast: caught exception in wakeLock.release" + e);
+            try
+            {
+                FLogger.Log(TAG, "release");
+                wakeLock.release();
+            }
+            catch(RuntimeException e)
+            {
+                // if we get a context switch above, then release throws with
+                // "WakeLock under-locked "
+                // let's at least handle that so we don't get our task killed
+                FLogger.Log(TAG, "DownloadForecast: caught exception in wakeLock.release" + e);
+            }
         }
 
         return result;
