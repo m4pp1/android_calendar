@@ -2,6 +2,7 @@ package com.mappy.widgets.common;
 
 import android.content.pm.PackageManager;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
@@ -32,8 +33,11 @@ public class PermissionsRequiringActivity
 
         List<String> missingPermissions = new ArrayList<String>();
         for(String permission : permissions)
-            if (ContextCompat.checkSelfPermission(getApplicationContext(), permission) != PackageManager.PERMISSION_GRANTED)
+        {
+            int ret = ContextCompat.checkSelfPermission(getApplicationContext(), permission);
+            if (ret != PackageManager.PERMISSION_GRANTED)
                 missingPermissions.add(permission);
+        }
 
         if (missingPermissions.isEmpty())
         {
@@ -76,13 +80,6 @@ public class PermissionsRequiringActivity
     {
         Log.d(TAG, "ShowPermissionsMessage");
 
-        // present some kind of 'no permissions' page
-
-        /*
-        textPermissions.setVisibility(View.VISIBLE);
-        buttonPermissions.setVisibility(View.VISIBLE);
-
-        listView.setVisibility(View.INVISIBLE);
-        */
+        Toast.makeText(this, "Failed to acquire permissions", Toast.LENGTH_SHORT).show();
     }
 }

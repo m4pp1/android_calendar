@@ -6,10 +6,12 @@ import java.util.Date;
 import java.util.HashMap;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.provider.CalendarContract;
 import android.util.Log;
 
+import androidx.core.content.ContextCompat;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
 
@@ -55,7 +57,13 @@ public class Week
         mStart = start;
         mHandler = handler;
 
-        IterateCalendars();
+        int permissions = ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALENDAR);
+        mHasPermissions = (permissions == PackageManager.PERMISSION_GRANTED);
+
+        if (mHasPermissions)
+            IterateCalendars();
+        else
+            StartWeekQuery(); // attempting to read calendars will throw exceptions, skip
     }
 
     // largely a sanity check
@@ -80,13 +88,13 @@ public class Week
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
-        int numCalendars = 0;
+        mNumCalendars = 0;
         while (data.moveToNext())
         {
             long calendarId = data.getLong(0);
             String calendarName = data.getString(1);
 
-            ++numCalendars;
+            ++mNumCalendars;
             Log.d(TAG, "Found calendar " + calendarId + ": " + calendarName);
         }
 
@@ -95,9 +103,6 @@ public class Week
         loader.cancelLoad();
         loader.stopLoading();
         loader.reset();
-
-        if (numCalendars == 0)
-            Log.d(TAG, "No calendars, that's probably bad");
 
         StartWeekQuery();
     }
@@ -132,11 +137,7 @@ public class Week
                 start.get(Calendar.DAY_OF_MONTH));
             mDays[dayIndex] = day;
 
-            new Query(mContext,
-                day.mStart,
-                day.mEnd,
-                this,
-                dayIndex);
+            CreateQuery(day.mStart, day.mEnd, this, dayIndex);
 
             start.add(Calendar.DATE, 1);
             end.add(Calendar.DATE, 1);
@@ -173,6 +174,41 @@ public class Week
 
     private Day mDays[] = new Day[NumDays];
     private Results mDayResults[] = new Results[NumDays];
+    int mNumCalendars = 0;
+    boolean mHasPermissions;
+
+    String[] NoPermissionsStrings = { "no", "perms", "config", "the", "widget", "to", "fix" };
+    String[] NoCalendarsStrings =   { "no", "cals",  "add",    "some", "with",  "google", "calendar" };
+
+    private void CreateQuery(long start, long end, Query.ResultsHandler resultsHandler, int resultsParam)
+    {
+        String error;
+        if (!mHasPermissions)
+            error = NoPermissionsStrings[resultsParam];
+        else if (mNumCalendars == 0)
+            error = NoCalendarsStrings[resultsParam];
+        else
+        {
+            new Query(mContext, start, end, this, resultsParam);
+            return;
+        }
+
+        // if we've got here, likely we're a widget and the permissions haven't
+        // been accepted through the main app (where it's much simpler to do so,
+        // because it has an activity)
+        // create a garbage event so we have something to show
+        Results results = new Results();
+        long dayLength = 24 * 60 * 60 * 1000;
+        {
+            Results.Event event = new Results.Event();
+            event.start = start;
+            event.end = start + dayLength;
+            event.id = resultsParam;
+            event.title = error;
+            results.events.add(event);
+        }
+        resultsHandler.ProcessResults(results, resultsParam);
+    }
 
     private void FillRows()
     {

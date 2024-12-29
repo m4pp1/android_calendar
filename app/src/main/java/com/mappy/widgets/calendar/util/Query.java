@@ -15,6 +15,8 @@ import android.util.Log;
 
 import com.mappy.widgets.R;
 
+import java.security.InvalidParameterException;
+
 /**
  * Created by mappy on 08/12/2016.
  *
@@ -48,27 +50,8 @@ class Query
 
         if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED)
         {
-            // if we've got here, likely we're a widget and the permissions haven't
-            // been accepted through the main app (where it's much simpler to do so,
-            // because it has an activity)
-            // create a garbage event so we have something to show
-            String texts[] =
-            {
-                "no", "perms", "config", "the", "widget", "to", "fix"
-            };
-
-            Results results = new Results();
-            long dayLength = 24 * 60 * 60 * 1000;
-            {
-                Results.Event event = new Results.Event();
-                event.start = start;
-                event.end = start + dayLength - 2; // -2 is sus
-                event.id = resultsParam;
-                event.title = texts[resultsParam];
-                results.events.add(event);
-            }
-
-            mResultsHandler.ProcessResults(results, resultsParam);
+            // this should have been caught in caller (Week)
+            throw new InvalidParameterException();
         }
         else
         {
