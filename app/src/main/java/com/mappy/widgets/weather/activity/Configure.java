@@ -56,6 +56,16 @@ public class Configure
         new WeatherIcons(this, true, this).execute();
     }
 
+    @Override
+    protected void onResume()
+    {
+        super.onResume();
+
+        // get the cache again and rebuild the ui
+        mCache = WeatherWidget.mCache.get(mWidgetId);
+        new WeatherIcons(this, true, this).execute();
+    }
+
     // WeatherIcons.Callback
     public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
     {
@@ -108,7 +118,15 @@ public class Configure
         //
         Button locationButton = findViewById(R.id.weather_cfg_loc);
         if (mCache != null)
+        {
             locationButton.setText(mCache.GetLocationName());
+            locationButton.setOnClickListener(v ->
+            {
+                Intent intent = new Intent(this, LocationSelect.class);
+                intent.putExtra("widgetId", mWidgetId);
+                startActivity(intent);
+            });
+        }
         else
             locationButton.setText("no cache");
 

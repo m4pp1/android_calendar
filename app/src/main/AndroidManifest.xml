@@ -39,6 +39,12 @@
         <activity android:name=".weather.activity.Configure">
         </activity>
 
+        <activity android:name=".weather.activity.LocationSelect">
+        </activity>
+
+        <activity android:name=".weather.activity.LocationEdit">
+        </activity>
+
         <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>

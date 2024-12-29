@@ -1,0 +1,107 @@
+package com.mappy.widgets.weather.activity;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.fragment.app.FragmentActivity;
+
+import com.mappy.widgets.R;
+import com.mappy.widgets.weather.forecast.Location;
+
+import java.util.ArrayList;
+
+public class LocationEdit
+    extends FragmentActivity
+{
+    public static final String ExtraGuid = "guid";
+    public static final String ExtraName = "name";
+    public static final String ExtraLat = "lat";
+    public static final String ExtraLon = "lon";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState)
+    {
+        super.onCreate(savedInstanceState);
+
+        setContentView(R.layout.weather_location_edit);
+
+        mNameEdit = findViewById(R.id.loc_name_edit);
+        mLatEdit = findViewById(R.id.loc_lat_edit);
+        mLonEdit = findViewById(R.id.loc_lon_edit);
+
+        TextView header = findViewById(R.id.loc_heading_add_edit);
+
+        mGUID = getIntent().getStringExtra(ExtraGuid);
+        if (mGUID == null)
+        {
+            header.setText(R.string.loc_heading_add);
+            mLatEdit.setText("0");
+            mLonEdit.setText("0");
+        }
+        else
+        {
+            header.setText(R.string.loc_heading_edit);
+
+            String name = getIntent().getStringExtra(ExtraName);
+            float lat = getIntent().getFloatExtra(ExtraLat, 0);
+            float lon = getIntent().getFloatExtra(ExtraLon, 0);
+
+            mNameEdit.setText(name);
+            mLatEdit.setText(Float.toString(lat));
+            mLonEdit.setText(Float.toString(lon));
+        }
+
+        Button saveButton = findViewById(R.id.loc_save_button);
+        saveButton.setOnClickListener(v -> { OnSave(); });
+    }
+
+    void OnSave()
+    {
+        String newName = mNameEdit.getText().toString();
+        if (newName.length() > 0)
+        {
+            try
+            {
+                float newLat = Float.parseFloat(mLatEdit.getText().toString());
+                float newLon = Float.parseFloat(mLonEdit.getText().toString());
+
+                ArrayList<Location> locations = Location.GetMutableLocations(this);
+                if (mGUID == null)
+                {
+                    // add
+                    Location location = new Location(newName, newLat, newLon, null);
+                    locations.add(location);
+                }
+                else
+                {
+                    // edit
+                    for(Location location : locations)
+                    {
+                        if (location.mGUID.equals(mGUID))
+                        {
+                            location.mName = newName;
+                            location.mLat = newLat;
+                            location.mLon = newLon;
+                        }
+                    }
+                }
+                Location.SaveLocations(this);
+
+                // pop back to previous activity
+                finish();
+            }
+            catch(NumberFormatException e)
+            {
+                Toast.makeText(this, e.toString(), Toast.LENGTH_SHORT).show(); // TODO: LOC
+            }
+        }
+        else
+            Toast.makeText(this, "No name specified", Toast.LENGTH_SHORT).show(); // TODO: LOC
+    }
+
+    String mGUID;
+    EditText mNameEdit, mLatEdit, mLonEdit;
+}

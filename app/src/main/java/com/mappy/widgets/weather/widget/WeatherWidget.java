@@ -309,6 +309,14 @@ public class WeatherWidget
         }
     }
 
+    public static void RecreateCacheForWidgetId(Context context, int appWidgetId)
+    {
+        mCache.remove(appWidgetId);
+
+        Cache cache = new Cache(context, appWidgetId);
+        mCache.put(appWidgetId, cache);
+    }
+
     // Helper class, so Forecast callbacks can update the cache and the widget in one go
     // (rather than having the cache send a widget update, which involves a delay)
     static class WidgetQueryCallback implements Query.Callback

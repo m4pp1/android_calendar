@@ -9,16 +9,20 @@ import com.mappy.widgets.R;
 
 import java.io.Serializable;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.UUID;
 
 public class Location implements Serializable
 {
+    public String mGUID;
     public String mName;
     public float mLat;
     public float mLon;
 
-    public Location(String name, float lat, float lon)
+    public Location(String name, float lat, float lon, String guid)
     {
+        mGUID = (guid != null) ? guid : UUID.randomUUID().toString();
         mName = name;
         mLat = lat;
         mLon = lon;
@@ -31,59 +35,95 @@ public class Location implements Serializable
 
     static public Location Get(Context context, int widgetId)
     {
-        LoadMap(context);
+        Load(context);
 
-        Location location = mMap.get(widgetId);
-
-        if (location == null)
+        if (mMap.containsKey(widgetId))
         {
-            location = new Location("dummy", 50.79f, -1.068f);
+            String guid = mMap.get(widgetId);
+
+            for(Location location : mLocations)
+                if (location.mGUID.equals(guid))
+                    return location;
         }
 
-        return location;
+        return DummyLocation;
+    }
+
+    static public ArrayList<Location> GetMutableLocations(Context context)
+    {
+        Load(context);
+
+        return mLocations;
+    }
+
+    static public void SaveLocations(Context context)
+    {
+        Save(context);
     }
 
     static public void Set(Context context, int widgetId, Location location)
     {
-        LoadMap(context);
-        mMap.put(widgetId, location);
-        SaveMap(context);
+        Load(context);
+        mMap.put(widgetId, location.mGUID);
+        Save(context);
     }
 
     //
     //
     //
 
-    static HashMap<Integer, Location> mMap = null;
-    private static String MapKey = "WidgetToLocation";
+    static ArrayList<Location> mLocations = null;
+    static HashMap<Integer, String> mMap = null;
 
-    static void LoadMap(Context context)
+    private final static String LocationsKey = "Locations";
+    private final static String MapKey = "WidgetToLocation";
+
+    private final static Location DummyLocation = new Location("dummy", 50.79f, -1.068f, "INVALID");
+
+    static void Load(Context context)
     {
-        if (mMap == null)
+        if (mMap == null || mLocations == null)
         {
             SharedPreferences prefs = getPrefs(context);
-            String jsonString = prefs.getString(MapKey, "");
+            String locationsJson = prefs.getString(LocationsKey, "");
+            mLocations = new Gson().fromJson(locationsJson, getLocationsType());
+            if (mLocations == null)
+            {
+                mLocations = new ArrayList<>();
+                mLocations.add(DummyLocation);
+            }
 
-            mMap = new Gson().fromJson(jsonString, getMapType());
-
+            String mapJson = prefs.getString(MapKey, "");
+            mMap = new Gson().fromJson(mapJson, getMapType());
             if (mMap == null)
+            {
                 mMap = new HashMap<>();
+            }
         }
     }
 
-    static void SaveMap(Context context)
+    static void Save(Context context)
     {
-        String jsonString = new Gson().toJson(mMap, getMapType());
-
         SharedPreferences prefs = getPrefs(context);
         SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(MapKey, jsonString);
+
+        String locationsJson = new Gson().toJson(mLocations, getLocationsType());
+        editor.putString(LocationsKey, locationsJson);
+
+        String mapJson = new Gson().toJson(mMap, getMapType());
+        editor.putString(MapKey, mapJson);
+
         editor.apply(); // async
+    }
+
+    private static Type getLocationsType()
+    {
+        return new TypeToken<ArrayList<Location>>() {}.getType();
     }
 
     private static Type getMapType()
     {
-        return new TypeToken<HashMap<Integer, Location>>() {}.getType();
+        return new TypeToken<HashMap<Integer, String>>() {}.getType();
     }
 
     private static SharedPreferences getPrefs(Context context)

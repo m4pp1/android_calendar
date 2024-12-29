@@ -9,10 +9,12 @@
     <string name="add_widget">Add widget</string>
     -->
 
+    <!-- calendar widget -->
     <string name="dow_hint_text">Monday</string>
     <string name="dom_hint_text">12</string>
     <string name="event_hint_text">Event 1</string>
 
+    <!-- weather config -->
     <string name="weather_cfg_widget_id">Widget ID:</string>
     <string name="weather_cfg_alarm_label">Widget Alarm:</string>
     <string name="weather_cfg_forecast_label">Forecast Alarm:</string>
@@ -21,15 +23,31 @@
     <string name="weather_cfg_location_button">Set</string>
     <string name="weather_cfg_load_cache">Load cache</string>
     <string name="weather_cfg_logs">Open logs</string>
+    <string name="weather_approx_suffix">(approx)</string>
 
+    <!-- weather defaults -->
     <string name="weather_dummy_time">HH:MM</string>
     <string name="weather_dummy_rain_chance">100%</string>
     <string name="weather_dummy_rain_mm">0.1mm</string>
     <string name="weather_dummy_temp">25C</string>
     <string name="weather_dummy_windspeed">1.0km/h</string>
 
-    <string name="weather_approx_suffix">(approx)</string>
-
+    <!-- log view -->
     <string name="search_next">Next</string>
     <string name="search_prev">Prev</string>
+
+    <!-- weather location select -->
+    <string name="loc_heading_choose">Choose location</string>
+    <string name="loc_add_button">Add</string>
+    <string name="loc_edit_button">Edit</string>
+    <string name="loc_delete_button">Delete</string>
+    <string name="loc_select_button">Select</string>
+
+    <!-- weather location edit -->
+    <string name="loc_heading_add">Add new location</string>
+    <string name="loc_heading_edit">Edit existing location</string>
+    <string name="loc_name_label">Name</string>
+    <string name="loc_lat_label">Latitude</string>
+    <string name="loc_lon_label">Longitude</string>
+    <string name="loc_save_button">Save</string>
 </resources>
