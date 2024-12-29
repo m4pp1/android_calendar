@@ -311,10 +311,15 @@ public class WeatherWidget
 
     public static void RecreateCacheForWidgetId(Context context, int appWidgetId)
     {
+        FLogger.Log(TAG, "RecreateCacheForWidgetId " + appWidgetId);
+
+        // remove old cache entry for widget, since it likely points at the wrong data anyway
         mCache.remove(appWidgetId);
 
-        Cache cache = new Cache(context, appWidgetId);
-        mCache.put(appWidgetId, cache);
+        // trigger an update on the widget,
+        // which will cause it to recreate its repaint the widget (and add the cache in the process)
+        AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+        updateAppWidget(context, appWidgetManager, appWidgetId);
     }
 
     // Helper class, so Forecast callbacks can update the cache and the widget in one go
