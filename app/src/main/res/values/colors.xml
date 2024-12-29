@@ -23,6 +23,5 @@
 
     <color name="colorDowTop">#c0404040</color>
     <color name="colorWeatherBackground">#c000adad</color>
-    <color name="colorListSelect">#666666</color>
 
 </resources>

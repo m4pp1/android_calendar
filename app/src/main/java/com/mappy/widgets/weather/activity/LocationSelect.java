@@ -117,10 +117,8 @@ public class LocationSelect
 
             UpdateListView();
 
-            // TODO: there must be a better way
-            //mListView.clearChoices();//mListView.setItemChecked(-1, true);//mListView.setSelection(-1); // doesn't work
-            //mListView.requestLayout();//mAdapter.notifyDataSetChanged();
-            mListView.setAdapter(mAdapter);
+            mListView.clearChoices();
+            mListView.requestLayout();
             mSelection = -1;
         }
     }
