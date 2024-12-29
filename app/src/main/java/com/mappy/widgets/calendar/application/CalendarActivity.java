@@ -18,6 +18,7 @@ import com.mappy.widgets.R;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
+import com.mappy.widgets.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
@@ -44,6 +45,10 @@ public class CalendarActivity
 
         String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
         StartRequestingPermissions(calendarPermissions, this);
+
+        // since this is the launch activity, we can resurrect our widgets here too
+        // as they get stomped each time we run the debugger
+        Resurrector.ResurrectWidgets(this);
     }
 
     // PermissionsRequiringActivity.Callback
