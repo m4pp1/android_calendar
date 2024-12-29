@@ -33,7 +33,7 @@ class Query
     // public interface
     //
 
-    public static boolean QueryDebug = false;
+    public static final boolean QueryDebug = false;
 
     public interface ResultsHandler
     {

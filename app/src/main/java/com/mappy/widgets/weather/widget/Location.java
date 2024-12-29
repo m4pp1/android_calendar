@@ -23,7 +23,7 @@ public class Location
 {
     private static final String TAG = "Weather.Location";
 
-    static boolean MountainView = false; // else: home
+    static final boolean MountainView = false; // else: home
     static boolean ForceFallback = false;
     static float FallbackLat = MountainView ?  37.423424f : 50.79f;
     static float FallbackLon = MountainView ? -122.083954f : -1.068f;

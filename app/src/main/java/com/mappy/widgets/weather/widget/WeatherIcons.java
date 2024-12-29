@@ -29,7 +29,7 @@ import java.util.Objects;
 public class WeatherIcons extends AsyncTask<Void, Void, HashMap<WeatherIcons.Key, WeatherIcons.Condition>>
 {
     private static final String TAG = "Weather.Icons";
-    private static boolean Debug = false;
+    private static final boolean Debug = false;
 
     static public class Key
     {

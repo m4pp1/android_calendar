@@ -23,7 +23,7 @@ import java.util.Date;
 public class Cache
 {
     private static final String TAG = "Weather.Forecast.Cache";
-    private boolean UseSynchronousQuery = true;
+    private static final boolean UseSynchronousQuery = true;
     public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_FORECAST", 0);
 
     //
