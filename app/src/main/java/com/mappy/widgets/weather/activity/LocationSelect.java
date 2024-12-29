@@ -53,11 +53,8 @@ public class LocationSelect
             if (searchLocation.mGUID.equals(chosenLocation.mGUID))
             {
                 int index = mLocations.indexOf(searchLocation);
-                // neither method seems to set the selection :(
-                //mListView.setSelection(index);
                 mListView.setItemChecked(index, true);
                 mSelection = index;
-                //mAdapter.notifyDataSetChanged();
             }
 
         Button addButton = findViewById(R.id.loc_add_button);
