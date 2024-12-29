@@ -3,6 +3,7 @@ package com.mappy.widgets.weather.forecast;
 import static android.content.Context.POWER_SERVICE;
 
 import android.content.Context;
+import android.net.wifi.WifiManager;
 import android.os.AsyncTask;
 import android.os.PowerManager;
 
@@ -133,6 +134,9 @@ public class Query extends AsyncTask<Void, Void, Record[]>
             wakeLock.acquire(30 * 1000);
         }
 
+        WifiManager wm = (WifiManager)mContext.getSystemService(Context.WIFI_SERVICE);
+        WifiManager.WifiLock wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL , "Forecast::WifiLock");
+
         try
         {
             FLogger.Log(TAG, "new URL");
@@ -191,6 +195,10 @@ public class Query extends AsyncTask<Void, Void, Record[]>
                 FLogger.Log(TAG, "DownloadForecast: caught exception in wakeLock.release" + e);
             }
         }
+
+        // interesting, does this mean we could avoid the exception handler above
+        if (wifiLock.isHeld())
+            wifiLock.release();
 
         return result;
     }
