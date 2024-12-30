@@ -46,7 +46,7 @@ public class Location implements Serializable
                     return location;
         }
 
-        return DummyLocation;
+        return MountainView;
     }
 
     static public ArrayList<Location> GetMutableLocations(Context context)
@@ -78,7 +78,7 @@ public class Location implements Serializable
     private final static String LocationsKey = "Locations";
     private final static String MapKey = "WidgetToLocation";
 
-    private final static Location DummyLocation = new Location("dummy", 50.79f, -1.068f, "INVALID");
+    private final static Location MountainView = new Location("MountainView", 37.42f, -122.08f, "INVALID");
 
     static void Load(Context context)
     {
@@ -90,7 +90,7 @@ public class Location implements Serializable
             if (mLocations == null)
             {
                 mLocations = new ArrayList<>();
-                mLocations.add(DummyLocation);
+                mLocations.add(MountainView);
             }
 
             String mapJson = prefs.getString(MapKey, "");

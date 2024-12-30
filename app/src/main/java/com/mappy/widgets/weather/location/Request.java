@@ -29,11 +29,6 @@ public class Request
 {
     private static final String TAG = "Weather.Location.Request";
 
-    static final boolean MountainView = false; // else: home
-    static boolean ForceFallback = false;
-    static float FallbackLat = MountainView ?  37.423424f : 50.79f;
-    static float FallbackLon = MountainView ? -122.083954f : -1.068f;
-
     public interface Callback
     {
         void OnLocation(float lat, float lon, String errorOrNull);
@@ -75,21 +70,18 @@ public class Request
                             @Override
                             public void onSuccess(android.location.Location location)
                             {
-                                float lat = FallbackLat;
-                                float lon = FallbackLon;
-                                boolean legit = false;
-
-                                if (ForceFallback)
-                                    ;
                                 if (location != null)
                                 {
-                                    lat = (float)location.getLatitude();
-                                    lon = (float)location.getLongitude();
+                                    float lat = (float)location.getLatitude();
+                                    float lon = (float)location.getLongitude();
+                                    callback.OnLocation(lat, lon, null);
                                 }
                                 else
-                                    FLogger.Log(TAG, "- null location");
-
-                                callback.OnLocation(lat, lon, null); // TODO: remove fallback stuff
+                                {
+                                    String error = "Got null location";
+                                    FLogger.Log(TAG, error);
+                                    callback.OnLocation(0, 0, error);
+                                }
                             }
                         });
                 lastLocation.addOnFailureListener(
@@ -98,12 +90,14 @@ public class Request
                             @Override
                             public void onFailure(@NonNull Exception e)
                             {
-                                FLogger.Log(TAG, "- getLastLocation failure: " + e);
+                                String error = "GetCurrentLocation threw: " + e.getMessage();
+
+                                FLogger.Log(TAG, error);
 
                                 if (activity != null)
                                     HandleException(activity, e);
 
-                                callback.OnLocation(FallbackLat, FallbackLon, "GetLastLocation: " + e.getMessage());
+                                callback.OnLocation(0, 0, error);
                             }
                         });
             }
@@ -112,12 +106,15 @@ public class Request
         {
             @Override
             public void onFailure(@NonNull Exception e)
+
             {
-                FLogger.Log(TAG, "- checkLocationSettings failure: " + e);
+                String error = "CheckLocation threw: " + e.getMessage();
+
+                FLogger.Log(TAG, error);
                 if (activity != null)
                     HandleException(activity, e);
 
-                callback.OnLocation(FallbackLat, FallbackLon, "CheckLocation: " + e.getMessage());
+                callback.OnLocation(0, 0, error);
             }
         });
     }
