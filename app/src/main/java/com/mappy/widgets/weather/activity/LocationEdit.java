@@ -229,11 +229,16 @@ public class LocationEdit
                     for(int i = 0; i < results.length(); ++i)
                     {
                         JSONObject result = results.getJSONObject(i);
-                        String name = result.getString("name");
+                        String name = null;
+                        if (result.has("name"))
+                            name = result.getString("name");
+                        else if (result.has("formatted"))
+                            name = result.getString("formatted");
+                        if (name != null)
+                            mNameEdit.setText(name);
+
                         String lat = result.getString("lat");
                         String lon = result.getString("lon");
-
-                        mNameEdit.setText(name);
                         mLatEdit.setText(lat);
                         mLonEdit.setText(lon);
                     }
