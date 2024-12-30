@@ -1,6 +1,8 @@
 package com.mappy.widgets.weather.activity;
 
 import android.Manifest;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -186,6 +188,15 @@ public class LocationEdit
     {
         try
         {
+            // Get text from clipboard
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            ClipData clipData = clipboard.getPrimaryClip();
+            if (clipData == null)
+                return;
+
+            ClipData.Item item = clipData.getItemAt(0);
+            String plusCode = item.getText().toString(); // TODO: ideally we'd do some validation here
+
             // https://support.google.com/maps/thread/6081030/is-there-a-way-to-convert-a-plus-code-in-google-maps-to-lattitude-and-longitude?hl=en
             // - plus codes are cool!
             // - you can decode long codes with: https://github.com/google/open-location-code
@@ -199,25 +210,38 @@ public class LocationEdit
             //   - acquired from: https://www.geoapify.com/tools/geocoding-online/
             //   - you can test by pasting your short code here https://www.geoapify.com/geocoding-api/
             //   - signup link is further down the page
-            String plusCode = "RV5F+2F Gosport";
             String apiKey = "7839e1adb86e4f2381169c8d4b4c9568";
             String urlEncodePlusCode = URLEncoder.encode(plusCode, StandardCharsets.UTF_8.toString());
             String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodePlusCode + "&format=json&apiKey=" + apiKey;
             String jsonString = Download.Download(url, null);
 
-            JSONObject root = new JSONObject(jsonString);
-            JSONArray results = root.getJSONArray("results");
-            for(int i = 0; i < results.length(); ++i)
+            String error = null;
+            if (jsonString == null)
+                error = "null string";
+            else
             {
-                JSONObject result = results.getJSONObject(i);
-                String name = result.getString("name");
-                String lat = result.getString("lat");
-                String lon = result.getString("lon");
+                JSONObject root = new JSONObject(jsonString);
+                JSONArray results = root.getJSONArray("results");
+                if (results.length() == 0)
+                    error = "No results";
+                else
+                {
+                    for(int i = 0; i < results.length(); ++i)
+                    {
+                        JSONObject result = results.getJSONObject(i);
+                        String name = result.getString("name");
+                        String lat = result.getString("lat");
+                        String lon = result.getString("lon");
 
-                mNameEdit.setText(name);
-                mLatEdit.setText(lat);
-                mLonEdit.setText(lon);
+                        mNameEdit.setText(name);
+                        mLatEdit.setText(lat);
+                        mLonEdit.setText(lon);
+                    }
+                }
             }
+
+            if (error != null)
+                Toast.makeText(this, error + " from clipboard data: " + plusCode, Toast.LENGTH_LONG).show(); // TODO: LOC
         }
         catch(Exception e)
         {
