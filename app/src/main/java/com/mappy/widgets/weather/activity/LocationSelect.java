@@ -26,6 +26,8 @@ import java.util.ArrayList;
 public class LocationSelect
     extends FragmentActivity
 {
+    private static final String TAG = "Weather.LocationSelect";
+
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {

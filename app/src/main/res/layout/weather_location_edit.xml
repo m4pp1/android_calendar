@@ -83,6 +83,12 @@
         android:text="@string/loc_find_button" />
 
     <Button
+        android:id="@+id/loc_paste_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/loc_paste_button" />
+
+    <Button
         android:id="@+id/loc_show_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -10,16 +10,24 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.Download;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.weather.forecast.Location;
 import com.mappy.widgets.weather.location.Request;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 public class LocationEdit
     extends PermissionsRequiringActivity
     implements Request.Callback, PermissionsRequiringActivity.Callback
 {
+    private static final String TAG = "Weather.LocationEdit";
+
     public static final String ExtraGuid = "guid";
     public static final String ExtraName = "name";
     public static final String ExtraLat = "lat";
@@ -61,11 +69,14 @@ public class LocationEdit
         Button findButton = findViewById(R.id.loc_find_button);
         findButton.setOnClickListener(v -> { OnFindClicked(); });
 
-        Button saveButton = findViewById(R.id.loc_save_button);
-        saveButton.setOnClickListener(v -> { OnSaveClicked(); });
+        Button pasteButton = findViewById(R.id.loc_paste_button);
+        pasteButton.setOnClickListener(v-> { OnPasteClicked(); });
 
         Button showButton = findViewById(R.id.loc_show_button);
         showButton.setOnClickListener(v-> { OnShowClicked(); });
+
+        Button saveButton = findViewById(R.id.loc_save_button);
+        saveButton.setOnClickListener(v -> { OnSaveClicked(); });
     }
 
     void OnSaveClicked()
@@ -166,6 +177,49 @@ public class LocationEdit
             }
         }
         catch(NumberFormatException e)
+        {
+            Toast.makeText(this, e.toString(), Toast.LENGTH_SHORT).show(); // TODO: LOC
+        }
+    }
+
+    private void OnPasteClicked()
+    {
+        try
+        {
+            // https://support.google.com/maps/thread/6081030/is-there-a-way-to-convert-a-plus-code-in-google-maps-to-lattitude-and-longitude?hl=en
+            // - plus codes are cool!
+            // - you can decode long codes with: https://github.com/google/open-location-code
+            // - but not the short codes, which google maps gives from the app and the website
+            // - short codes are { a 4+2 character string, space delimiter, a location string }
+            // - the plus codes website can decode those, but otherwise you need a geocoder
+            // - google have their own api, but you can't use it without supplying billing info
+            //   and i'm not putting an api key with my billing info on github :P
+            // - so, this free one seems great:
+            //   - Please don't rinse my API key, get your own (free at low usage!) :)
+            //   - acquired from: https://www.geoapify.com/tools/geocoding-online/
+            //   - you can test by pasting your short code here https://www.geoapify.com/geocoding-api/
+            //   - signup link is further down the page
+            String plusCode = "RV5F+2F Gosport";
+            String apiKey = "7839e1adb86e4f2381169c8d4b4c9568";
+            String urlEncodePlusCode = URLEncoder.encode(plusCode, StandardCharsets.UTF_8.toString());
+            String url = "https://api.geoapify.com/v1/geocode/search?text=" + urlEncodePlusCode + "&format=json&apiKey=" + apiKey;
+            String jsonString = Download.Download(url, null);
+
+            JSONObject root = new JSONObject(jsonString);
+            JSONArray results = root.getJSONArray("results");
+            for(int i = 0; i < results.length(); ++i)
+            {
+                JSONObject result = results.getJSONObject(i);
+                String name = result.getString("name");
+                String lat = result.getString("lat");
+                String lon = result.getString("lon");
+
+                mNameEdit.setText(name);
+                mLatEdit.setText(lat);
+                mLonEdit.setText(lon);
+            }
+        }
+        catch(Exception e)
         {
             Toast.makeText(this, e.toString(), Toast.LENGTH_SHORT).show(); // TODO: LOC
         }
