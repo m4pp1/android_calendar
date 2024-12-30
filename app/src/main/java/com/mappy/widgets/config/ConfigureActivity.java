@@ -36,7 +36,6 @@ public class ConfigureActivity
         {
             Manifest.permission.READ_CALENDAR,
             Manifest.permission.INTERNET,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
         };
         StartRequestingPermissions(configurePermissions, this);
     }
@@ -66,7 +65,7 @@ public class ConfigureActivity
         // probably you would normally want this true,
         // but i'm fine keeping the widget if permissions fail
         // as we handle this
-        boolean cancelOnNoPermissions = false;
+        final boolean cancelOnNoPermissions = false;
 
         if (cancelOnNoPermissions && success == false)
         {

@@ -1,20 +1,22 @@
 package com.mappy.widgets.weather.activity;
 
+import android.Manifest;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.fragment.app.FragmentActivity;
-
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.weather.forecast.Location;
+import com.mappy.widgets.weather.location.Request;
 
 import java.util.ArrayList;
 
 public class LocationEdit
-    extends FragmentActivity
+    extends PermissionsRequiringActivity
+    implements Request.Callback, PermissionsRequiringActivity.Callback
 {
     public static final String ExtraGuid = "guid";
     public static final String ExtraName = "name";
@@ -54,11 +56,14 @@ public class LocationEdit
             mLonEdit.setText(Float.toString(lon));
         }
 
+        Button findButton = findViewById(R.id.loc_find_button);
+        findButton.setOnClickListener(v -> { OnFindClicked(); });
+
         Button saveButton = findViewById(R.id.loc_save_button);
-        saveButton.setOnClickListener(v -> { OnSave(); });
+        saveButton.setOnClickListener(v -> { OnSaveClicked(); });
     }
 
-    void OnSave()
+    void OnSaveClicked()
     {
         String newName = mNameEdit.getText().toString();
         if (newName.length() > 0)
@@ -100,6 +105,36 @@ public class LocationEdit
         }
         else
             Toast.makeText(this, "No name specified", Toast.LENGTH_SHORT).show(); // TODO: LOC
+    }
+
+    void OnFindClicked()
+    {
+        String[] permissions =
+        {
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        };
+        StartRequestingPermissions(permissions, this);
+    }
+
+    // PermissionsRequiringActivity.Callback
+    public void OnResult(boolean success)
+    {
+        new Request(this, this, this);
+    }
+
+    // implement weather.location.Request
+    @Override
+    public void OnLocation(float lat, float lon, String errorOrNull)
+    {
+        if (errorOrNull == null)
+        {
+            mLatEdit.setText(Float.toString(lat));
+            mLonEdit.setText(Float.toString(lon));
+        }
+        else
+        {
+            Toast.makeText(this, "Failed to acquire location: " + errorOrNull, Toast.LENGTH_SHORT).show();
+        }
     }
 
     String mGUID;

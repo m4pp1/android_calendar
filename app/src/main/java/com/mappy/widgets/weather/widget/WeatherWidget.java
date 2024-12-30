@@ -32,11 +32,9 @@ public class WeatherWidget
     public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.weather_main;
     private static boolean UseSVG = true;
-    private static boolean UseCache = true;
 
     static class Leecher implements
         WeatherIcons.Callback,
-        Location.Callback,
         Query.Callback
     {
         Context mContext;
@@ -82,28 +80,15 @@ public class WeatherWidget
                     .ThreadPolicy.Builder().permitAll().build();
             StrictMode.setThreadPolicy(policy);
 
-            if (UseCache)
-            {
-                // synchronously last good data
-                Record[] records = mCache.GetCachedRecords();
+            // synchronously last good data
+            Record[] records = mCache.GetCachedRecords();
 
-                // if we need to fetch, setup callback data and start a Request
-                if (mCache.NeedsForecast())
-                    mCache.Request(new WidgetQueryCallback(context, appWidgetManager, id, cache));
+            // if we need to fetch, setup callback data and start a Request
+            if (mCache.NeedsForecast())
+                mCache.Request(new WidgetQueryCallback(context, appWidgetManager, id, cache));
 
-                // continue with our setup
-                ForecastComplete(records);
-            }
-            else
-                new Location(mContext, this);
-        }
-
-        // Location.Callback
-        public void OnLocation(float lat, float lon, boolean legit)
-        {
-            FLogger.Log(TAG, "Got location Lat:" + lat + " Lon:" + lon + " legit:" + legit);
-
-            new Query(mContext, this, lat, lon, legit).execute();
+            // continue with our setup
+            ForecastComplete(records);
         }
 
         // WeatherForecast.Callback
@@ -233,16 +218,11 @@ public class WeatherWidget
         FLogger.Init(context); // TODO: move me to some common activity
         FLogger.Log(TAG, "weather updateAppWidget");
 
-        Cache cache = null;
-
-        if (UseCache)
+        Cache cache = mCache.get(appWidgetId);
+        if (cache == null)
         {
-            cache = mCache.get(appWidgetId);
-            if (cache == null)
-            {
-                cache = new Cache(context, appWidgetId);
-                mCache.put(appWidgetId, cache);
-            }
+            cache = new Cache(context, appWidgetId);
+            mCache.put(appWidgetId, cache);
         }
 
         new Leecher(context, appWidgetManager, appWidgetId, cache);
