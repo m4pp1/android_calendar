@@ -1,6 +1,8 @@
 package com.mappy.widgets.weather.activity;
 
 import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -61,6 +63,9 @@ public class LocationEdit
 
         Button saveButton = findViewById(R.id.loc_save_button);
         saveButton.setOnClickListener(v -> { OnSaveClicked(); });
+
+        Button showButton = findViewById(R.id.loc_show_button);
+        showButton.setOnClickListener(v-> { OnShowClicked(); });
     }
 
     void OnSaveClicked()
@@ -134,6 +139,35 @@ public class LocationEdit
         else
         {
             Toast.makeText(this, "Failed to acquire location: " + errorOrNull, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void OnShowClicked()
+    {
+        try
+        {
+            float lat = Float.parseFloat(mLatEdit.getText().toString());
+            float lon = Float.parseFloat(mLonEdit.getText().toString());
+
+            // https://developers.google.com/maps/documentation/urls/android-intents
+            // - my sdk 28 came without google play store support enabled
+            //   (see PlayStore.enabled in your avd device details)
+            // - so when we launch google maps it says its out of date
+            //   but cannot update itself
+            // - to fix, follow the process here: https://stackoverflow.com/a/62680014
+            //   note to be able to see the play store in the link,
+            //   in sdk manager you need to 'show package details'
+            Uri gmmIntentUri = Uri.parse("geo:" + lat + "," + lon);
+            Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
+            mapIntent.setPackage("com.google.android.apps.maps");
+            if (mapIntent.resolveActivity(getPackageManager()) != null)
+            {
+                startActivity(mapIntent);
+            }
+        }
+        catch(NumberFormatException e)
+        {
+            Toast.makeText(this, e.toString(), Toast.LENGTH_SHORT).show(); // TODO: LOC
         }
     }
 
