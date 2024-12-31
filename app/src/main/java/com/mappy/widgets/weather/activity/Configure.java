@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.transition.Visibility;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -93,8 +94,13 @@ public class Configure
                 {
                     Record record = records[i];
 
+                    Calendar calendar = Calendar.getInstance();
+                    calendar.setTimeInMillis(record.mDate.getTime());
+                    if (calendar.get(Calendar.HOUR_OF_DAY) == 0)
+                        mRecords.add(null);
+
                     if (record.mDate.equals(date))
-                        row = i;
+                        row = mRecords.size();
 
                     mRecords.add(record);
                 }
@@ -247,12 +253,8 @@ public class Configure
         {
             view = mInflater.inflate(R.layout.weather_config_row, null);
 
-            Record record = getItem(position);
-            Date dateNow = GetAlignedDate();
 
-            WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.IsDay());
-            WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
-
+            TextView headerTextView       = view.findViewById(R.id.weatherrow_col_day_heading);
             TextView timeTextView         = view.findViewById(R.id.weatherrow_col_time);
             TextView rainChanceTextView   = view.findViewById(R.id.weatherrow_col_rain_chance);
             TextView rainMMTextView       = view.findViewById(R.id.weatherrow_col_rain_mm);
@@ -260,13 +262,40 @@ public class Configure
             TextView tempActualTextView   = view.findViewById(R.id.weatherrow_col_temp_actual);
             TextView windSpeedTextView    = view.findViewById(R.id.weatherrow_col_windspeed);
 
-            SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE\ndd MMM\nHH:mm");
-            timeTextView.setText(shortDateFormat.format(record.mDate));
-            rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
-            rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
-            tempActualTextView.setText(Double.toString(record.mTempActual));
-            windSpeedTextView.setText(Double.toString(record.mWindSpeed));
-            iconImageView.setImageResource(condition.mResource);
+            Record record = getItem(position);
+            boolean valid = (record != null);
+            int visibility = (valid ? View.VISIBLE : View.GONE);
+            int invVisibility = (valid ? View.GONE : View.VISIBLE);
+
+            headerTextView.setVisibility(invVisibility);
+            timeTextView.setVisibility(visibility);
+            rainChanceTextView.setVisibility(visibility);
+            rainMMTextView.setVisibility(visibility);
+            iconImageView.setVisibility(visibility);
+            tempActualTextView.setVisibility(visibility);
+            windSpeedTextView.setVisibility(visibility);
+
+            if (valid)
+            {
+                WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.IsDay());
+                WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
+
+                SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
+                timeTextView.setText(shortDateFormat.format(record.mDate));
+
+                rainChanceTextView.setText(Integer.toString(record.mRainChance) + "%");
+                rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
+                tempActualTextView.setText(Double.toString(record.mTempActual));
+                windSpeedTextView.setText(Double.toString(record.mWindSpeed));
+                iconImageView.setImageResource(condition.mResource);
+            }
+            else
+            {
+                record = getItem(position + 1);
+
+                SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE dd MMM");
+                headerTextView.setText(shortDateFormat.format(record.mDate));
+            }
 
             return view;
         }
@@ -275,6 +304,9 @@ public class Configure
         {
             int backgroundColor = getResources().getColor(R.color.colorBorder);
             linearLayout.setBackgroundColor(backgroundColor);
+
+            TextView headerTextView = linearLayout.findViewById(R.id.weatherrow_col_day_heading);
+            headerTextView.setVisibility(View.GONE);
 
             TextView time = linearLayout.findViewById(R.id.weatherrow_col_time);
             time.setText("Time");

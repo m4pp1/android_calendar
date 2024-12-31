@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.mappy.widgets.common.CheckableLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="30dp"
     android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/weatherrow_col_day_heading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@color/colorBorder"
+        android:gravity="center_vertical"
+        android:text="Wednesday 4th Martober"
+        android:textAlignment="center"
+        tools:visibility="gone" />
 
     <TextView
         android:id="@+id/weatherrow_col_time"
