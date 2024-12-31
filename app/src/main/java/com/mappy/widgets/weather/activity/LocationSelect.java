@@ -1,5 +1,6 @@
 package com.mappy.widgets.weather.activity;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -111,14 +112,22 @@ public class LocationSelect
     {
         if (mSelection != -1)
         {
-            mLocations.remove(mSelection);
-            LocationData.SaveLocations(this);
+            AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.AlertStyle);
+            builder.setMessage(R.string.loc_select_confirm_delete_prompt);
+            builder.setPositiveButton(android.R.string.yes, (dialog, which) ->
+                {
+                    mLocations.remove(mSelection);
+                    LocationData.SaveLocations(this);
 
-            UpdateListView();
+                    UpdateListView();
 
-            mListView.clearChoices();
-            mListView.requestLayout();
-            mSelection = -1;
+                    mListView.clearChoices();
+                    mListView.requestLayout();
+                    mSelection = -1;
+
+                });
+            builder.setNegativeButton(android.R.string.no, (dialog, which) -> { });
+            builder.create().show();
         }
     }
 
