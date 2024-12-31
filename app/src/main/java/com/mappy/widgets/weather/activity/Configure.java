@@ -105,7 +105,10 @@ public class Configure
             mAdapter = new Adapter(this, R.layout.weather_config_row, R.id.weather_cfg_list, mRecords);
             listView.setAdapter(mAdapter);
             if (row != -1)
+            {
                 listView.setSelection(row);
+                listView.setItemChecked(row, true);
+            }
         }
 
         // widget id
@@ -256,7 +259,6 @@ public class Configure
             ImageView iconImageView       = view.findViewById(R.id.weatherrow_col_icon);
             TextView tempActualTextView   = view.findViewById(R.id.weatherrow_col_temp_actual);
             TextView windSpeedTextView    = view.findViewById(R.id.weatherrow_col_windspeed);
-            ImageView nowImageView        = view.findViewById(R.id.weatherrow_col_now );
 
             SimpleDateFormat shortDateFormat = new SimpleDateFormat("EEE\ndd MMM\nHH:mm");
             timeTextView.setText(shortDateFormat.format(record.mDate));
@@ -265,10 +267,6 @@ public class Configure
             tempActualTextView.setText(Double.toString(record.mTempActual));
             windSpeedTextView.setText(Double.toString(record.mWindSpeed));
             iconImageView.setImageResource(condition.mResource);
-            if (record.mDate.equals(dateNow))
-                nowImageView.setImageResource(android.R.drawable.btn_star_big_on);
-            else
-                nowImageView.setImageResource(0);
 
             return view;
         }
