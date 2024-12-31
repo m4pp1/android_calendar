@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
+import com.mappy.widgets.weather.location.LocationData;
 import com.mappy.widgets.weather.widget.WeatherWidget;
 
 import org.json.JSONArray;
@@ -34,7 +35,7 @@ public class Cache
     {
         mContext = context;
 
-        mLocation = Location.Get(context, widgetId);
+        mLocation = LocationData.Get(context, widgetId);
 
         mCacheFilename = context.getCacheDir() + "/" + "ForecastCache_" + mLocation.mName + ".txt";
 
@@ -110,7 +111,7 @@ public class Cache
     //
 
     Context mContext;
-    Location mLocation;
+    LocationData mLocation;
     String mCacheFilename;
 
     Record[] mRecords;

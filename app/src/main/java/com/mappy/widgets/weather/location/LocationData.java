@@ -1,4 +1,4 @@
-package com.mappy.widgets.weather.forecast;
+package com.mappy.widgets.weather.location;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -13,14 +13,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
 
-public class Location implements Serializable
+public class LocationData implements Serializable
 {
     public String mGUID;
     public String mName;
     public float mLat;
     public float mLon;
 
-    public Location(String name, float lat, float lon, String guid)
+    public LocationData(String name, float lat, float lon, String guid)
     {
         mGUID = (guid != null) ? guid : UUID.randomUUID().toString();
         mName = name;
@@ -33,7 +33,7 @@ public class Location implements Serializable
         return mName + " (" + mLat + "," + mLon + ")";
     }
 
-    static public Location Get(Context context, int widgetId)
+    static public LocationData Get(Context context, int widgetId)
     {
         Load(context);
 
@@ -41,7 +41,7 @@ public class Location implements Serializable
         {
             String guid = mMap.get(widgetId);
 
-            for(Location location : mLocations)
+            for(LocationData location : mLocations)
                 if (location.mGUID.equals(guid))
                     return location;
         }
@@ -49,7 +49,7 @@ public class Location implements Serializable
         return MountainView;
     }
 
-    static public ArrayList<Location> GetMutableLocations(Context context)
+    static public ArrayList<LocationData> GetMutableLocations(Context context)
     {
         Load(context);
 
@@ -61,7 +61,7 @@ public class Location implements Serializable
         Save(context);
     }
 
-    static public void Set(Context context, int widgetId, Location location)
+    static public void Set(Context context, int widgetId, LocationData location)
     {
         Load(context);
         mMap.put(widgetId, location.mGUID);
@@ -72,13 +72,13 @@ public class Location implements Serializable
     //
     //
 
-    static ArrayList<Location> mLocations = null;
+    static ArrayList<LocationData> mLocations = null;
     static HashMap<Integer, String> mMap = null;
 
     private final static String LocationsKey = "Locations";
     private final static String MapKey = "WidgetToLocation";
 
-    private final static Location MountainView = new Location("MountainView", 37.42f, -122.08f, "INVALID");
+    private final static LocationData MountainView = new LocationData("MountainView", 37.42f, -122.08f, "INVALID");
 
     static void Load(Context context)
     {
@@ -118,7 +118,7 @@ public class Location implements Serializable
 
     private static Type getLocationsType()
     {
-        return new TypeToken<ArrayList<Location>>() {}.getType();
+        return new TypeToken<ArrayList<LocationData>>() {}.getType();
     }
 
     private static Type getMapType()

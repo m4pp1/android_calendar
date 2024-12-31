@@ -1,7 +1,6 @@
 package com.mappy.widgets.weather.location;
 
 import static com.google.android.gms.location.LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY;
-import static com.google.android.gms.location.LocationRequest.PRIORITY_LOW_POWER;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -15,7 +14,6 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.common.api.ResolvableApiException;
 import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResponse;
@@ -25,7 +23,7 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.mappy.widgets.common.FLogger;
 
-public class Request
+public class LocationRequest
 {
     private static final String TAG = "Weather.Location.Request";
 
@@ -35,7 +33,7 @@ public class Request
     }
 
     @SuppressLint("MissingPermission")
-    public Request(Context context, Callback callback, Activity activity)
+    public LocationRequest(Context context, Callback callback, Activity activity)
     {
         FLogger.Log(TAG, "StartLocationRequest");
 
@@ -51,7 +49,7 @@ public class Request
         // Configuring emulator location:
         // - https://stackoverflow.com/questions/2279647/how-to-emulate-gps-location-in-the-android-emulator
         // TODO: clearly we need some way of indicating failure (eg. toast) but also success (chosen lat/lon)
-        LocationRequest locationRequest = LocationRequest.create();
+        com.google.android.gms.location.LocationRequest locationRequest = com.google.android.gms.location.LocationRequest.create();
         LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder()
                 .addLocationRequest(locationRequest);
 

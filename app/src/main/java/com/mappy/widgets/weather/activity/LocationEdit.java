@@ -14,8 +14,8 @@ import android.widget.Toast;
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.Download;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
-import com.mappy.widgets.weather.forecast.Location;
-import com.mappy.widgets.weather.location.Request;
+import com.mappy.widgets.weather.location.LocationData;
+import com.mappy.widgets.weather.location.LocationRequest;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -26,7 +26,7 @@ import java.util.ArrayList;
 
 public class LocationEdit
     extends PermissionsRequiringActivity
-    implements Request.Callback, PermissionsRequiringActivity.Callback
+    implements LocationRequest.Callback, PermissionsRequiringActivity.Callback
 {
     private static final String TAG = "Weather.LocationEdit";
 
@@ -91,17 +91,17 @@ public class LocationEdit
                 float newLat = Float.parseFloat(mLatEdit.getText().toString());
                 float newLon = Float.parseFloat(mLonEdit.getText().toString());
 
-                ArrayList<Location> locations = Location.GetMutableLocations(this);
+                ArrayList<LocationData> locations = LocationData.GetMutableLocations(this);
                 if (mGUID == null)
                 {
                     // add
-                    Location location = new Location(newName, newLat, newLon, null);
+                    LocationData location = new LocationData(newName, newLat, newLon, null);
                     locations.add(location);
                 }
                 else
                 {
                     // edit
-                    for(Location location : locations)
+                    for(LocationData location : locations)
                     {
                         if (location.mGUID.equals(mGUID))
                         {
@@ -111,7 +111,7 @@ public class LocationEdit
                         }
                     }
                 }
-                Location.SaveLocations(this);
+                LocationData.SaveLocations(this);
 
                 // pop back to previous activity
                 finish();
@@ -137,7 +137,10 @@ public class LocationEdit
     // PermissionsRequiringActivity.Callback
     public void OnResult(boolean success)
     {
-        new Request(this, this, this);
+        new LocationRequest(this, this, this);
+
+        // can take a while, so lets toast
+        Toast.makeText(this, "Attempting to get current location", Toast.LENGTH_SHORT).show();
     }
 
     // implement weather.location.Request

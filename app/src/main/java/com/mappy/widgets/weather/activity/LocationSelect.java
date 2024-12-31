@@ -18,7 +18,7 @@ import androidx.annotation.LayoutRes;
 import androidx.fragment.app.FragmentActivity;
 
 import com.mappy.widgets.R;
-import com.mappy.widgets.weather.forecast.Location;
+import com.mappy.widgets.weather.location.LocationData;
 import com.mappy.widgets.weather.widget.WeatherWidget;
 
 import java.util.ArrayList;
@@ -46,12 +46,12 @@ public class LocationSelect
             }
         });
 
-        mLocations = Location.GetMutableLocations(this);
+        mLocations = LocationData.GetMutableLocations(this);
         mAdapter = new Adapter(this, R.layout.weather_location_select_row, R.id.loc_row_text, mLocations);
         mListView.setAdapter(mAdapter);
 
-        Location chosenLocation = Location.Get(this, mWidgetId);
-        for(Location searchLocation : mLocations)
+        LocationData chosenLocation = LocationData.Get(this, mWidgetId);
+        for(LocationData searchLocation : mLocations)
             if (searchLocation.mGUID.equals(chosenLocation.mGUID))
             {
                 int index = mLocations.indexOf(searchLocation);
@@ -97,7 +97,7 @@ public class LocationSelect
     {
         if (mSelection != -1)
         {
-            Location location = mAdapter.getItem(mSelection);
+            LocationData location = mAdapter.getItem(mSelection);
             Intent intent = new Intent(this, LocationEdit.class);
             intent.putExtra(LocationEdit.ExtraGuid, location.mGUID);
             intent.putExtra(LocationEdit.ExtraName, location.mName);
@@ -112,7 +112,7 @@ public class LocationSelect
         if (mSelection != -1)
         {
             mLocations.remove(mSelection);
-            Location.SaveLocations(this);
+            LocationData.SaveLocations(this);
 
             UpdateListView();
 
@@ -126,10 +126,10 @@ public class LocationSelect
     {
         if (mSelection != -1)
         {
-            Location location = mLocations.get(mSelection);
+            LocationData location = mLocations.get(mSelection);
             if (location != null)
             {
-                Location.Set(this, mWidgetId, location);
+                LocationData.Set(this, mWidgetId, location);
             }
 
             WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId);
@@ -141,19 +141,19 @@ public class LocationSelect
     }
 
     int mWidgetId;
-    ArrayList<Location> mLocations;
+    ArrayList<LocationData> mLocations;
 
     ListView mListView;
     Adapter mAdapter;
     int mSelection = -1;
 
-    class Adapter extends ArrayAdapter<Location>
+    class Adapter extends ArrayAdapter<LocationData>
     {
         public Adapter(
                 Context applicationContext,
                 @LayoutRes int resource,
                 @IdRes int textViewResourceId,
-                ArrayList<Location> locations)
+                ArrayList<LocationData> locations)
         {
             super(applicationContext, resource, textViewResourceId, locations);
 
@@ -165,7 +165,7 @@ public class LocationSelect
         {
             view = mInflater.inflate(R.layout.weather_location_select_row, null);
 
-            Location location = getItem(position);
+            LocationData location = getItem(position);
             String description = location.GetDescription();
 
             TextView textView = view.findViewById(R.id.loc_row_text);
