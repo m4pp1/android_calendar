@@ -13,7 +13,6 @@ public class Record
 {
     private static final String TAG = "Weather.Forecast.Record";
 
-    // strictly we should store a Location here
     public Date mDate;
     public int mRainChance;
     public double mRainMM;
