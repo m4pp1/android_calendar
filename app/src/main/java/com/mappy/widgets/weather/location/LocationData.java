@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mappy.widgets.R;
+import com.mappy.widgets.common.Preferences;
 
 import java.io.Serializable;
 import java.lang.reflect.Type;
@@ -84,8 +85,7 @@ public class LocationData implements Serializable
     {
         if (mMap == null || mLocations == null)
         {
-            SharedPreferences prefs = getPrefs(context);
-            String locationsJson = prefs.getString(LocationsKey, "");
+            String locationsJson = Preferences.GetString(context, LocationsKey, "");
             mLocations = new Gson().fromJson(locationsJson, getLocationsType());
             if (mLocations == null)
             {
@@ -93,7 +93,7 @@ public class LocationData implements Serializable
                 mLocations.add(MountainView);
             }
 
-            String mapJson = prefs.getString(MapKey, "");
+            String mapJson = Preferences.GetString(context, MapKey, "");
             mMap = new Gson().fromJson(mapJson, getMapType());
             if (mMap == null)
             {
@@ -104,16 +104,12 @@ public class LocationData implements Serializable
 
     static void Save(Context context)
     {
-        SharedPreferences prefs = getPrefs(context);
-        SharedPreferences.Editor editor = prefs.edit();
-
+        // possible abstraction fail, it would be nice if these two changes were atomic
         String locationsJson = new Gson().toJson(mLocations, getLocationsType());
-        editor.putString(LocationsKey, locationsJson);
+        Preferences.SetString(context, LocationsKey, locationsJson);
 
         String mapJson = new Gson().toJson(mMap, getMapType());
-        editor.putString(MapKey, mapJson);
-
-        editor.apply(); // async
+        Preferences.SetString(context, MapKey, mapJson);
     }
 
     private static Type getLocationsType()
@@ -124,11 +120,5 @@ public class LocationData implements Serializable
     private static Type getMapType()
     {
         return new TypeToken<HashMap<Integer, String>>() {}.getType();
-    }
-
-    private static SharedPreferences getPrefs(Context context)
-    {
-        String key = context.getString(R.string.prefs_name);
-        return context.getSharedPreferences(key, Context.MODE_PRIVATE);
     }
 }

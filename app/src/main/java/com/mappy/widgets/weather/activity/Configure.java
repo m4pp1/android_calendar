@@ -2,6 +2,7 @@ package com.mappy.widgets.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +10,8 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.Checkable;
+import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -22,6 +25,7 @@ import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.common.LogViewActivity;
+import com.mappy.widgets.common.Preferences;
 import com.mappy.widgets.weather.forecast.Cache;
 import com.mappy.widgets.weather.forecast.Record;
 import com.mappy.widgets.weather.forecast.Query;
@@ -135,6 +139,18 @@ public class Configure
         if (mAdapter != null)
             mAdapter.setColumnHeaders(linearLayout);
 
+        // debug
+        CheckBox debugsCheckBox = findViewById(R.id.weather_cfg_debugs);
+        boolean debugs = Preferences.GetBool(this, "debug", false);
+        debugsCheckBox.setChecked(debugs);
+        debugsCheckBox.setOnCheckedChangeListener(
+            (buttonView, isChecked) ->
+            {
+                ShowDebugs(isChecked);
+                Preferences.SetBool(this, "debug", isChecked);
+            });
+        ShowDebugs(debugsCheckBox.isChecked());
+
         // load cache
         Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
         loadCacheButton.setEnabled(mCache == null);
@@ -189,6 +205,12 @@ public class Configure
             text = format.format(date) + " " + this.getString(R.string.weather_approx_suffix);
         }
         textView.setText(text);
+    }
+
+    void ShowDebugs(boolean showDebugs)
+    {
+        LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
+        layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
     }
 
     // forecast.Query.Callback (fka WeatherForecast.Callback)
