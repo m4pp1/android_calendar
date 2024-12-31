@@ -32,8 +32,7 @@ public class WeatherWidget
     public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.weather_main;
 
-    static class Leecher implements
-        Query.Callback
+    static class Leecher
     {
         Context mContext;
         AppWidgetManager mAppWidgetManager;
@@ -43,8 +42,6 @@ public class WeatherWidget
         RemoteViews mMainView;
         static int MaxDays = 8; // TODO: these are not 'days', they are records
         RemoteViews mDayViews[] = new RemoteViews[MaxDays];
-
-        Record[] mRecords;
 
         public Leecher(Context context, AppWidgetManager appWidgetManager, int id, Cache cache)
         {
@@ -80,29 +77,22 @@ public class WeatherWidget
 
             // synchronously last good data
             Record[] records = mCache.GetCachedRecords();
-
-            // continue with our setup
-            ForecastComplete(records);
-        }
-
-        // WeatherForecast.Callback
-        public void ForecastComplete(Record[] records)
-        {
             FLogger.Log(TAG, "Got forecast");
-            mRecords = records;
 
+            // fetch icons
             HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions = WeatherIcons.Conditions;
             FLogger.Log(TAG, "Got icons");
 
+            // update ui
             Calendar calendarNow = Calendar.getInstance();
             calendarNow.set(Calendar.MINUTE, 0);
             calendarNow.set(Calendar.SECOND, 0);
             calendarNow.set(Calendar.MILLISECOND, 0);
 
-            boolean gotData = (mRecords != null && conditions != null);
+            boolean gotData = (records != null && conditions != null);
             if (gotData == false)
             {
-                FLogger.Log(TAG, "Error: mRecords:" + (mRecords != null) + " conditions:" + (conditions != null));
+                FLogger.Log(TAG, "Error: mRecords:" + (records != null) + " conditions:" + (conditions != null));
             }
 
             SimpleDateFormat shortDateFormat = new SimpleDateFormat("HH:mm");
@@ -115,7 +105,7 @@ public class WeatherWidget
                 String shortTime = shortDateFormat.format(dateNow);
                 view.setTextViewText(R.id.rep_time, shortTime);
 
-                Record record = gotData ? GetRecordForDate(dateNow, mRecords) : null;
+                Record record = gotData ? GetRecordForDate(dateNow, records) : null;
                 int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
                 if (record != null)
                 {
@@ -154,7 +144,7 @@ public class WeatherWidget
 
         Record GetRecordForDate(Date date, Record[] records)
         {
-            for(Record record : mRecords)
+            for(Record record : records)
                 if (record.mDate.equals(date))
                     return record;
 
