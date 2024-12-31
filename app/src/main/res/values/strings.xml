@@ -29,9 +29,9 @@
     <!-- weather defaults -->
     <string name="weather_dummy_time">HH:MM</string>
     <string name="weather_dummy_rain_chance">100%</string>
-    <string name="weather_dummy_rain_mm">0.1mm</string>
+    <string name="weather_dummy_rain_mm">0.1</string>
     <string name="weather_dummy_temp">25C</string>
-    <string name="weather_dummy_windspeed">1.0km/h</string>
+    <string name="weather_dummy_windspeed">1.0</string>
 
     <!-- log view -->
     <string name="search_next">Next</string>
