@@ -83,10 +83,6 @@ public class WeatherWidget
             // synchronously last good data
             Record[] records = mCache.GetCachedRecords();
 
-            // if we need to fetch, setup callback data and start a Request
-            if (mCache.NeedsForecast())
-                mCache.Request(new WidgetQueryCallback(context, appWidgetManager, id, cache));
-
             // continue with our setup
             ForecastComplete(records);
         }
@@ -184,6 +180,11 @@ public class WeatherWidget
             // Primarily for debugging: ensure timer is set up
             // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
             Alarm.set(mContext, AlarmConfig, null,true);
+
+            // now we've entirely populated the ui we can register the callback
+            // otherwise we risk it firing from another thread before we're done
+            if (mCache.NeedsForecast())
+                mCache.Request(new WidgetQueryCallback(mContext, mAppWidgetManager, mID, mCache));
         }
 
         Record GetRecordForDate(Date date, Record[] records)
