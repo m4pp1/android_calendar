@@ -40,7 +40,7 @@ import java.util.HashMap;
 
 public class Configure
     extends FragmentActivity
-    implements WeatherIcons.Callback, Query.Callback
+    implements Query.Callback
 {
     private static final String TAG = "Weather.Configure";
 
@@ -57,7 +57,7 @@ public class Configure
 
         setContentView(R.layout.weather_config);
 
-        new WeatherIcons(this, true, this).execute();
+        CompletedOnMainThread();
     }
 
     @Override
@@ -67,14 +67,7 @@ public class Configure
 
         // get the cache again and rebuild the ui
         mCache = WeatherWidget.mCache.get(mWidgetId);
-        new WeatherIcons(this, true, this).execute();
-    }
-
-    // WeatherIcons.Callback
-    public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
-    {
-        mConditions = conditions;
-        this.runOnUiThread(this::CompletedOnMainThread);
+        CompletedOnMainThread();
     }
 
     private void CompletedOnMainThread()
@@ -154,19 +147,7 @@ public class Configure
         // load cache
         Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
         loadCacheButton.setEnabled(mCache == null);
-        loadCacheButton.setOnClickListener(v ->
-        {
-            if (mWidgetId == -1)
-                FLogger.Log(TAG, "mWidgetId == -1");
-            else
-            {
-                // to avoid callback complications involving the main widget,
-                // we'll just create our own local cache here
-                mCache = new Cache(this, mWidgetId);
-                // cache load is synchronous, so it's fine to request immediately
-                mCache.Request(this);
-            }
-        });
+        loadCacheButton.setOnClickListener(v -> { LoadCacheClicked(); });
 
         // show logs
         Button showLogsButton = findViewById(R.id.weather_cfg_logs);
@@ -182,7 +163,6 @@ public class Configure
     //
 
     int mWidgetId;
-    HashMap<WeatherIcons.Key, WeatherIcons.Condition> mConditions;
     ArrayList<Record> mRecords;
     Adapter mAdapter;
     Cache mCache;
@@ -211,6 +191,20 @@ public class Configure
     {
         LinearLayout layout = findViewById(R.id.weather_cfg_debug_group);
         layout.setVisibility(showDebugs ? View.VISIBLE : View.GONE);
+    }
+
+    void LoadCacheClicked()
+    {
+        if (mWidgetId == -1)
+            FLogger.Log(TAG, "mWidgetId == -1");
+        else
+        {
+            // to avoid callback complications involving the main widget,
+            // we'll just create our own local cache here
+            mCache = new Cache(this, mWidgetId);
+            // cache load is synchronous, so it's fine to request immediately
+            mCache.Request(this);
+        }
     }
 
     // forecast.Query.Callback (fka WeatherForecast.Callback)
@@ -254,7 +248,7 @@ public class Configure
             Date dateNow = GetAlignedDate();
 
             WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !record.IsDay());
-            WeatherIcons.Condition condition = mConditions.get(key);
+            WeatherIcons.Condition condition = WeatherIcons.Conditions.get(key);
 
             TextView timeTextView         = view.findViewById(R.id.weatherrow_col_time);
             TextView rainChanceTextView   = view.findViewById(R.id.weatherrow_col_rain_chance);

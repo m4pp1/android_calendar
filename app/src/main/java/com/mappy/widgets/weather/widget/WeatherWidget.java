@@ -31,10 +31,8 @@ public class WeatherWidget
 
     public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.weather_main;
-    private static boolean UseSVG = true;
 
     static class Leecher implements
-        WeatherIcons.Callback,
         Query.Callback
     {
         Context mContext;
@@ -91,31 +89,10 @@ public class WeatherWidget
         public void ForecastComplete(Record[] records)
         {
             FLogger.Log(TAG, "Got forecast");
-
             mRecords = records;
-            new WeatherIcons(mContext, UseSVG, this).execute();
-        }
 
-        // WeatherIcons.Callback
-        public void Completed(HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions)
-        {
+            HashMap<WeatherIcons.Key, WeatherIcons.Condition> conditions = WeatherIcons.Conditions;
             FLogger.Log(TAG, "Got icons");
-
-            int index = 0;
-            //for(Map.Entry<WeatherIcons.Key, WeatherIcons.Condition> entry : conditions.entrySet())
-            {
-                /*FLogger.Log(TAG,
-                        "[" + entry.getKey().mCode + "," + entry.getKey().mNight + "] = " +
-                        "{" + entry.getValue().mText + "," + entry.getValue().mFilename);*/
-
-                /*if (index < MaxDays)
-                {
-                    RemoteViews view = mDayViews[index++];
-
-                    view.setTextViewText(R.id.rep_time, "00:00");
-                    view.setImageViewBitmap(R.id.rep_icon, entry.getValue().mBitmap);
-                }*/
-            }
 
             Calendar calendarNow = Calendar.getInstance();
             calendarNow.set(Calendar.MINUTE, 0);
@@ -139,6 +116,7 @@ public class WeatherWidget
                 view.setTextViewText(R.id.rep_time, shortTime);
 
                 Record record = gotData ? GetRecordForDate(dateNow, mRecords) : null;
+                int icon = android.R.drawable.ic_delete; // TODO: breaks spacing if some are missing
                 if (record != null)
                 {
                     view.setTextViewText(R.id.rep_rain, Integer.toString(record.mRainChance) + "%");
@@ -148,28 +126,15 @@ public class WeatherWidget
 
                     WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
                     WeatherIcons.Condition condition = conditions.get(key);
-                    if (UseSVG)
-                    {
-                        view.setImageViewResource(R.id.rep_icon_svg, condition.mResource);
-                        view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
-                        view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
-                    }
-                    else if (condition != null && condition.mBitmap != null)
-                    {
-                        view.setImageViewBitmap(R.id.rep_icon_bitmap, condition.mBitmap);
-                        view.setViewVisibility(R.id.rep_icon_bitmap, View.VISIBLE);
-                        view.setViewVisibility(R.id.rep_icon_svg, View.GONE);
-                    }
+                    icon = condition.mResource;
                 }
                 else
                 {
-                    view.setImageViewResource(R.id.rep_icon_svg, android.R.drawable.ic_delete); // TODO: breaks spacing if some are missing
-                    view.setViewVisibility(R.id.rep_icon_svg, View.VISIBLE);
-                    view.setViewVisibility(R.id.rep_icon_bitmap, View.GONE);
-
                     view.setTextViewText(R.id.rep_rain, "0%");
                     view.setTextViewText(R.id.rep_temp, "0C");
                 }
+
+                view.setImageViewResource(R.id.rep_icon_svg, icon);
 
                 calendarNow.add(Calendar.HOUR_OF_DAY, 1);
             }
