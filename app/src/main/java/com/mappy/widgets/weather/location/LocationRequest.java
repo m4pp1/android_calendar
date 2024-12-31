@@ -18,6 +18,7 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResponse;
 import com.google.android.gms.location.SettingsClient;
+import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
@@ -29,6 +30,7 @@ public class LocationRequest
 
     public interface Callback
     {
+        String ErrorCancelled = "Cancelled";
         void OnLocation(float lat, float lon, String errorOrNull);
     }
 
@@ -36,6 +38,7 @@ public class LocationRequest
     public LocationRequest(Context context, Callback callback, Activity activity)
     {
         FLogger.Log(TAG, "StartLocationRequest");
+        mCallback = callback;
 
         int permissions = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION);
         if (permissions != PackageManager.PERMISSION_GRANTED)
@@ -61,7 +64,7 @@ public class LocationRequest
             public void onSuccess(LocationSettingsResponse locationSettingsResponse)
             {
                 FusedLocationProviderClient client = LocationServices.getFusedLocationProviderClient(context);
-                Task<android.location.Location> lastLocation = client.getCurrentLocation(PRIORITY_BALANCED_POWER_ACCURACY, null);
+                Task<android.location.Location> lastLocation = client.getCurrentLocation(PRIORITY_BALANCED_POWER_ACCURACY, mRequestCancel.getToken());
                 lastLocation.addOnSuccessListener(
                         new OnSuccessListener<android.location.Location>()
                         {
@@ -104,7 +107,6 @@ public class LocationRequest
         {
             @Override
             public void onFailure(@NonNull Exception e)
-
             {
                 String error = "CheckLocation threw: " + e.getMessage();
 
@@ -115,6 +117,12 @@ public class LocationRequest
                 callback.OnLocation(0, 0, error);
             }
         });
+    }
+
+    public void Cancel()
+    {
+        mRequestCancel.cancel();
+        mCallback.OnLocation(0, 0, Callback.ErrorCancelled);
     }
 
     void HandleException(Activity activity, Exception e)
@@ -135,4 +143,7 @@ public class LocationRequest
             }
         }
     }
+
+    CancellationTokenSource mRequestCancel = new CancellationTokenSource();
+    Callback mCallback;
 }

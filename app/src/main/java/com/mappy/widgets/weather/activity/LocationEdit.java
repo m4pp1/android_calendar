@@ -1,8 +1,10 @@
 package com.mappy.widgets.weather.activity;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -134,25 +136,49 @@ public class LocationEdit
         StartRequestingPermissions(permissions, this);
     }
 
+    AlertDialog mAlert;
+    LocationRequest mLocationRequest;
+
     // PermissionsRequiringActivity.Callback
     public void OnResult(boolean success)
     {
-        new LocationRequest(this, this, this);
+        mLocationRequest = new LocationRequest(this, this, this);
 
-        // can take a while, so lets toast
-        Toast.makeText(this, "Attempting to get current location", Toast.LENGTH_SHORT).show();
+        // Force a style or we get white text on a white background (likely as my default style is awful)
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.AlertStyle);
+        builder.setMessage(R.string.loc_find_finding_label);
+        builder.setNegativeButton(R.string.loc_find_cancel_button, (dialog, which) -> CancelFind());
+        builder.setOnCancelListener(dialog -> CancelFind());
+        mAlert = builder.create();
+        mAlert.show();
+    }
+
+    public void CancelFind()
+    {
+        mLocationRequest.Cancel();
+        mLocationRequest = null;
+        CloseAlert();
+    }
+
+    void CloseAlert()
+    {
+        if (mAlert != null)
+            mAlert.hide();
+        mAlert = null;
     }
 
     // implement weather.location.Request
     @Override
     public void OnLocation(float lat, float lon, String errorOrNull)
     {
+        CloseAlert();
+
         if (errorOrNull == null)
         {
             mLatEdit.setText(Float.toString(lat));
             mLonEdit.setText(Float.toString(lon));
         }
-        else
+        else if (errorOrNull != LocationRequest.Callback.ErrorCancelled)
         {
             Toast.makeText(this, "Failed to acquire location: " + errorOrNull, Toast.LENGTH_SHORT).show();
         }

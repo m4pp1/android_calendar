@@ -44,6 +44,10 @@
     <string name="loc_delete_button">Delete</string>
     <string name="loc_select_button">Select</string>
 
+    <!-- weather location find popup -->
+    <string name="loc_find_finding_label">Finding location...</string>
+    <string name="loc_find_cancel_button">Cancel</string>
+
     <!-- weather location edit -->
     <string name="loc_heading_add">Add new location</string>
     <string name="loc_heading_edit">Edit existing location</string>
