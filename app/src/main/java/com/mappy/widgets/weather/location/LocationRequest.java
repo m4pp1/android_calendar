@@ -34,25 +34,31 @@ public class LocationRequest
         void OnLocation(float lat, float lon, String errorOrNull);
     }
 
+    // assumes you have already checked and acquired the required permission
     @SuppressLint("MissingPermission")
     public LocationRequest(Context context, Callback callback, Activity activity)
     {
         FLogger.Log(TAG, "StartLocationRequest");
         mCallback = callback;
 
-        int permissions = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION);
-        if (permissions != PackageManager.PERMISSION_GRANTED)
-        {
-            FLogger.Log(TAG, "Permission fail, blundering on regardless");
-        }
-
         // Process
         // - https://developer.android.com/develop/sensors-and-location/location/retrieve-current
         //   and following page
         // Configuring emulator location:
         // - https://stackoverflow.com/questions/2279647/how-to-emulate-gps-location-in-the-android-emulator
-        // TODO: clearly we need some way of indicating failure (eg. toast) but also success (chosen lat/lon)
+        // Handle getting null
+        // - https://stackoverflow.com/questions/29441384/fusedlocationapi-getlastlocation-always-null
+        // - Opening Google Maps is obviously a terrible fix
+        // - Some advocate GoogleApiClient.connect(), but the class is deprecated
+        // - Some advocate requestLocationUpdates(), which is advised against in the official docs
+        //   https://developer.android.com/develop/sensors-and-location/location/retrieve-current
+        // - I've gave in and switched from ACCESS_COARSE_LOCATION to ACCESS_FINE_LOCATION
+        //   which worked immediately
+        // Only ask once
+        // - https://stackoverflow.com/questions/48002441/android-use-fusedlocationproviderclient-to-get-location-once
+        // Clearly, Google caches your location, to clear the cache turn Location [services] on and off in Settings
         com.google.android.gms.location.LocationRequest locationRequest = com.google.android.gms.location.LocationRequest.create();
+        locationRequest.setNumUpdates(1);
         LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder()
                 .addLocationRequest(locationRequest);
 

@@ -131,7 +131,7 @@ public class LocationEdit
     {
         String[] permissions =
         {
-            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
         };
         StartRequestingPermissions(permissions, this);
     }
@@ -142,15 +142,18 @@ public class LocationEdit
     // PermissionsRequiringActivity.Callback
     public void OnResult(boolean success)
     {
-        mLocationRequest = new LocationRequest(this, this, this);
+        if (success)
+        {
+            mLocationRequest = new LocationRequest(this, this, this);
 
-        // Force a style or we get white text on a white background (likely as my default style is awful)
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.AlertStyle);
-        builder.setMessage(R.string.loc_find_finding_label);
-        builder.setNegativeButton(R.string.loc_find_cancel_button, (dialog, which) -> CancelFind());
-        builder.setOnCancelListener(dialog -> CancelFind());
-        mAlert = builder.create();
-        mAlert.show();
+            // Force a style or we get white text on a white background (likely as my default style is awful)
+            AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.AlertStyle);
+            builder.setMessage(R.string.loc_find_finding_label);
+            builder.setNegativeButton(R.string.loc_find_cancel_button, (dialog, which) -> CancelFind());
+            builder.setOnCancelListener(dialog -> CancelFind());
+            mAlert = builder.create();
+            mAlert.show();
+        }
     }
 
     public void CancelFind()
