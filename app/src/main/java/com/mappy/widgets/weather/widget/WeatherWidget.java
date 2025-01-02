@@ -274,7 +274,11 @@ public class WeatherWidget
         public void ForecastComplete(Record[] records)
         {
             mCache.ForecastComplete(records);
-            updateAppWidget(mContext, mAppWidgetManager, mWidgetId);
+
+            // if we get null records, there isn't much point in updating the widget
+            // we'll leave it in the hands of the widget update
+            if (records != null)
+                updateAppWidget(mContext, mAppWidgetManager, mWidgetId);
         }
 
         Context mContext;
