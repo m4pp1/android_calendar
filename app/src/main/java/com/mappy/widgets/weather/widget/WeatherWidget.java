@@ -41,7 +41,7 @@ public class WeatherWidget
 
         RemoteViews mMainView;
         static int MaxDays = 8; // TODO: these are not 'days', they are records
-        RemoteViews mDayViews[] = new RemoteViews[MaxDays];
+        RemoteViews[] mDayViews = new RemoteViews[MaxDays];
 
         public Leecher(Context context, AppWidgetManager appWidgetManager, int id, Cache cache)
         {
@@ -90,7 +90,7 @@ public class WeatherWidget
             calendarNow.set(Calendar.MILLISECOND, 0);
 
             boolean gotData = (records != null && conditions != null);
-            if (gotData == false)
+            if (!gotData)
             {
                 FLogger.Log(TAG, "Error: mRecords:" + (records != null) + " conditions:" + (conditions != null));
             }
@@ -116,7 +116,8 @@ public class WeatherWidget
 
                     WeatherIcons.Key key = new WeatherIcons.Key(record.mWMOCode, !day);
                     WeatherIcons.Condition condition = conditions.get(key);
-                    icon = condition.mResource;
+                    if (condition != null)
+                        icon = condition.mResource;
                 }
                 else
                 {
@@ -228,7 +229,7 @@ public class WeatherWidget
         for(int widgetId : widgetIds)
         {
             Cache cache = mCache.get(widgetId);
-            if (cache != null && cache.IsActionFor(action))
+            if (cache != null && Cache.IsActionFor(action))
             {
                 FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
                 cache.Request(new WidgetQueryCallback(context, appWidgetManager, widgetId, cache));
@@ -286,5 +287,4 @@ public class WeatherWidget
         int mWidgetId;
         Cache mCache;
     }
-
 }
