@@ -6,8 +6,7 @@
     android:layout_height="80dp"
     android:baselineAligned="false"
     android:orientation="horizontal"
-    android:background="@drawable/widget_border"
-    android:theme="@style/AppTheme">
+    android:background="@drawable/widget_border">
 
     <include
         android:id="@+id/day1"

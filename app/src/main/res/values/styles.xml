@@ -3,12 +3,15 @@
     <attr name="backgroundRadius" format="dimension" />
 
     <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <!-- Customize your theme here. -->
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <!-- defaults, we need colorPrimary to stop the editor freaking out
+             https://stackoverflow.com/questions/63511989/error-style-attribute-attr-colorprimary-not-found
+        -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
 
+        <!-- customization, for increased contrast -->
         <item name="android:colorBackground">@color/colorMyBackground</item>
         <item name="android:colorForeground">@color/colorMyText</item>
         <item name="android:textColor">@color/colorMyText</item>
@@ -17,11 +20,18 @@
         <item name="backgroundRadius">@dimen/my_background_radius_dimen</item>
     </style>
 
-    <!-- TODO: ideally this would be dark -->
-    <style name="AlertStyle" parent="Theme.AppCompat.Light.Dialog">
-        <item name="android:colorAccent">#000000</item>
-        <item name="android:textColor">#000000</item>
-        <item name="android:textColorPrimary">#000000</item>
+    <!-- Default AlertDialog style is white on white.
+
+         You can use MaterialAlertDialogBuilder if you don't mind the extra dependencies (I do)
+
+         If we derive Theme.AppCompat.Light.Dialog (my first attempt), we can then
+         override android:colorAccent, android:textColor, android:textColorPrimary
+         to #000000 and get visible text, but it's light mode.
+
+         Or, we can derive Theme.AppCompat.Dialog.Alert (which is dark)
+         and just change background from black, which is my default colorBackground already -->
+    <style name="AlertStyle" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:background">#404040</item>
     </style>
 
 </resources>
