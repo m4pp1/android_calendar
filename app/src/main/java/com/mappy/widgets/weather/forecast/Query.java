@@ -79,18 +79,11 @@ public class Query extends AsyncTask<Void, Void, Record[]>
     @Override
     protected Record[] doInBackground(Void... voids)
     {
-        final int numAttempt = 2;
         long start = System.currentTimeMillis();
 
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         String params = BuildParams(mLat, mLon);
-        String json = null;
-        for(int i = 0; i < numAttempt; ++i)
-        {
-            json = DownloadForecast(urlPath, params);
-            if (json != null)
-                break;
-        }
+        String json = DownloadForecast(urlPath, params);
         Record[] records = BuildRecords(json);
 
         long time = System.currentTimeMillis() - start;
