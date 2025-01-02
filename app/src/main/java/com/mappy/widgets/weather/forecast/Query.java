@@ -272,7 +272,7 @@ public class Query extends AsyncTask<Void, Void, Record[]>
                         record.mDate         = TimeStringToDate(timeString);
                         record.mTempActual   = temp.getDouble(recordIndex);
                         record.mTempFeelsLike= tempFeelsLike.getDouble(recordIndex);
-                        record.mRainChance   = rainChance.getInt(recordIndex);
+                        record.mRainChance   = (rainChance.isNull(recordIndex) ? 0 : rainChance.getInt(recordIndex));
                         record.mRainMM       = rainMM.getDouble(recordIndex);
                         record.mWindSpeed    = windSpeed.getDouble(recordIndex);
                         record.mWMOCode      = code.getInt(recordIndex);
