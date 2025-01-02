@@ -80,8 +80,12 @@ public class Configure
         if (mCache == null)
         {
             // widget not found in cache, so cache is bad
+            // this can happen legitimately if the intent caused the load, but no widget data is currently loaded.
+            // create our own local cache (see function, will work in most cases, but not all)
+            LoadCacheClicked();
         }
-        else
+
+        if (mCache != null)
         {
             Date date = GetAlignedDate();
             int row = -1;
