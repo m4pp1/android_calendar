@@ -1,5 +1,6 @@
 package com.mappy.widgets.weather.forecast;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -11,7 +12,24 @@ public class Queue extends Thread
     // public
     //
 
-    public static void Enqueue(Query.Data data)
+    public static class Data
+    {
+        public Data(Context context, Query.Callback callback, float lat, float lon)
+        {
+            mContext = context;
+            mCallback = callback;
+            mLat = lat;
+            mLon = lon;
+        }
+
+        Context mContext;
+        Query.Callback mCallback;
+        float mLat;
+        float mLon;
+        Record[] mRecords;
+    }
+
+    public static void Enqueue(Data data)
     {
         mInstance._Enqueue(data);
     }
@@ -26,7 +44,7 @@ public class Queue extends Thread
     // private
     //
 
-    java.util.Queue<Query.Data> mQueue = new LinkedList<>();
+    java.util.Queue<Data> mQueue = new LinkedList<>();
     boolean mWaitingOnMainThread = false;
     final Object mMutex = new Object();
 
@@ -35,7 +53,7 @@ public class Queue extends Thread
         start();
     }
 
-    void _Enqueue(Query.Data data)
+    void _Enqueue(Data data)
     {
         synchronized (mMutex)
         {
@@ -63,7 +81,7 @@ public class Queue extends Thread
 
     void Service()
     {
-        Query.Data data;
+        Data data;
         synchronized(mMutex)
         {
             if (mWaitingOnMainThread)
@@ -74,10 +92,13 @@ public class Queue extends Thread
 
         if (data != null)
         {
-            Query query = new Query(data);
-            data.mRecords = query.Run();
+            data.mRecords = Query.Run(
+                data.mContext,
+                data.mLat,
+                data.mLon
+            );
 
-            synchronized(mQueue)
+            synchronized(mMutex)
             {
                 mWaitingOnMainThread = true;
 
@@ -90,7 +111,7 @@ public class Queue extends Thread
         }
     }
 
-    void CallbackOnMainThread(Query.Data data)
+    void CallbackOnMainThread(Data data)
     {
         synchronized(mMutex)
         {

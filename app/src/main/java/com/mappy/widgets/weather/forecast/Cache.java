@@ -84,7 +84,7 @@ public class Cache
         boolean useCustomCallback = (callback != null);
         FLogger.Log(TAG, "Request: usesCustomCallback=" + useCustomCallback);
 
-        Query.Data data = new Query.Data(mContext, callback, mLocation.mLat, mLocation.mLon);
+        Queue.Data data = new Queue.Data(mContext, callback, mLocation.mLat, mLocation.mLon);
         Queue.Enqueue(data);
     }
 

@@ -27,29 +27,16 @@ public class Query
 {
     private static final String TAG = "Weather.Forecast.Query";
 
-    public static class Data
-    {
-        public Data(Context context, Callback callback, float lat, float lon)
-        {
-            mContext = context;
-            mCallback = callback;
-            mLat = lat;
-            mLon = lon;
-        }
-
-        Context mContext;
-        Callback mCallback;
-        float mLat;
-        float mLon;
-        Record[] mRecords;
-    }
+    //
+    // public interface
+    //
 
     public interface Callback
     {
         void ForecastComplete(Record[] records);
     };
-    Callback mCallback;
 
+    // TODO: move enum and array to end
     enum Stat
     {
         Time,
@@ -73,25 +60,13 @@ public class Query
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
-    Query(Data data)
-    {
-        mContext = data.mContext;
-        mCallback = data.mCallback;
-        mLon = data.mLon;
-        mLat = data.mLat;
-    }
-
-    Context  mContext;
-    float mLat, mLon;
-    public boolean mNeedsWakeLock = true;
-
-    public Record[] Run()
+    static public Record[] Run(Context context, float lat, float lon)
     {
         long start = System.currentTimeMillis();
 
         String urlPath = "https://api.open-meteo.com/v1/forecast";
-        String params = BuildParams(mLat, mLon);
-        String json = DownloadForecast(urlPath, params);
+        String params = BuildParams(lat, lon);
+        String json = DownloadForecast(context, urlPath, params);
         Record[] records = BuildRecords(json);
 
         long time = System.currentTimeMillis() - start;
@@ -100,7 +75,11 @@ public class Query
         return records;
     }
 
-    String BuildParams(float latitude, float longitude)
+    //
+    // private interface
+    //
+
+    static String BuildParams(float latitude, float longitude)
     {
         int numDays = 2; // need an extra day to straddle midnight
 
@@ -118,7 +97,8 @@ public class Query
         return urlPath;
     }
 
-    String DownloadForecast(String urlPath, String params)
+    static final boolean mNeedsWakeLock = true;
+    static String DownloadForecast(Context context, String urlPath, String params)
     {
         String result = null;
 
@@ -130,13 +110,13 @@ public class Query
         {
             FLogger.Log(TAG, "Taking wakelock");
 
-            PowerManager powerManager = (PowerManager)mContext.getSystemService(POWER_SERVICE);
+            PowerManager powerManager = (PowerManager)context.getSystemService(POWER_SERVICE);
             wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
                     "Forecast::Wakelock");
             wakeLock.acquire(30 * 1000);
         }
 
-        WifiManager wm = (WifiManager)mContext.getSystemService(Context.WIFI_SERVICE);
+        WifiManager wm = (WifiManager)context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         WifiManager.WifiLock wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL , "Forecast::WifiLock");
 
         try
@@ -205,7 +185,7 @@ public class Query
         return result;
     }
 
-    Record[] BuildRecords(String jsonString)
+    static Record[] BuildRecords(String jsonString)
     {
         try
         {
@@ -291,7 +271,7 @@ public class Query
         return null;
     }
 
-    Date TimeStringToDate(String time)
+    static Date TimeStringToDate(String time)
     {
         String isoTime = time;
         isoTime = isoTime.replace('T', ' ');
