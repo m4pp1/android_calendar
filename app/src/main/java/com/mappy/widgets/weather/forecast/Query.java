@@ -5,6 +5,8 @@ import static android.content.Context.POWER_SERVICE;
 import android.content.Context;
 import android.net.wifi.WifiManager;
 import android.os.AsyncTask;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import com.mappy.widgets.common.FLogger;
@@ -21,9 +23,26 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class Query extends AsyncTask<Void, Void, Record[]>
+public class Query
 {
     private static final String TAG = "Weather.Forecast.Query";
+
+    public static class Data
+    {
+        public Data(Context context, Callback callback, float lat, float lon)
+        {
+            mContext = context;
+            mCallback = callback;
+            mLat = lat;
+            mLon = lon;
+        }
+
+        Context mContext;
+        Callback mCallback;
+        float mLat;
+        float mLon;
+        Record[] mRecords;
+    }
 
     public interface Callback
     {
@@ -54,30 +73,19 @@ public class Query extends AsyncTask<Void, Void, Record[]>
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
-    static public void SyncQuery(Context context, Callback callback, float lat, float lon, boolean legit)
+    Query(Data data)
     {
-        Query query = new Query(context, callback, lat, lon, legit);
-        query.mNeedsWakeLock = false;
-        Record[] records = query.doInBackground();
-        query.onPostExecute(records);
-    }
-
-    public Query(Context context, Callback callback, float lat, float lon, boolean legit)
-    {
-        mContext = context;
-        mCallback = callback;
-        mLon = lon;
-        mLat = lat;
-        mLegit = legit;
+        mContext = data.mContext;
+        mCallback = data.mCallback;
+        mLon = data.mLon;
+        mLat = data.mLat;
     }
 
     Context  mContext;
     float mLat, mLon;
-    boolean  mLegit;
     public boolean mNeedsWakeLock = true;
 
-    @Override
-    protected Record[] doInBackground(Void... voids)
+    public Record[] Run()
     {
         long start = System.currentTimeMillis();
 
@@ -90,12 +98,6 @@ public class Query extends AsyncTask<Void, Void, Record[]>
         FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
 
         return records;
-    }
-
-    @Override
-    public void onPostExecute(Record[] records)
-    {
-        mCallback.ForecastComplete(records);
     }
 
     String BuildParams(float latitude, float longitude)
