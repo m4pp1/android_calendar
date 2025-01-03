@@ -28,8 +28,8 @@ import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.common.LogViewActivity;
 import com.mappy.widgets.common.Preferences;
 import com.mappy.widgets.weather.forecast.Cache;
+import com.mappy.widgets.weather.forecast.Queue;
 import com.mappy.widgets.weather.forecast.Record;
-import com.mappy.widgets.weather.forecast.Query;
 import com.mappy.widgets.weather.widget.WeatherIcons;
 import com.mappy.widgets.weather.widget.WeatherWidget;
 
@@ -37,11 +37,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 
 public class Configure
     extends FragmentActivity
-    implements Query.Callback
+    implements Queue.Callback
 {
     private static final String TAG = "Weather.Configure";
 

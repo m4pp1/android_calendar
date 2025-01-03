@@ -16,8 +16,8 @@ import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.weather.activity.Configure;
 import com.mappy.widgets.weather.forecast.Cache;
+import com.mappy.widgets.weather.forecast.Queue;
 import com.mappy.widgets.weather.forecast.Record;
-import com.mappy.widgets.weather.forecast.Query;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -261,7 +261,7 @@ public class WeatherWidget
 
     // Helper class, so Forecast callbacks can update the cache and the widget in one go
     // (rather than having the cache send a widget update, which involves a delay)
-    static class WidgetQueryCallback implements Query.Callback
+    static class WidgetQueryCallback implements Queue.Callback
     {
         WidgetQueryCallback(Context context, AppWidgetManager widgetManager, int widgetId, Cache cache)
         {

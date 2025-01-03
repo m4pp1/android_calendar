@@ -4,9 +4,6 @@ import static android.content.Context.POWER_SERVICE;
 
 import android.content.Context;
 import android.net.wifi.WifiManager;
-import android.os.AsyncTask;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.PowerManager;
 
 import com.mappy.widgets.common.FLogger;
@@ -31,12 +28,25 @@ public class Query
     // public interface
     //
 
-    public interface Callback
+    static public Record[] Run(Context context, float lat, float lon)
     {
-        void ForecastComplete(Record[] records);
-    };
+        long start = System.currentTimeMillis();
 
-    // TODO: move enum and array to end
+        String urlPath = "https://api.open-meteo.com/v1/forecast";
+        String params = BuildParams(lat, lon);
+        String json = DownloadForecast(context, urlPath, params);
+        Record[] records = BuildRecords(json);
+
+        long time = System.currentTimeMillis() - start;
+        FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
+
+        return records;
+    }
+
+    //
+    // private interface
+    //
+
     enum Stat
     {
         Time,
@@ -59,25 +69,6 @@ public class Query
         "wind_speed_10m",            // WindSpeed
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
-
-    static public Record[] Run(Context context, float lat, float lon)
-    {
-        long start = System.currentTimeMillis();
-
-        String urlPath = "https://api.open-meteo.com/v1/forecast";
-        String params = BuildParams(lat, lon);
-        String json = DownloadForecast(context, urlPath, params);
-        Record[] records = BuildRecords(json);
-
-        long time = System.currentTimeMillis() - start;
-        FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
-
-        return records;
-    }
-
-    //
-    // private interface
-    //
 
     static String BuildParams(float latitude, float longitude)
     {

@@ -12,9 +12,14 @@ public class Queue extends Thread
     // public
     //
 
+    public interface Callback
+    {
+        void ForecastComplete(Record[] records);
+    };
+
     public static class Data
     {
-        public Data(Context context, Query.Callback callback, float lat, float lon)
+        public Data(Context context, Callback callback, float lat, float lon)
         {
             mContext = context;
             mCallback = callback;
@@ -23,7 +28,7 @@ public class Queue extends Thread
         }
 
         Context mContext;
-        Query.Callback mCallback;
+        Callback mCallback;
         float mLat;
         float mLon;
         Record[] mRecords;

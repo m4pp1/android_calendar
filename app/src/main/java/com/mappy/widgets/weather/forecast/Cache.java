@@ -79,7 +79,7 @@ public class Cache
         return action.equals(AlarmConfig.mActionName);
     }
 
-    public void Request(Query.Callback callback)
+    public void Request(Queue.Callback callback)
     {
         boolean useCustomCallback = (callback != null);
         FLogger.Log(TAG, "Request: usesCustomCallback=" + useCustomCallback);
