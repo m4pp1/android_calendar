@@ -140,6 +140,8 @@ public class LogViewActivity
                 while( (line = reader.readLine()) != null )
                     mLines.add(line);
 
+                inputStream.close();
+
                 mAdapter.notifyDataSetChanged();
             }
             catch(IOException e)
