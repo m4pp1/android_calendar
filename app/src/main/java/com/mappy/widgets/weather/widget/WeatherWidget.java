@@ -206,6 +206,8 @@ public class WeatherWidget
     @Override
     public void onReceive(Context context, Intent intent)
     {
+        FLogger.Init(context); // TODO: move me to some common activity
+
         super.onReceive(context, intent);
 
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
