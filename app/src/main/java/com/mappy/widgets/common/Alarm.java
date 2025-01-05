@@ -58,12 +58,12 @@ public class Alarm
                 if (config.mIntervalMinutes > 0)
                 {
                     Calendar now = Calendar.getInstance();
-                    long deltaMS = (long)config.mIntervalMinutes * 60L * 1000L;
+                    //long deltaMS = (long)config.mIntervalMinutes * 60L * 1000L;
                     while(nextTime.before(now))
                     {
-                        Log.d(TAG, "add");
-                        //nextTime.add(Calendar.MINUTE, config.mIntervalMinutes);
-                        nextTime.setTimeInMillis(nextTime.getTimeInMillis() + deltaMS);
+                        FLogger.Log(TAG, "add"); // i've got it in my head this can endless loop, log to see
+                        nextTime.add(Calendar.MINUTE, config.mIntervalMinutes);
+                        //nextTime.setTimeInMillis(nextTime.getTimeInMillis() + deltaMS);
                     }
                 }
 
