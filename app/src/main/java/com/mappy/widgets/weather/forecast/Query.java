@@ -135,7 +135,8 @@ public class Query extends AsyncTask<Void, Void, Record[]>
         }
 
         WifiManager wm = (WifiManager)mContext.getSystemService(Context.WIFI_SERVICE);
-        WifiManager.WifiLock wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL , "Forecast::WifiLock");
+        WifiManager.WifiLock wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL, "Forecast::WifiLock");
+        wifiLock.acquire();
 
         try
         {
