@@ -44,6 +44,7 @@ public class Configure
     implements Query.Callback
 {
     private static final String TAG = "Weather.Configure";
+    private static final boolean UseWidgetCache = true; // can be set to false for debugging
 
     //
     // public
@@ -66,7 +67,10 @@ public class Configure
         super.onResume();
 
         // get the cache again and rebuild the ui
-        mCache = WeatherWidget.mCache.get(mWidgetId);
+        if (UseWidgetCache)
+            mCache = WeatherWidget.mCache.get(mWidgetId);
+        else
+            mCache = null;
         CompletedOnMainThread();
     }
 
@@ -158,7 +162,8 @@ public class Configure
 
         // load cache
         Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
-        loadCacheButton.setEnabled(mCache == null);
+        if (UseWidgetCache)
+            loadCacheButton.setEnabled(mCache == null);
         loadCacheButton.setOnClickListener(v -> { LoadCacheClicked(); });
 
         // show logs
