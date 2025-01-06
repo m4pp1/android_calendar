@@ -54,11 +54,10 @@ public class Configure
     {
         super.onCreate(savedInstanceState);
         mWidgetId = getIntent().getIntExtra("widgetId", -1);
-        mCache = WeatherWidget.mCache.get(mWidgetId); // if widget is unloaded, afaics will instantiate a WeatherWidget to call static methods
-
         setContentView(R.layout.weather_config);
 
-        CompletedOnMainThread();
+        // onResume is always called before the activity runs,
+        // so we'll do the remaining work there
     }
 
     @Override
