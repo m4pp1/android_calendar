@@ -53,9 +53,11 @@ public class Cache
         return mRecords;
     }
 
+    static boolean once = true;
+
     public boolean NeedsForecast()
     {
-        String status = "";
+        /*String status = "";
         boolean queue = true;
 
         if (mRecords == null)
@@ -70,7 +72,10 @@ public class Cache
             return false;
 
        FLogger.Log(TAG, "NeedsForecast() returned true: " + status);
-       return true;
+       return true;*/
+        boolean ret = once;
+        once = false;
+        return ret;
     }
 
     // Forecast refresh: enqueue work
@@ -84,7 +89,7 @@ public class Cache
         boolean useCustomCallback = (callback != null);
         FLogger.Log(TAG, "Request: usesCustomCallback=" + useCustomCallback);
 
-        Queue.Data data = new Queue.Data(mContext, callback, mLocation.mLat, mLocation.mLon);
+        Queue.Request data = new Queue.Request(mContext, callback, mLocation.mLat, mLocation.mLon);
         Queue.Enqueue(data);
     }
 

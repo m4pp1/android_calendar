@@ -4,11 +4,24 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import androidx.annotation.NonNull;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
+import androidx.work.Data;
+import androidx.work.ListenableWorker;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
+import androidx.work.WorkRequest;
+import androidx.work.Worker;
+import androidx.work.WorkerParameters;
+
 import com.mappy.widgets.common.FLogger;
 
-import java.util.LinkedList;
+import java.util.List;
+import java.util.UUID;
 
-public class Queue extends Thread
+public class Queue extends Worker
 {
     //
     // public
@@ -19,9 +32,9 @@ public class Queue extends Thread
         void ForecastComplete(Record[] records);
     };
 
-    public static class Data
+    public static class Request
     {
-        public Data(Context context, Callback callback, float lat, float lon)
+        public Request(Context context, Callback callback, float lat, float lon)
         {
             mContext = context;
             mCallback = callback;
@@ -33,122 +46,106 @@ public class Queue extends Thread
         Callback mCallback;
         float mLat;
         float mLon;
-        Record[] mRecords;
     }
 
-    public static void Enqueue(Data data)
+    public static void Enqueue(Request request)
     {
-        mInstance._Enqueue(data);
+        Context context = request.mContext;
+        String tag = UUID.randomUUID().toString();
+        String filename = context.getCacheDir() + "/" + tag;
+
+        Data.Builder builder = new Data.Builder();
+        builder.putFloat(KEY_LAT, request.mLat);
+        builder.putFloat(KEY_LON, request.mLon);
+        builder.putString(KEY_NAME, filename);
+        builder.putLong(KEY_TIME, System.currentTimeMillis());
+
+        FLogger.Log(TAG, "Enqueue() " + filename);
+
+        WorkRequest uploadWorkRequest =
+            new OneTimeWorkRequest.Builder(Queue.class)
+            .setInputData(builder.build())
+            .addTag(tag)
+            .build();
+
+        WorkManager workManager = WorkManager.getInstance(request.mContext);
+
+        workManager.enqueue(uploadWorkRequest);
+        LiveData<List<WorkInfo>> savedWorkInfo = workManager.getWorkInfosByTagLiveData(tag);
+        savedWorkInfo.observeForever(new Observer<List<WorkInfo>>()
+        {
+            @Override
+            public void onChanged(List<WorkInfo> workInfos)
+            {
+                FLogger.Log(TAG, "onchanged() " + filename);
+
+                if (workInfos == null || workInfos.isEmpty())
+                    return;
+
+                WorkInfo workInfo = workInfos.get(0);
+                if (workInfo.getState().isFinished())
+                {
+                    LoadResultsAndCallbackOnMainThread(context, filename, request.mCallback);
+                }
+            }
+        });
     }
-
-    //
-    // static
-    //
-
-    private static final String TAG = "Weather.Forecast.Queue";
-    static Queue mInstance = new Queue();
 
     //
     // private
     //
 
-    java.util.Queue<Data> mQueue = new LinkedList<>();
-    boolean mWaitingOnMainThread = false;
+    private static final String TAG = "Weather.Forecast.Queue";
+    private static final String KEY_LAT = "Lat";
+    private static final String KEY_LON = "Lon";
+    private static final String KEY_NAME = "Name";
+    private static final String KEY_TIME = "Time";
 
-    Queue()
+    public Queue(@NonNull Context context,
+          @NonNull WorkerParameters params)
     {
-        setName("Queue");
-        start();
+        super(context, params);
     }
 
-    void _Enqueue(Data data)
-    {
-        synchronized (this)
-        {
-            boolean wasQueueEmpty = mQueue.isEmpty();
-
-            FLogger.Log(TAG, "Enqueue");
-            mQueue.add(data);
-
-            // unless we're waiting for the main thread callback to fire (which will also ThreadWake)
-            // wake us now
-            if (wasQueueEmpty && !mWaitingOnMainThread)
-            {
-                FLogger.Log(TAG, "Waking");
-                notify();
-            }
-        }
-    }
-
+    @NonNull
     @Override
-    public void run()
+    public Result doWork()
     {
-        while(true)
-        {
-            FLogger.Log(TAG, "Tick");
+        // read inputs
+        Data data = getInputData();
+        float lat = data.getFloat(KEY_LAT, 0);
+        float lon = data.getFloat(KEY_LON, 0);
+        String name = data.getString(KEY_NAME);
+        long startTime = data.getLong(KEY_TIME, 0);
 
-            // wait and extract
-            Data data;
-            synchronized(this)
-            {
-                try
-                {
-                    if (mQueue.isEmpty() || mWaitingOnMainThread)
-                    {
-                        FLogger.Log(TAG, "Wait: " + (mWaitingOnMainThread ? "main thread" : "queue"));
-                        wait();
-                    }
-                }
-                catch(Exception e)
-                {
-                    e.printStackTrace();
-                }
+        FLogger.Log(TAG, "doWork() " + name);
 
-                FLogger.Log(TAG, "Poll");
-                assert(!mWaitingOnMainThread);
-                data = mQueue.poll();
-            }
+        // download
+        ListenableWorker.Result result;
+        if (Query.DownloadTo(getApplicationContext(), lat, lon, name))
+            result = Result.success();
+        else
+            result = Result.failure();
 
-            if (data != null)
-            {
-                FLogger.Log(TAG, "Process");
+        // log
+        long time = System.currentTimeMillis() - startTime;
+        FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
 
-                // do work (should not be within a lock, we don't want to block the main thread)
-                data.mRecords = Query.Run(
-                        data.mContext,
-                        data.mLat,
-                        data.mLon
-                );
-
-                // setup main thread work
-                synchronized(this)
-                {
-                    FLogger.Log(TAG, "Queue for main thread");
-
-                    mWaitingOnMainThread = true;
-
-                    Handler handler = new Handler(Looper.getMainLooper());
-                    handler.post(() ->
-                    {
-                        CallbackOnMainThread(data);
-                    });
-                }
-            }
-        }
+        return result;
     }
 
-    void CallbackOnMainThread(Data data)
+    private static void LoadResultsAndCallbackOnMainThread(Context context, String filename, Callback callback)
     {
-        synchronized(this)
+        FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread() " + filename);
+
+        // decode results
+        Record[] records = Query.LoadRecords(context, filename);
+
+        // fire callback, on main thread
+        Handler handler = new Handler(Looper.getMainLooper());
+        handler.post(() ->
         {
-            FLogger.Log(TAG, "Firing callback");
-
-            data.mCallback.ForecastComplete(data.mRecords);
-            mWaitingOnMainThread = false;
-
-            // wake us, to see if there is any more work to do
-            FLogger.Log(TAG, "Wake");
-            notify();
-        }
+            callback.ForecastComplete(records);
+        });
     }
 }

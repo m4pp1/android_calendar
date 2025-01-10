@@ -11,9 +11,17 @@ import com.mappy.widgets.common.FLogger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -28,24 +36,111 @@ public class Query
     // public interface
     //
 
-    static public Record[] Run(Context context, float lat, float lon)
+    static public boolean DownloadTo(Context context, float lat, float lon, String filename)
     {
-        long start = System.currentTimeMillis();
-
         String urlPath = "https://api.open-meteo.com/v1/forecast";
         String params = BuildParams(lat, lon);
         String json = DownloadForecast(context, urlPath, params);
-        Record[] records = BuildRecords(json);
 
-        long time = System.currentTimeMillis() - start;
-        FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
+        return SaveFile(context, filename, json);
+    }
 
-        return records;
+    static public Record[] LoadRecords(Context context, String filename)
+    {
+        String json = LoadAndDeleteFile(context, filename);
+
+        if (json == null)
+            return null;
+
+        return BuildRecords(json);
     }
 
     //
     // private interface
     //
+
+    static private boolean SaveFile(Context context, String filename, String text)
+    {
+        try
+        {
+            /*FileOutputStream outputStream = context.openFileOutput(filename, Context.MODE_PRIVATE);
+            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream);
+            outputStreamWriter.write(text);
+            outputStreamWriter.close();*/
+            File file = new File(filename);
+            try
+            {
+                if (!file.exists())
+                {
+                    //noinspection ResultOfMethodCallIgnored
+                    file.createNewFile();
+                }
+
+                BufferedWriter buf = new BufferedWriter(new FileWriter(file, false));
+                buf.append(text);
+                buf.close();
+            }
+            catch (IOException e)
+            {
+                FLogger.Log(TAG, "SaveCache: exception " + e);
+            }
+
+            return true;
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    static private String LoadAndDeleteFile(Context context, String filename)
+    {
+        try
+        {
+            /*InputStream inputStream = context.openFileInput(filename);
+
+            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+
+            String receiveString = "";
+            StringBuilder stringBuilder = new StringBuilder();
+
+            while ( (receiveString = bufferedReader.readLine()) != null )
+            {
+                stringBuilder.append("\n").append(receiveString);
+            }
+
+            inputStream.close();
+
+            File file = new File(filename);
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();*/
+
+            File file = new File(filename);
+            if (file.exists())
+            {
+                FileInputStream inputStream = new FileInputStream(file);
+                int size = inputStream.available();
+                byte[] buffer = new byte[size];
+                inputStream.read(buffer);
+                inputStream.close();
+
+                String jsonString = new String(buffer, StandardCharsets.UTF_8);
+                file.delete();
+                return jsonString;
+            }
+
+            return null;
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
 
     enum Stat
     {
