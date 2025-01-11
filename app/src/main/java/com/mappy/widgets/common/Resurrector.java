@@ -3,8 +3,10 @@ package com.mappy.widgets.common;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Debug;
 
 import com.mappy.widgets.calendar.widget.CalendarWidget;
+import com.mappy.widgets.weather.forecast.Cache;
 import com.mappy.widgets.weather.widget.WeatherWidget;
 
 public class Resurrector
@@ -28,6 +30,13 @@ public class Resurrector
     {
         int[] ids = appWidgetManager.getAppWidgetIds(new ComponentName(context, WeatherWidget.class));
         for(int id : ids)
+        {
+            // given we're in the resurrector, if the debugger is attached, this is very likely a debugger load
+            // so it's probably helpful to restart our WorkManager Workers
+            if (Debug.isDebuggerConnected())
+                Cache.DebugQueueWidgetReplace(id);
+
             WeatherWidget.updateAppWidget(context, appWidgetManager, id);
+        }
     }
 }

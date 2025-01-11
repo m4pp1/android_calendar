@@ -55,6 +55,12 @@ public class Cache implements LifecycleOwner, AutoCloseable
     //
 
     static HashMap<Integer, Cache> mHashMap = new HashMap<Integer, Cache>();
+    static List<Integer> mDebugWidgetsRequiringWorkReplace = new ArrayList<>();
+
+    public static void DebugQueueWidgetReplace(int widgetId)
+    {
+        mDebugWidgetsRequiringWorkReplace.add(widgetId);
+    }
 
     public static Cache Get(Context context, int widgetId)
     {
@@ -246,9 +252,14 @@ public class Cache implements LifecycleOwner, AutoCloseable
             .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.MINUTES) // retry after 15 min, then 30 mins later than that retry, etc
             .build();
 
-        // TODO: while debugging, we want to REPLACE on debugger startup, but at no other time - which i don't have a test for.
-        // otherwise we *should* be using KEEP to protect against is getting unloaded, then reloaded
-        ExistingPeriodicWorkPolicy existingPolicy =  ExistingPeriodicWorkPolicy.REPLACE;//ExistingPeriodicWorkPolicy.KEEP;
+        ExistingPeriodicWorkPolicy existingPolicy = ExistingPeriodicWorkPolicy.KEEP;
+        if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
+        {
+            existingPolicy = ExistingPeriodicWorkPolicy.REPLACE;
+            mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
+        }
+        FLogger.Log(TAG, "CreateWorker with policy " + existingPolicy.toString());
+
         WorkManager workManager = WorkManager.getInstance(mContext);
         workManager.enqueueUniquePeriodicWork(tag, existingPolicy, refreshWorkRequest);
 
