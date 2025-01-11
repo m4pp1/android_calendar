@@ -11,17 +11,14 @@ import com.mappy.widgets.common.FLogger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -66,10 +63,6 @@ public class Query
     {
         try
         {
-            /*FileOutputStream outputStream = context.openFileOutput(filename, Context.MODE_PRIVATE);
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream);
-            outputStreamWriter.write(text);
-            outputStreamWriter.close();*/
             File file = new File(filename);
             try
             {
@@ -102,25 +95,6 @@ public class Query
     {
         try
         {
-            /*InputStream inputStream = context.openFileInput(filename);
-
-            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
-            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
-
-            String receiveString = "";
-            StringBuilder stringBuilder = new StringBuilder();
-
-            while ( (receiveString = bufferedReader.readLine()) != null )
-            {
-                stringBuilder.append("\n").append(receiveString);
-            }
-
-            inputStream.close();
-
-            File file = new File(filename);
-            //noinspection ResultOfMethodCallIgnored
-            file.delete();*/
-
             File file = new File(filename);
             if (file.exists())
             {
