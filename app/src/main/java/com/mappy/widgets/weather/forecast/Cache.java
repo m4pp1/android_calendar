@@ -155,7 +155,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
     @Override
     public Lifecycle getLifecycle()
     {
-        Log.d(TAG, "getLifecycle() returning:" + mLifecycleRegistry.getCurrentState() + " observers:" + mLifecycleRegistry.getObserverCount());
+        //Log.d(TAG, "getLifecycle() returning:" + mLifecycleRegistry.getCurrentState() + " observers:" + mLifecycleRegistry.getObserverCount());
         return mLifecycleRegistry;
     }
 
