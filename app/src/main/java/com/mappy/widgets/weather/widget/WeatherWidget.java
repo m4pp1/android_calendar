@@ -242,13 +242,17 @@ public class WeatherWidget
     }
 
     // called from LocationSelect when the Location for a widget has been selected
-    // TODO: i think we need to do more than invalidate in this case, we need to force it to refresh its data
     public static void RecreateCacheForWidgetId(Context context, int appWidgetId)
     {
         FLogger.Log(TAG, "RecreateCacheForWidgetId " + appWidgetId);
 
-        // remove old cache entry for widget, since it likely points at the wrong data anyway
-        /*mCache.remove(appWidgetId);*/Cache.Invalidate(context, appWidgetId);
+        // remove old Cache for widget, since it likely points at the wrong data anyway
+        // this will also call Cache.close() which effectively kills the Observer
+        Cache.Invalidate(context, appWidgetId);
+
+        // use a debug mechanism to cause the next Worker setup to be 'REPLACE',
+        // which will cause it to be run immediately (fetching data)
+        Cache.DebugQueueWidgetReplace(appWidgetId);
 
         // trigger an update on the widget,
         // which will cause it to recreate its repaint the widget (and add the cache in the process)

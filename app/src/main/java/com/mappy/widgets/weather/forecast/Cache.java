@@ -198,6 +198,16 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 Data.Builder builder = new Data.Builder();
                 builder.putString(KEY_OUT_FILENAME, filename);
 
+                /* dummy sleep to test weather.activity.Configure repaint
+                try
+                {
+                    Thread.sleep(5000);
+                }
+                catch(Exception e)
+                {
+                    e.printStackTrace();
+                }*/
+
                 // - since this is a periodic worker, our observer can't just use isFinished()
                 //   this never happens as the moment we return Result.success()
                 //   our job state returns to ENQUEUED
