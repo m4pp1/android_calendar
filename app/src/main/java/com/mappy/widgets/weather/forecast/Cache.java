@@ -174,12 +174,13 @@ public class Cache implements LifecycleOwner, AutoCloseable
         @Override
         public Result doWork()
         {
+            long startTime = System.currentTimeMillis();
+
             // read inputs
             Data inputData = getInputData();
             float lat = inputData.getFloat(KEY_IN_LAT, 0);
             float lon = inputData.getFloat(KEY_IN_LON, 0);
             String name = inputData.getString(KEY_IN_NAME);
-            long startTime = inputData.getLong(KEY_IN_TIME, 0);
 
             FLogger.Log(TAG, "doWork() " + name);
 
@@ -191,7 +192,12 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 Data.Builder builder = new Data.Builder();
                 builder.putString(KEY_OUT_FILENAME, filename);
 
-                // note: don't return Result.success() immediately or we'll return to ENQUEUED and lose it, instead...
+                // - since this is a periodic worker, our observer can't just use isFinished()
+                //   this never happens as the moment we return Result.success()
+                //   our job state returns to ENQUEUED
+                // - instead set progress here,
+                //   then use getProgress in the observer instead of isFinished()
+                // - see https://stackoverflow.com/questions/51476480/workstatus-observer-always-in-enqueued-state/76920949#76920949
                 Data outputData = builder.build();
                 setProgressAsync(outputData);
                 try
@@ -218,7 +224,6 @@ public class Cache implements LifecycleOwner, AutoCloseable
     private static final String KEY_IN_LAT = "Lat";
     private static final String KEY_IN_LON = "Lon";
     private static final String KEY_IN_NAME = "Name";
-    private static final String KEY_IN_TIME = "Time";
 
     private static final String KEY_OUT_FILENAME = "Time";
 
@@ -232,7 +237,6 @@ public class Cache implements LifecycleOwner, AutoCloseable
         builder.putFloat(KEY_IN_LAT, mLocation.mLat);
         builder.putFloat(KEY_IN_LON, mLocation.mLon);
         builder.putString(KEY_IN_NAME, tag); // mLocation.name would be nice, but it's more important the scratch filename is unique
-        builder.putLong(KEY_IN_TIME, System.currentTimeMillis());
 
         PeriodicWorkRequest refreshWorkRequest = new
             PeriodicWorkRequest.Builder(RefreshWorker.class, 1, TimeUnit.HOURS)
