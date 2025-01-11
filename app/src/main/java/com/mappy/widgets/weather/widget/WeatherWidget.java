@@ -12,11 +12,9 @@ import android.view.View;
 import android.widget.RemoteViews;
 
 import com.mappy.widgets.R;
-import com.mappy.widgets.common.Alarm;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.weather.activity.Configure;
 import com.mappy.widgets.weather.forecast.Cache;
-import com.mappy.widgets.weather.forecast.Queue;
 import com.mappy.widgets.weather.forecast.Record;
 
 import java.text.SimpleDateFormat;
@@ -29,7 +27,6 @@ public class WeatherWidget
 {
     private static final String TAG = "Weather.Widget";
 
-    public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.weather_main;
 
     static class Leecher
@@ -133,14 +130,7 @@ public class WeatherWidget
             FLogger.Log(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);
 
-            // Primarily for debugging: ensure timer is set up
-            // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
-            Alarm.set(mContext, AlarmConfig, null,true);
-
-            // now we've entirely populated the ui we can register the callback
-            // otherwise we risk it firing from another thread before we're done
-            if (mCache.NeedsForecast())
-                mCache.Request(new WidgetQueryCallback(mContext, mAppWidgetManager, mID, mCache));
+            // TODO: possibly we want to trigger a Cache refresh if !mCache.NeedsForecast()
         }
 
         Record GetRecordForDate(Date date, Record[] records)
@@ -152,8 +142,6 @@ public class WeatherWidget
             return null;
         }
     };
-
-    public static HashMap<Integer, Cache> mCache = new HashMap<Integer, Cache>();
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds)
@@ -170,37 +158,57 @@ public class WeatherWidget
         }
     }
 
+    // single static callback
+    static class CacheChangedHandler implements Cache.Callback
+    {
+        @Override
+        public void ForecastComplete(Context context, int handle, Record[] records)
+        {
+            if (records != null) // no point updating if there is no data
+            {
+                // trigger an update on the widget,
+                // which will cause it to recreate its repaint the widget (and add the cache in the process)
+                AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+                updateAppWidget(context, appWidgetManager, handle);
+            }
+        }
+    }
+    static CacheChangedHandler mHandler = new CacheChangedHandler();
+
     public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId)
     {
         FLogger.Init(context); // TODO: move me to some common activity
         FLogger.Log(TAG, "weather updateAppWidget");
 
-        Cache cache = mCache.get(appWidgetId);
-        if (cache == null)
-        {
-            cache = new Cache(context, appWidgetId);
-            mCache.put(appWidgetId, cache);
-        }
+        // ensure a cache is created for this appWidgetId
+        Cache cache = Cache.Get(context, appWidgetId);
 
+        // hook us up as a callback
+        cache.Register(mHandler);
+
+        // start the widget update process
         new Leecher(context, appWidgetManager, appWidgetId, cache);
     }
 
     @Override
     public void onEnabled(Context context)
     {
-        // Enter relevant functionality for when the first widget is created
         FLogger.Log(TAG, "onEnabled");
-        Alarm.set(context, AlarmConfig, null, false);
     }
 
     @Override
     public void onDisabled(Context context)
     {
-        // Enter relevant functionality for when the last widget is disabled
         FLogger.Log(TAG, "onDisabled");
-        Alarm.cancel(context, AlarmConfig);
+    }
 
-        mCache.clear(); // TODO: ideally we'd remove each one as we went
+    @Override
+    public void onDeleted(Context context, int[] appWidgetIds)
+    {
+        FLogger.Log(TAG, "onDeleted");
+
+        for(int appWidgetId : appWidgetIds)
+            Cache.Invalidate(context, appWidgetId);
     }
 
     @Override
@@ -223,19 +231,6 @@ public class WeatherWidget
                 break;
         }
 
-        if (action.equals(AlarmConfig.mActionName))
-            update = true;
-
-        for(int widgetId : widgetIds)
-        {
-            Cache cache = mCache.get(widgetId);
-            if (cache != null && Cache.IsActionFor(action))
-            {
-                FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
-                cache.Request(new WidgetQueryCallback(context, appWidgetManager, widgetId, cache));
-            }
-        }
-
         if (update)
         {
             for(int widgetId : widgetIds)
@@ -246,45 +241,18 @@ public class WeatherWidget
         }
     }
 
+    // called from LocationSelect when the Location for a widget has been selected
+    // TODO: i think we need to do more than invalidate in this case, we need to force it to refresh its data
     public static void RecreateCacheForWidgetId(Context context, int appWidgetId)
     {
         FLogger.Log(TAG, "RecreateCacheForWidgetId " + appWidgetId);
 
         // remove old cache entry for widget, since it likely points at the wrong data anyway
-        mCache.remove(appWidgetId);
+        /*mCache.remove(appWidgetId);*/Cache.Invalidate(context, appWidgetId);
 
         // trigger an update on the widget,
         // which will cause it to recreate its repaint the widget (and add the cache in the process)
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
         updateAppWidget(context, appWidgetManager, appWidgetId);
-    }
-
-    // Helper class, so Forecast callbacks can update the cache and the widget in one go
-    // (rather than having the cache send a widget update, which involves a delay)
-    static class WidgetQueryCallback implements Queue.Callback
-    {
-        WidgetQueryCallback(Context context, AppWidgetManager widgetManager, int widgetId, Cache cache)
-        {
-            mContext = context;
-            mAppWidgetManager = widgetManager;
-            mWidgetId = widgetId;
-            mCache = cache;
-        }
-
-        @Override
-        public void ForecastComplete(Record[] records)
-        {
-            mCache.ForecastComplete(records);
-
-            // if we get null records, there isn't much point in updating the widget
-            // we'll leave it in the hands of the widget update
-            if (records != null)
-                updateAppWidget(mContext, mAppWidgetManager, mWidgetId);
-        }
-
-        Context mContext;
-        AppWidgetManager mAppWidgetManager;
-        int mWidgetId;
-        Cache mCache;
     }
 }

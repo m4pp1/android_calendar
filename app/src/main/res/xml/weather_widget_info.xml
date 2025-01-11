@@ -7,7 +7,7 @@
     android:minWidth="320dp"
     android:previewImage="@drawable/weather_appwidget_preview"
     android:resizeMode="horizontal"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="900000"
     android:widgetCategory="home_screen|keyguard"
     android:configure="com.mappy.widgets.config.ConfigureActivity"
     android:widgetFeatures="reconfigurable"

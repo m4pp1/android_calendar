@@ -1,11 +1,30 @@
 package com.mappy.widgets.weather.forecast;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 
-import com.mappy.widgets.common.Alarm;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LifecycleRegistry;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ListenableWorker;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
+import androidx.work.WorkRequest;
+import androidx.work.Worker;
+import androidx.work.WorkerParameters;
+
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.weather.location.LocationData;
-import com.mappy.widgets.weather.widget.WeatherWidget;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -17,30 +36,268 @@ import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
-public class Cache
+public class Cache implements LifecycleOwner, AutoCloseable
 {
     private static final String TAG = "Weather.Forecast.Cache";
-    private static final boolean UseSynchronousQuery = true;
-    public static Alarm.Config AlarmConfig = new Alarm.Config(WeatherWidget.class, "REFRESH_FORECAST", 0);
 
     //
-    // public interface
+    // singleton access
     //
 
-    public Cache(Context context, int widgetId)
+    static HashMap<Integer, Cache> mHashMap = new HashMap<Integer, Cache>();
+
+    public static Cache Get(Context context, int widgetId)
+    {
+        if (!mHashMap.containsKey(widgetId))
+        {
+            Cache cache = new Cache(context, widgetId);
+            mHashMap.put(widgetId, cache);
+        }
+
+        return mHashMap.get(widgetId);
+    }
+
+    // widget id likely has a new location, so should create a Cache for that location
+    public static void Invalidate(Context context, int widgetId)
+    {
+        Cache cache = mHashMap.get(widgetId);
+        cache.close();
+
+        mHashMap.remove(widgetId);
+    }
+
+    Cache(Context context, int widgetId)
     {
         mContext = context;
+        mWidgetId = widgetId;
 
         mLocation = LocationData.Get(context, widgetId);
 
         mCacheFilename = context.getCacheDir() + "/" + "ForecastCache_" + mLocation.mName + ".txt";
 
         LoadCache();
+
+        CreateLifecycle();
+        CreateWorker();
     }
+
+    @Override
+    public void close()
+    {
+        FLogger.Log(TAG, "close()");
+
+        DestroyLifecycle();
+    }
+
+    //
+    // handle management
+    //
+
+    List<Callback> mRegisteredCallbacks = new ArrayList<>();
+
+    public interface Callback
+    {
+        void ForecastComplete(Context context, int handle, Record[] records);
+    };
+
+    public void Register(Callback callback)
+    {
+        if (!mRegisteredCallbacks.contains(callback))
+            mRegisteredCallbacks.add(callback);
+        // TODO: something about a first call maybe?
+    }
+
+    public void Unregister(Callback callback)
+    {
+        mRegisteredCallbacks.remove(callback);
+    }
+
+    void FireCallbacks(Context context, Record[] records)
+    {
+        for(Callback callback : mRegisteredCallbacks)
+        {
+            callback.ForecastComplete(context, mWidgetId, records);
+        }
+    }
+
+    //
+    //
+    //
+
+    private LifecycleRegistry mLifecycleRegistry;
+
+    void CreateLifecycle()
+    {
+        Log.d(TAG, "CreateLifecycle()");
+
+        mLifecycleRegistry = new LifecycleRegistry(this);
+        mLifecycleRegistry.setCurrentState(Lifecycle.State.STARTED);
+    }
+
+    void DestroyLifecycle()
+    {
+        Log.d(TAG, "DestroyLifecycle()");
+
+        mLifecycleRegistry.setCurrentState(Lifecycle.State.DESTROYED);
+    }
+
+    @NonNull
+    @Override
+    public Lifecycle getLifecycle()
+    {
+        Log.d(TAG, "getLifecycle() returning:" + mLifecycleRegistry.getCurrentState() + " observers:" + mLifecycleRegistry.getObserverCount());
+        return mLifecycleRegistry;
+    }
+
+    //
+    // Worker
+    //
+
+    public static class RefreshWorker extends Worker
+    {
+        public RefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
+        {
+            super(context, workerParams);
+        }
+
+        @NonNull
+        @Override
+        public Result doWork()
+        {
+            // read inputs
+            Data inputData = getInputData();
+            float lat = inputData.getFloat(KEY_IN_LAT, 0);
+            float lon = inputData.getFloat(KEY_IN_LON, 0);
+            String name = inputData.getString(KEY_IN_NAME);
+            long startTime = inputData.getLong(KEY_IN_TIME, 0);
+
+            FLogger.Log(TAG, "doWork() " + name);
+
+            // download
+            ListenableWorker.Result result;
+            String filename = getApplicationContext().getCacheDir() + "/" + name + ".tmp";
+            if (Query.DownloadTo(getApplicationContext(), lat, lon, filename))
+            {
+                Data.Builder builder = new Data.Builder();
+                builder.putString(KEY_OUT_FILENAME, filename);
+
+                // note: don't return Result.success() immediately or we'll return to ENQUEUED and lose it, instead...
+                Data outputData = builder.build();
+                setProgressAsync(outputData);
+                try
+                {
+                    Thread.sleep(1000);
+                }
+                catch(Exception e)
+                {
+                    e.printStackTrace();
+                }
+                result = Result.success(outputData);
+            }
+            else
+                result = Result.retry(); // TODO: decide some retry values
+
+            // log
+            long time = System.currentTimeMillis() - startTime;
+            FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
+
+            return result;
+        }
+    }
+
+    private static final String KEY_IN_LAT = "Lat";
+    private static final String KEY_IN_LON = "Lon";
+    private static final String KEY_IN_NAME = "Name";
+    private static final String KEY_IN_TIME = "Time";
+
+    private static final String KEY_OUT_FILENAME = "Time";
+
+    private void CreateWorker()
+    {
+        String tag = "widget_" + mWidgetId;
+
+        FLogger.Log(TAG, "CreateWorker " + tag);
+
+        Data.Builder builder = new Data.Builder();
+        builder.putFloat(KEY_IN_LAT, mLocation.mLat);
+        builder.putFloat(KEY_IN_LON, mLocation.mLon);
+        builder.putString(KEY_IN_NAME, tag); // mLocation.name would be nice, but it's more important the scratch filename is unique
+        builder.putLong(KEY_IN_TIME, System.currentTimeMillis());
+
+        PeriodicWorkRequest refreshWorkRequest = new
+            PeriodicWorkRequest.Builder(RefreshWorker.class, 1, TimeUnit.HOURS)
+            //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
+            .setInputData(builder.build())
+            .addTag(tag)
+            .build();
+
+        // TODO: while debugging, we want to REPLACE on debugger startup, but at no other time - which i don't have a test for.
+        // otherwise we *should* be using KEEP to protect against is getting unloaded, then reloaded
+        ExistingPeriodicWorkPolicy existingPolicy =  ExistingPeriodicWorkPolicy.REPLACE;//ExistingPeriodicWorkPolicy.KEEP;
+        WorkManager workManager = WorkManager.getInstance(mContext);
+        workManager.enqueueUniquePeriodicWork(tag, existingPolicy, refreshWorkRequest);
+
+        LiveData<List<WorkInfo>> savedWorkInfo = workManager.getWorkInfosByTagLiveData(tag);
+        savedWorkInfo.observe(this, new Observer<List<WorkInfo>>()
+        {
+            @Override
+            public void onChanged(List<WorkInfo> workInfos)
+            {
+                WorkInfo workInfo = null;
+                String status = "no data";
+                if (workInfos != null && !workInfos.isEmpty())
+                {
+                    workInfo = workInfos.get(0);
+                    status = workInfo.toString();
+                }
+                FLogger.Log(TAG, "onchanged():" + tag + " status:" + status);
+
+                if (workInfo != null)
+                {
+                    String filename = workInfo.getProgress().getString(KEY_OUT_FILENAME);
+                    if (filename != null)
+                        LoadResultsAndCallbackOnMainThread(mContext, filename, mWidgetId);
+                }
+            }
+        });
+    }
+
+    void LoadResultsAndCallbackOnMainThread(Context context, String filename, int widgetId)
+    {
+        FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()  " + filename);
+
+        // decode results
+        Record[] records = Query.LoadRecords(context, filename);
+
+        // on the main thread...
+        Handler handler = new Handler(Looper.getMainLooper());
+        handler.post(() ->
+        {
+            // if data is valid, update the cache
+            // (by doing this on the main thread we avoid having go mutex guard the cache file read/write)
+            if (records != null)
+            {
+                mRecords = records;
+                SaveCache();
+            }
+
+            // fire all callbacks
+            FireCallbacks(context, records);
+        });
+    }
+
+    //
+    // main public interface
+    //
 
     public String GetLocationName()
     {
@@ -53,60 +310,19 @@ public class Cache
         return mRecords;
     }
 
-    static boolean once = true;
-
     public boolean NeedsForecast()
     {
-        /*String status = "";
-        boolean queue = true;
+        String status = "";
 
         if (mRecords == null)
             status = "null records";
         else if (AreRecordsStale())
             status = "stale records";
-        else if (MissedForecastAlarm())
-            status = "missed alarm";
-        else if (!Alarm.isSet(mContext, AlarmConfig))
-            status = "update alarm"; // generally happens on startup
         else
             return false;
 
        FLogger.Log(TAG, "NeedsForecast() returned true: " + status);
-       return true;*/
-        boolean ret = once;
-        once = false;
-        return ret;
-    }
-
-    // Forecast refresh: enqueue work
-    static public boolean IsActionFor(String action)
-    {
-        return action.equals(AlarmConfig.mActionName);
-    }
-
-    public void Request(Queue.Callback callback)
-    {
-        boolean useCustomCallback = (callback != null);
-        FLogger.Log(TAG, "Request: usesCustomCallback=" + useCustomCallback);
-
-        Queue.Request data = new Queue.Request(mContext, callback, mLocation.mLat, mLocation.mLon);
-        Queue.Enqueue(data);
-    }
-
-    // Query.Callback style-interface, though we don't derive it
-    public void ForecastComplete(Record[] records)
-    {
-        boolean success = (records != null);
-
-        FLogger.Log(TAG, "ForecastComplete: " + (success ? "success" : "failed"));
-
-        if (success)
-        {
-            mRecords = records;
-            SaveCache();
-        }
-
-        QueueNextAlarm(success ? NextAlarmTime.Success : NextAlarmTime.FailRetryLater);
+       return true;
     }
 
     //
@@ -114,6 +330,7 @@ public class Cache
     //
 
     Context mContext;
+    int mWidgetId;
     LocationData mLocation;
     String mCacheFilename;
 
@@ -222,48 +439,5 @@ public class Cache
         }
 
         return true;
-    }
-
-    // this can happen in a couple of cases
-    // - occasional: we get REFRESH_WIDGET and a REFRESH_FORECAST is still pending.
-    //   this is kinda fixable by having Request() create a new thread, sleep and return
-    // - very rare: the alarm gets missed
-    //   since this does happen, it seems simpler to avoid the threading approach
-    //   described above and instead just catch it here
-    boolean MissedForecastAlarm()
-    {
-        Calendar now = Calendar.getInstance();
-        Calendar forecastAlarmCalendar = Alarm.getNextTime(mContext, AlarmConfig);
-
-        return forecastAlarmCalendar.before(now);
-    }
-
-    enum NextAlarmTime
-    {
-        FailRetryLater,
-        Success,
-    }
-
-    void QueueNextAlarm(NextAlarmTime nextAlarmTime)
-    {
-        Calendar next = Calendar.getInstance();
-
-        switch(nextAlarmTime)
-        {
-            case FailRetryLater:
-                next.add(Calendar.MINUTE, 30);
-                break;
-            case Success:
-                next.add(Calendar.HOUR_OF_DAY, /*6*/2); // TODO: hacked this down to increase bug repros
-                // TODO: maybe set minute to some random number to avoid synchronising to the hour?
-                // (note: since we know hour has increased this can never be in the past)
-                break;
-        }
-
-        Date date = new Date();
-        date.setTime(next.getTimeInMillis());
-        FLogger.Log(TAG, "QueueNextAlarm: " + date.toString());
-
-        Alarm.set(mContext, AlarmConfig, next, false);
     }
 }

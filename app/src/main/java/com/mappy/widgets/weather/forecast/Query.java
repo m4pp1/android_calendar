@@ -42,6 +42,9 @@ public class Query
         String params = BuildParams(lat, lon);
         String json = DownloadForecast(context, urlPath, params);
 
+        if (json == null)
+            return false;
+
         return SaveFile(context, filename, json);
     }
 

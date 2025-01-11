@@ -28,7 +28,6 @@ import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.common.LogViewActivity;
 import com.mappy.widgets.common.Preferences;
 import com.mappy.widgets.weather.forecast.Cache;
-import com.mappy.widgets.weather.forecast.Queue;
 import com.mappy.widgets.weather.forecast.Record;
 import com.mappy.widgets.weather.widget.WeatherIcons;
 import com.mappy.widgets.weather.widget.WeatherWidget;
@@ -40,7 +39,7 @@ import java.util.Date;
 
 public class Configure
     extends FragmentActivity
-    implements Queue.Callback
+    implements Cache.Callback
 {
     private static final String TAG = "Weather.Configure";
 
@@ -53,11 +52,24 @@ public class Configure
     {
         super.onCreate(savedInstanceState);
         mWidgetId = getIntent().getIntExtra("widgetId", -1);
-        mCache = WeatherWidget.mCache.get(mWidgetId); // if widget is unloaded, afaics will instantiate a WeatherWidget to call static methods
 
         setContentView(R.layout.weather_config);
+    }
 
-        CompletedOnMainThread();
+    void RefreshCache(boolean recreate)
+    {
+        if (mCache != null)
+        {
+            mCache.Unregister(this);
+            mCache = null;
+        }
+
+        // indirectly call Cache.Invalidate() to unload our cache entry
+        if (recreate)
+            WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId);
+
+        mCache = Cache.Get(this, mWidgetId);
+        mCache.Register(this);
     }
 
     @Override
@@ -65,15 +77,22 @@ public class Configure
     {
         super.onResume();
 
-        // get the cache again and rebuild the ui
-        mCache = WeatherWidget.mCache.get(mWidgetId);
+        RefreshCache(false);
         CompletedOnMainThread();
+    }
+
+    @Override
+    protected void onDestroy()
+    {
+        super.onDestroy();
+        mCache.Unregister(this);
     }
 
     private void CompletedOnMainThread()
     {
-        ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
-        ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
+        // TODO: figure out how we can show this
+        //ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
+        //ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
 
         // get records
         if (mCache == null)
@@ -158,7 +177,7 @@ public class Configure
 
         // load cache
         Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
-        loadCacheButton.setEnabled(mCache == null);
+        //loadCacheButton.setEnabled(mCache == null);
         loadCacheButton.setOnClickListener(v -> { LoadCacheClicked(); });
 
         // show logs
@@ -211,19 +230,18 @@ public class Configure
             FLogger.Log(TAG, "mWidgetId == -1");
         else
         {
-            // to avoid callback complications involving the main widget,
-            // we'll just create our own local cache here
-            mCache = new Cache(this, mWidgetId);
-            // cache load is synchronous, so it's fine to request immediately
-            mCache.Request(this);
+            RefreshCache(true);
         }
     }
 
-    // forecast.Query.Callback (fka WeatherForecast.Callback)
+    // forecast.Cache.Callback
     @Override
-    public void ForecastComplete(Record[] records)
+    public void ForecastComplete(Context context, int handle, Record[] records)
     {
-        this.runOnUiThread(this::CompletedOnMainThread);
+        if (handle == mWidgetId)
+        {
+            CompletedOnMainThread();
+        }
     }
 
     static Date GetAlignedDate()
