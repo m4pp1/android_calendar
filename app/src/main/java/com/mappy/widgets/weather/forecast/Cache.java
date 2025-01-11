@@ -62,11 +62,11 @@ public class Cache implements LifecycleOwner, AutoCloseable
         mDebugWidgetsRequiringWorkReplace.add(widgetId);
     }
 
-    public static Cache Get(Context context, int widgetId)
+    public static Cache Get(Context context, int widgetId, boolean createWorker)
     {
         if (!mHashMap.containsKey(widgetId))
         {
-            Cache cache = new Cache(context, widgetId);
+            Cache cache = new Cache(context, widgetId, createWorker);
             mHashMap.put(widgetId, cache);
         }
 
@@ -85,10 +85,10 @@ public class Cache implements LifecycleOwner, AutoCloseable
     // gentler version of Invalidate() which just resets the worker (and triggers an update)
     public void RefreshWorker()
     {
-        CreateWorker(true);
+        CreateWorker(true, true);
     }
 
-    Cache(Context context, int widgetId)
+    Cache(Context context, int widgetId, boolean createWorker)
     {
         mContext = context;
         mWidgetId = widgetId;
@@ -100,7 +100,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
         LoadCache();
 
         CreateLifecycle();
-        CreateWorker(false);
+        CreateWorker(createWorker, false);
     }
 
     @Override
@@ -249,38 +249,43 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
     private static final String KEY_OUT_FILENAME = "Time";
 
-    private void CreateWorker(boolean forceRefresh)
+    LiveData<List<WorkInfo>> mSavedWorkerInfo;
+
+    private void CreateWorker(boolean createWorker, boolean forceRefresh)
     {
         String tag = "widget_" + mWidgetId;
 
         FLogger.Log(TAG, "CreateWorker " + tag);
 
-        Data.Builder builder = new Data.Builder();
-        builder.putFloat(KEY_IN_LAT, mLocation.mLat);
-        builder.putFloat(KEY_IN_LON, mLocation.mLon);
-        builder.putString(KEY_IN_NAME, tag); // mLocation.name would be nice, but it's more important the scratch filename is unique
-
-        PeriodicWorkRequest refreshWorkRequest = new
-            PeriodicWorkRequest.Builder(RefreshWorker.class, 1, TimeUnit.HOURS)
-            //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
-            .setInputData(builder.build())
-            .addTag(tag)
-            .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.MINUTES) // retry after 15 min, then 30 mins later than that retry, etc
-            .build();
-
-        ExistingPeriodicWorkPolicy existingPolicy = ExistingPeriodicWorkPolicy.KEEP;
-        if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId) || forceRefresh)
-        {
-            existingPolicy = ExistingPeriodicWorkPolicy.REPLACE;
-            mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
-        }
-        FLogger.Log(TAG, "CreateWorker with policy " + existingPolicy.toString());
-
         WorkManager workManager = WorkManager.getInstance(mContext);
-        workManager.enqueueUniquePeriodicWork(tag, existingPolicy, refreshWorkRequest);
+        if (createWorker)
+        {
+            Data.Builder builder = new Data.Builder();
+            builder.putFloat(KEY_IN_LAT, mLocation.mLat);
+            builder.putFloat(KEY_IN_LON, mLocation.mLon);
+            builder.putString(KEY_IN_NAME, tag); // mLocation.name would be nice, but it's more important the scratch filename is unique
 
-        LiveData<List<WorkInfo>> savedWorkInfo = workManager.getWorkInfosByTagLiveData(tag);
-        savedWorkInfo.observe(this, new Observer<List<WorkInfo>>()
+            PeriodicWorkRequest refreshWorkRequest = new
+                PeriodicWorkRequest.Builder(RefreshWorker.class, 1, TimeUnit.HOURS)
+                //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
+                .setInputData(builder.build())
+                .addTag(tag)
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.MINUTES) // retry after 15 min, then 30 mins later than that retry, etc
+                .build();
+
+            ExistingPeriodicWorkPolicy existingPolicy = ExistingPeriodicWorkPolicy.KEEP;
+            if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId) || forceRefresh)
+            {
+                existingPolicy = ExistingPeriodicWorkPolicy.REPLACE;
+                mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
+            }
+            FLogger.Log(TAG, "CreateWorker with policy " + existingPolicy.toString());
+
+            workManager.enqueueUniquePeriodicWork(tag, existingPolicy, refreshWorkRequest);
+        }
+
+        mSavedWorkerInfo = workManager.getWorkInfosByTagLiveData(tag);
+        mSavedWorkerInfo.observe(this, new Observer<List<WorkInfo>>()
         {
             @Override
             public void onChanged(List<WorkInfo> workInfos)
@@ -326,6 +331,21 @@ public class Cache implements LifecycleOwner, AutoCloseable
             // fire all callbacks
             FireCallbacks(context, records);
         });
+    }
+
+    public WorkInfo.State GetWorkerState()
+    {
+        if (mSavedWorkerInfo != null)
+        {
+            List<WorkInfo> workInfos = mSavedWorkerInfo.getValue();
+            if (workInfos != null && !workInfos.isEmpty())
+            {
+                WorkInfo workInfo = workInfos.get(0);
+                return workInfo.getState();
+            }
+        }
+
+        return null;
     }
 
     //

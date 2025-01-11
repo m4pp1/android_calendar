@@ -184,7 +184,7 @@ public class WeatherWidget
         FLogger.Log(TAG, "weather updateAppWidget");
 
         // ensure a cache is created for this appWidgetId
-        Cache cache = Cache.Get(context, appWidgetId);
+        Cache cache = Cache.Get(context, appWidgetId, true);
 
         // hook us up as a callback
         cache.Register(mHandler);

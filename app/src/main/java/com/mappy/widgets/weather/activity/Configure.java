@@ -21,6 +21,7 @@ import android.widget.TextView;
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.fragment.app.FragmentActivity;
+import androidx.work.WorkInfo;
 
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.Alarm;
@@ -42,6 +43,7 @@ public class Configure
     implements Cache.Callback
 {
     private static final String TAG = "Weather.Configure";
+    private static final boolean CreateWorker = false; // should be true, except when debugging Worker issues
 
     //
     // public
@@ -68,8 +70,11 @@ public class Configure
         if (recreate)
             WeatherWidget.RecreateCacheForWidgetId(this, mWidgetId);
 
-        mCache = Cache.Get(this, mWidgetId);
+        mCache = Cache.Get(this, mWidgetId, CreateWorker);
         mCache.Register(this);
+
+        WorkInfo.State state = mCache.GetWorkerState();
+        FLogger.Log(TAG, "RefreshCache() state:" + ((state != null) ? state.toString() : "null"));
     }
 
     @Override
