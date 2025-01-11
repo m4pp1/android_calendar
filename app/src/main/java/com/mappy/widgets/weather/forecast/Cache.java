@@ -82,6 +82,12 @@ public class Cache implements LifecycleOwner, AutoCloseable
         mHashMap.remove(widgetId);
     }
 
+    // gentler version of Invalidate() which just resets the worker (and triggers an update)
+    public void RefreshWorker()
+    {
+        CreateWorker(true);
+    }
+
     Cache(Context context, int widgetId)
     {
         mContext = context;
@@ -94,7 +100,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
         LoadCache();
 
         CreateLifecycle();
-        CreateWorker();
+        CreateWorker(false);
     }
 
     @Override
@@ -243,7 +249,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
     private static final String KEY_OUT_FILENAME = "Time";
 
-    private void CreateWorker()
+    private void CreateWorker(boolean forceRefresh)
     {
         String tag = "widget_" + mWidgetId;
 
@@ -263,7 +269,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
             .build();
 
         ExistingPeriodicWorkPolicy existingPolicy = ExistingPeriodicWorkPolicy.KEEP;
-        if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
+        if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId) || forceRefresh)
         {
             existingPolicy = ExistingPeriodicWorkPolicy.REPLACE;
             mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index

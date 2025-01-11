@@ -130,7 +130,10 @@ public class WeatherWidget
             FLogger.Log(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);
 
-            // TODO: possibly we want to trigger a Cache refresh if !mCache.NeedsForecast()
+            // when all work is done, check if we need to force a refresh
+            // (which will call us again when its done)
+            if (cache.NeedsForecast())
+                cache.RefreshWorker();
         }
 
         Record GetRecordForDate(Date date, Record[] records)
