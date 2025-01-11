@@ -11,6 +11,7 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LifecycleRegistry;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
+import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
 import androidx.work.Data;
 import androidx.work.ExistingPeriodicWorkPolicy;
@@ -238,6 +239,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
             //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
             .setInputData(builder.build())
             .addTag(tag)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.MINUTES) // retry after 15 min, then 30 mins later than that retry, etc
             .build();
 
         // TODO: while debugging, we want to REPLACE on debugger startup, but at no other time - which i don't have a test for.
