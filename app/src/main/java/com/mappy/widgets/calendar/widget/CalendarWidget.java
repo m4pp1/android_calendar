@@ -16,7 +16,7 @@ import android.widget.RemoteViews;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
 import com.mappy.widgets.R;
-import com.mappy.widgets.common.Alarm;
+//import com.mappy.widgets.common.Alarm; // TODO: remove all this once we're happy it's still working
 import com.mappy.widgets.common.FLogger;
 
 import java.util.Calendar;
@@ -29,7 +29,7 @@ public class CalendarWidget
     extends AppWidgetProvider
 {
     private static final String TAG = "Calendar.Widget";
-    private static Alarm.Config AlarmConfig = new Alarm.Config(CalendarWidget.class, "REFRESH_WIDGET", 60);
+    //private static Alarm.Config AlarmConfig = new Alarm.Config(CalendarWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.calendar_activity_main;
 
     // data to keep per id
@@ -158,7 +158,7 @@ public class CalendarWidget
 
             // Primarily for debugging: ensure timer is set up
             // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
-            Alarm.set(mContext, AlarmConfig, null, true);
+            //Alarm.set(mContext, AlarmConfig, null, true);
 
             mBusy = false;
         }
@@ -236,7 +236,7 @@ public class CalendarWidget
     {
         // Enter relevant functionality for when the first widget is created
         FLogger.Log(TAG, "onEnabled");
-        Alarm.set(context, AlarmConfig, null, false);
+        //Alarm.set(context, AlarmConfig, null, false);
     }
 
     @Override
@@ -244,7 +244,7 @@ public class CalendarWidget
     {
         // Enter relevant functionality for when the last widget is disabled
         FLogger.Log(TAG, "onDisabled");
-        Alarm.cancel(context, AlarmConfig);
+        //Alarm.cancel(context, AlarmConfig);
     }
 
     @Override
@@ -269,8 +269,8 @@ public class CalendarWidget
                 break;
         }
 
-        if (action.equals(AlarmConfig.mActionName))
-            update = true;
+        //if (action.equals(AlarmConfig.mActionName))
+        //    update = true;
 
         if (update)
         {
