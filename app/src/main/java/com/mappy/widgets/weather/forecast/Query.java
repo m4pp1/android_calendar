@@ -181,6 +181,7 @@ public class Query
 
         WifiManager wm = (WifiManager)context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         WifiManager.WifiLock wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL , "Forecast::WifiLock");
+        wifiLock.acquire();
 
         try
         {
@@ -227,21 +228,17 @@ public class Query
 
         if (mNeedsWakeLock)
         {
-            try
+            if (wakeLock.isHeld())
             {
                 FLogger.Log(TAG, "release");
                 wakeLock.release();
             }
-            catch(RuntimeException e)
+            else
             {
-                // if we get a context switch above, then release throws with
-                // "WakeLock under-locked "
-                // let's at least handle that so we don't get our task killed
-                FLogger.Log(TAG, "DownloadForecast: caught exception in wakeLock.release" + e);
+                FLogger.Log(TAG, "wakelock was already released - likely timed out");
             }
         }
 
-        // interesting, does this mean we could avoid the exception handler above
         if (wifiLock.isHeld())
             wifiLock.release();
 
