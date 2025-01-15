@@ -286,6 +286,9 @@ public class Cache implements LifecycleOwner, AutoCloseable
             workManager.enqueueUniquePeriodicWork(tag, existingPolicy, refreshWorkRequest);
         }
 
+        if (mSavedWorkerInfo != null)
+            mSavedWorkerInfo.removeObservers(this);
+
         mSavedWorkerInfo = workManager.getWorkInfosByTagLiveData(tag);
         mSavedWorkerInfo.observe(this, new Observer<List<WorkInfo>>()
         {
