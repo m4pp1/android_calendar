@@ -13,7 +13,6 @@ import androidx.lifecycle.LifecycleRegistry;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.work.BackoffPolicy;
-import androidx.work.Constraints;
 import androidx.work.Data;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
@@ -22,7 +21,6 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
-import androidx.work.WorkRequest;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -46,7 +44,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 // Cache is designed to ideally stay in memory, but worst case can be fetched from disk
@@ -418,6 +415,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
         workManager.enqueueUniqueWork(tag, ExistingWorkPolicy.REPLACE, widgetWorkRequest);
 
         LiveData<List<WorkInfo>> workerInfo = workManager.getWorkInfosByTagLiveData(tag);
+        LifecycleOwner lifecycleOwner = this;
         workerInfo.observe(this, new Observer<List<WorkInfo>>()
         {
             @Override
@@ -437,6 +435,10 @@ public class Cache implements LifecycleOwner, AutoCloseable
                     if (workInfo.getState().isFinished())
                     {
                         UpdateWidgetOnMainThread();
+
+                        // self-destruct this observer, while we still can
+                        // we don't want these stacking up
+                        workerInfo.removeObservers(lifecycleOwner);
                     }
                 }
             }
