@@ -11,6 +11,8 @@ import android.os.StrictMode;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import androidx.work.WorkInfo;
+
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.weather.activity.Configure;
@@ -174,6 +176,11 @@ public class WeatherWidget
                 AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
                 updateAppWidget(context, appWidgetManager, handle);
             }
+        }
+
+        @Override
+        public void StatusChanged(Context context, int handle, WorkInfo.State newState)
+        {
         }
     }
     static CacheChangedHandler mHandler = new CacheChangedHandler();

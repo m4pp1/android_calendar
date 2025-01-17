@@ -98,6 +98,11 @@ public class Configure
         // TODO: figure out how we can show this
         //ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
         //ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
+        UpdateWorkManagerState();
+        Button cancelButton = findViewById(R.id.weather_cfg_cancel_button);
+        cancelButton.setOnClickListener(v -> { CancelWorker(); });
+        Button forceButton = findViewById(R.id.weather_cfg_force_button);
+        forceButton.setOnClickListener(v -> { ForceFecth(); });
 
         // get records
         if (mCache == null)
@@ -203,6 +208,15 @@ public class Configure
     Adapter mAdapter;
     Cache mCache;
 
+    void UpdateWorkManagerState()
+    {
+        // R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time
+        WorkInfo.State state = mCache.GetWorkerState();
+
+        TextView textView = findViewById(R.id.widget_cfg_widget_stauts);
+        textView.setText((state != null) ? state.toString() : "null");
+    }
+
     void ConfigureTextAndEnabled(Alarm.Config config, @IdRes int idEnabled, @IdRes int idTime)
     {
         Calendar alarmTime = Alarm.getNextTime(this, config);
@@ -239,14 +253,32 @@ public class Configure
         }
     }
 
+    void ForceFecth()
+    {
+        if (mWidgetId != -1)
+            mCache.RefreshWorker();
+    }
+
+    void CancelWorker()
+    {
+        if (mWidgetId != -1)
+            mCache.CancelWorker();
+    }
+
     // forecast.Cache.Callback
     @Override
     public void ForecastComplete(Context context, int handle, Record[] records)
     {
         if (handle == mWidgetId)
-        {
             CompletedOnMainThread();
-        }
+    }
+
+    // forecast.Cache.Callback
+    @Override
+    public void StatusChanged(Context context, int handle, WorkInfo.State newState)
+    {
+        if (handle == mWidgetId)
+            UpdateWorkManagerState();
     }
 
     static Date GetAlignedDate()

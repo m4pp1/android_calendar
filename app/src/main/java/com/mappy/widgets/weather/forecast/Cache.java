@@ -52,7 +52,10 @@ import java.util.concurrent.TimeUnit;
 public class Cache implements LifecycleOwner, AutoCloseable
 {
     private static final String TAG = "Weather.Forecast.Cache";
+    private static final boolean DebugPreventAllForceRefresh = false; // useful in some debug cases
     private static final boolean DebugFrequentUpdates = false;
+    private static final boolean DebugDontCreateWorkerIfNoneFound = false;
+    private static final boolean DebugArtificialWaitInWorker = true; // slower = easier to watch status
 
     //
     // singleton access
@@ -124,6 +127,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
     public interface Callback
     {
         void ForecastComplete(Context context, int handle, Record[] records);
+        void StatusChanged(Context context, int handle, WorkInfo.State newState);
     };
 
     public void Register(Callback callback)
@@ -205,6 +209,18 @@ public class Cache implements LifecycleOwner, AutoCloseable
             Data inputData = getInputData();
             String name = inputData.getString(KEY_IN_TAG);
             FLogger.Log(TAG, "doWork() " + name);
+
+            if (DebugArtificialWaitInWorker)
+            {
+                try
+                {
+                    Thread.sleep(1000);
+                }
+                catch(Exception e)
+                {
+                    e.printStackTrace();
+                }
+            }
 
             if (needsCacheUpdate(inputData))
             {
@@ -289,29 +305,47 @@ public class Cache implements LifecycleOwner, AutoCloseable
         return false;
     }
 
+    String GetTag()
+    {
+        return "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
+    }
+
     // createWorker is false in initial call from weather configure activity, for debugging,
     // in that case we just want to observe the current state, otherwise we want a worker
     private void CreateWorker(boolean createWorker, boolean forceRefresh, boolean isRequeue)
     {
-        String tag = "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
+        String tag = GetTag();
         FLogger.Log(TAG, "CreateWorker " + tag);
 
         WorkManager workManager = WorkManager.getInstance(mContext);
 
         if (createWorker)
         {
-            // we were queued by Resurrector, or a manual location change
-            if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
+            if (DebugPreventAllForceRefresh == false)
             {
-                forceRefresh = true;
-                mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
+                // we were queued by Resurrector, or a manual location change
+                if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
+                {
+                    forceRefresh = true;
+                    mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
+                }
             }
 
-            /* can't get this working, so we'll just have to live with: only use cached data at startup. only fix is to manually refresh
-            // should occur on first use, ie. there is no scheduled job
-            // but we definitely haven't come from a requeue (when we would also have no job)
-            if (!JobExists() && !isRequeue)
-                forceRefresh = true;*/
+            // if it's a requeue, there won't be a job anyway, so skip logic
+            if (!isRequeue)
+            {
+                // should occur on first use, ie. there is no scheduled job
+                // or when we've manually cancelled the job
+                boolean jobExists = JobExists();
+                FLogger.Log(TAG, "JobExists:" + jobExists);
+                if (!jobExists)
+                {
+                    if (DebugDontCreateWorkerIfNoneFound)
+                        createWorker = false; // useful to confirm job is still cancelled in Configure activity
+                    else
+                        forceRefresh = true; // if we don't have a job, something has probably gone badly wrong, force refresh
+                }
+            }
         }
 
         if (createWorker)
@@ -390,10 +424,20 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 if (workInfo != null)
                 {
                     WorkInfo.State state = workInfo.getState();
+
+                    Handler handler = new Handler(Looper.getMainLooper());
+                    handler.post(() ->
+                    {
+                        for(Callback callback : mRegisteredCallbacks)
+                        {
+                            callback.StatusChanged(mContext, mWidgetId, state);
+                        }
+                    });
+
                     if (state.isFinished())
                     {
                         String filename = workInfo.getOutputData().getString(RefreshWorker.KEY_OUT_FILENAME);
-                        LoadResultsAndCallbackOnMainThread(mContext, filename, mWidgetId);
+                        LoadResultsAndCallbackOnMainThread(mContext, filename, mWidgetId, state);
 
                         // self-destruct this observer, while we still can
                         // we don't want these stacking up
@@ -404,7 +448,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
         });
     }
 
-    void LoadResultsAndCallbackOnMainThread(Context context, String filename, int widgetId)
+    void LoadResultsAndCallbackOnMainThread(Context context, String filename, int widgetId, WorkInfo.State state)
     {
         FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()  " + filename);
 
@@ -431,8 +475,17 @@ public class Cache implements LifecycleOwner, AutoCloseable
             FireCallbacks(context, records);
 
             // re-queue
-            CreateWorker(true, false, true);
+            if (state.equals(WorkInfo.State.CANCELLED))
+                FLogger.Log(TAG, "state was CANCELLED, not re-queueing");
+            else
+                CreateWorker(true, false, true);
         });
+    }
+
+    public void CancelWorker()
+    {
+        String tag = GetTag();
+        WorkManager.getInstance(mContext).cancelAllWorkByTag(tag);
     }
 
     public WorkInfo.State GetWorkerState()
