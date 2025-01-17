@@ -99,6 +99,16 @@ public class Configure
         //ConfigureTextAndEnabled(WeatherWidget.AlarmConfig, R.id.widget_cfg_widget_alarm_enabled, R.id.widget_cfg_widget_alarm_time);
         //ConfigureTextAndEnabled(Cache.AlarmConfig, R.id.widget_cfg_forecast_alarm_enabled, R.id.widget_cfg_forecast_alarm_time);
         UpdateWorkManagerState();
+        TextView lastFetchTectView = findViewById(R.id.weather_cfg_last_fetch_text);
+        Date lastFetchTime = mCache.GetLastFetchTime();
+        if (lastFetchTime != null)
+        {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+            lastFetchTectView.setText(format.format(lastFetchTime));
+        }
+        else
+            lastFetchTectView.setText("-");
+
         Button cancelButton = findViewById(R.id.weather_cfg_cancel_button);
         cancelButton.setOnClickListener(v -> { CancelWorker(); });
         Button forceButton = findViewById(R.id.weather_cfg_force_button);

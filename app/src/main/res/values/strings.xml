@@ -20,6 +20,7 @@
     <string name="weather_cfg_status_label">-</string>
     <string name="weather_cfg_force_button">Force</string>
     <string name="weather_cfg_cancel_button">Cancel</string>
+    <string name="weather_cfg_last_fetch_label">Last fetch:</string>
     <string name="weather_cfg_location_label">Location:</string>
     <string name="weather_cfg_location_button">Set</string>
     <string name="weather_cfg_load_cache">Load cache</string>

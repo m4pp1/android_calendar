@@ -518,6 +518,17 @@ public class Cache implements LifecycleOwner, AutoCloseable
         return mRecords;
     }
 
+    public Date GetLastFetchTime()
+    {
+        File file = new File(mCacheFilename);
+        if (!file.exists())
+            return null;
+
+        Date date = new Date();
+        date.setTime(file.lastModified());
+        return date;
+    }
+
     public boolean NeedsForecast()
     {
         String status = "";
@@ -546,12 +557,12 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
     void LoadCache()
     {
-        File logFile = new File(mCacheFilename);
-        if (logFile.exists())
+        File file = new File(mCacheFilename);
+        if (file.exists())
         {
             try
             {
-                FileInputStream inputStream = new FileInputStream(logFile);
+                FileInputStream inputStream = new FileInputStream(file);
                 int size = inputStream.available();
                 byte[] buffer = new byte[size];
                 inputStream.read(buffer);
