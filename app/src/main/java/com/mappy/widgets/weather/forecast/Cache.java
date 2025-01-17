@@ -179,6 +179,12 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
     public static class RefreshWorker extends Worker
     {
+        public static final String KEY_IN_LAT = "Lat";
+        public static final String KEY_IN_LON = "Lon";
+        public static final String KEY_IN_NAME = "Name";
+
+        public static final String KEY_OUT_FILENAME = "Time";
+
         public RefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
         {
             super(context, workerParams);
@@ -245,12 +251,6 @@ public class Cache implements LifecycleOwner, AutoCloseable
         }
     }
 
-    private static final String KEY_IN_LAT = "Lat";
-    private static final String KEY_IN_LON = "Lon";
-    private static final String KEY_IN_NAME = "Name";
-
-    private static final String KEY_OUT_FILENAME = "Time";
-
     LiveData<List<WorkInfo>> mSavedWorkerInfo;
 
     private void CreateWorker(boolean createWorker, boolean forceRefresh)
@@ -263,9 +263,9 @@ public class Cache implements LifecycleOwner, AutoCloseable
         if (createWorker)
         {
             Data.Builder builder = new Data.Builder();
-            builder.putFloat(KEY_IN_LAT, mLocation.mLat);
-            builder.putFloat(KEY_IN_LON, mLocation.mLon);
-            builder.putString(KEY_IN_NAME, tag); // mLocation.name would be nice, but it's more important the scratch filename is unique
+            builder.putFloat(RefreshWorker.KEY_IN_LAT, mLocation.mLat);
+            builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
+            builder.putString(RefreshWorker.KEY_IN_NAME, tag); // mLocation.name would be nice, but it's more important the scratch filename is unique
 
             PeriodicWorkRequest refreshWorkRequest = new
                 PeriodicWorkRequest.Builder(RefreshWorker.class, 1, TimeUnit.HOURS)
@@ -306,7 +306,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
                 if (workInfo != null)
                 {
-                    String filename = workInfo.getProgress().getString(KEY_OUT_FILENAME);
+                    String filename = workInfo.getProgress().getString(RefreshWorker.KEY_OUT_FILENAME);
                     if (filename != null)
                         LoadResultsAndCallbackOnMainThread(mContext, filename, mWidgetId);
                 }
