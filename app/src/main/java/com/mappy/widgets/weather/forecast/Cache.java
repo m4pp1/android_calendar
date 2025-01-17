@@ -1,5 +1,7 @@
 package com.mappy.widgets.weather.forecast;
 
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.os.Handler;
@@ -50,6 +52,7 @@ import java.util.concurrent.TimeUnit;
 public class Cache implements LifecycleOwner, AutoCloseable
 {
     private static final String TAG = "Weather.Forecast.Cache";
+    private static final boolean DebugFrequentUpdates = false;
 
     //
     // singleton access
@@ -86,7 +89,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
     // gentler version of Invalidate() which just resets the worker (and triggers an update)
     public void RefreshWorker()
     {
-        CreateWorker(true, true);
+        CreateWorker(true, true, false);
     }
 
     Cache(Context context, int widgetId, boolean createWorker)
@@ -101,8 +104,7 @@ public class Cache implements LifecycleOwner, AutoCloseable
         LoadCache();
 
         CreateLifecycle();
-        CreateWorker(createWorker, false);
-        CreateUpdateWidgetWorker();
+        CreateWorker(createWorker, false, false);
     }
 
     @Override
@@ -174,16 +176,22 @@ public class Cache implements LifecycleOwner, AutoCloseable
     }
 
     //
-    // Forecast Worker
+    // Worker
+    // - manually re-queueing oneshot timers prevents incremental slip
+    //   as suggested in https://youtu.be/n9r5OCb7Qb8?t=1463
+    // - its simpler to get the data out, though using 'progress' and a delay with 'periodic' works
+    //   https://stackoverflow.com/questions/51476480/workstatus-observer-always-in-enqueued-state/76920949#76920949
     //
 
     public static class RefreshWorker extends Worker
     {
+        public static final String KEY_IN_CACHE_NAME = "CacheName";
+        public static final String KEY_IN_FORCE_UPDATE = "ForceUpdate";
         public static final String KEY_IN_LAT = "Lat";
         public static final String KEY_IN_LON = "Lon";
-        public static final String KEY_IN_NAME = "Name";
+        public static final String KEY_IN_TAG = "Tag";
 
-        public static final String KEY_OUT_FILENAME = "Time";
+        public static final String KEY_OUT_FILENAME = "NewData";
 
         public RefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
         {
@@ -194,58 +202,69 @@ public class Cache implements LifecycleOwner, AutoCloseable
         @Override
         public Result doWork()
         {
+            Data inputData = getInputData();
+            String name = inputData.getString(KEY_IN_TAG);
+            FLogger.Log(TAG, "doWork() " + name);
+
+            if (needsCacheUpdate(inputData))
+            {
+                return download(inputData, name);
+            }
+
+            return Result.success();
+        }
+
+        private boolean needsCacheUpdate(Data inputData)
+        {
+            boolean forceUpdate = inputData.getBoolean(KEY_IN_FORCE_UPDATE, false);
+
+            if (forceUpdate)
+                return true;
+
+            String cacheName = inputData.getString(KEY_IN_CACHE_NAME);
+            File cacheFile = new File(cacheName);
+            if (!cacheFile.exists())
+                return true;
+
+            long lastModified = cacheFile.lastModified();
+            long now = Calendar.getInstance().getTimeInMillis();
+            long timeSinceLastRead = now - lastModified;
+
+            long oneMinute = 60 * 1000;
+            long oneHour = 60 * oneMinute;
+            long tooLong = DebugFrequentUpdates ? oneMinute : 4 * oneHour;
+
+            return (timeSinceLastRead > tooLong);
+        }
+
+        private Result download(Data inputData, String name)
+        {
             long startTime = System.currentTimeMillis();
 
             // read inputs
-            Data inputData = getInputData();
             float lat = inputData.getFloat(KEY_IN_LAT, 0);
             float lon = inputData.getFloat(KEY_IN_LON, 0);
-            String name = inputData.getString(KEY_IN_NAME);
 
-            FLogger.Log(TAG, "doWork() " + name);
+            FLogger.Log(TAG, "Download forecast");
 
             // download
             ListenableWorker.Result result;
             String filename = getApplicationContext().getCacheDir() + "/" + name + ".tmp";
-            if (Query.DownloadTo(getApplicationContext(), lat, lon, filename))
+            boolean success = Query.DownloadTo(getApplicationContext(), lat, lon, filename);
+            if (success)
             {
                 Data.Builder builder = new Data.Builder();
                 builder.putString(KEY_OUT_FILENAME, filename);
 
-                /* dummy sleep to test weather.activity.Configure repaint
-                try
-                {
-                    Thread.sleep(5000);
-                }
-                catch(Exception e)
-                {
-                    e.printStackTrace();
-                }*/
-
-                // - since this is a periodic worker, our observer can't just use isFinished()
-                //   this never happens as the moment we return Result.success()
-                //   our job state returns to ENQUEUED
-                // - instead set progress here,
-                //   then use getProgress in the observer instead of isFinished()
-                // - see https://stackoverflow.com/questions/51476480/workstatus-observer-always-in-enqueued-state/76920949#76920949
                 Data outputData = builder.build();
-                setProgressAsync(outputData);
-                try
-                {
-                    Thread.sleep(1000);
-                }
-                catch(Exception e)
-                {
-                    e.printStackTrace();
-                }
                 result = Result.success(outputData);
             }
             else
-                result = Result.retry(); // TODO: decide some retry values
+                result = Result.failure();
 
             // log
             long time = System.currentTimeMillis() - startTime;
-            FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms");
+            FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms" + " " + (success ? "success" : "failure"));
 
             return result;
         }
@@ -253,43 +272,107 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
     LiveData<List<WorkInfo>> mSavedWorkerInfo;
 
-    private void CreateWorker(boolean createWorker, boolean forceRefresh)
+    private boolean JobExists()
     {
-        String tag = "widget_" + mWidgetId; // TODO: should be called 'forecast'
+        /* this always returns null, idk why. as does getWorkInfosByTagLiveData
+        LiveData<List<WorkInfo>> listLiveData = workManager.getWorkInfosByTagLiveData(tag);
+        List<WorkInfo> workInfos = listLiveData.getValue();
+         */
 
+        JobScheduler jobScheduler = (JobScheduler) mContext.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        List<JobInfo> jobInfos = jobScheduler.getAllPendingJobs();
+        for(JobInfo jobInfo : jobInfos)
+        {
+            FLogger.Log(TAG, jobInfo.toString());
+            return true; // note this is just: any job scheduled by our task exists. very placeholder as i can't identify them
+        }
+        return false;
+    }
+
+    // createWorker is false in initial call from weather configure activity, for debugging,
+    // in that case we just want to observe the current state, otherwise we want a worker
+    private void CreateWorker(boolean createWorker, boolean forceRefresh, boolean isRequeue)
+    {
+        String tag = "widget_" + mWidgetId; // TODO: should be called 'weather_refresh_'
         FLogger.Log(TAG, "CreateWorker " + tag);
 
         WorkManager workManager = WorkManager.getInstance(mContext);
+
         if (createWorker)
         {
-            Data.Builder builder = new Data.Builder();
-            builder.putFloat(RefreshWorker.KEY_IN_LAT, mLocation.mLat);
-            builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
-            builder.putString(RefreshWorker.KEY_IN_NAME, tag); // mLocation.name would be nice, but it's more important the scratch filename is unique
-
-            PeriodicWorkRequest refreshWorkRequest = new
-                PeriodicWorkRequest.Builder(RefreshWorker.class, 1, TimeUnit.HOURS)
-                //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
-                .setInputData(builder.build())
-                .addTag(tag)
-                .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.MINUTES) // retry after 15 min, then 30 mins later than that retry, etc
-                .build();
-
-            ExistingPeriodicWorkPolicy existingPolicy = ExistingPeriodicWorkPolicy.KEEP;
-            if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId) || forceRefresh)
+            // we were queued by Resurrector, or a manual location change
+            if (mDebugWidgetsRequiringWorkReplace.contains(mWidgetId))
             {
-                existingPolicy = ExistingPeriodicWorkPolicy.REPLACE;
+                forceRefresh = true;
                 mDebugWidgetsRequiringWorkReplace.remove(Integer.valueOf(mWidgetId)); // remove value, not index
             }
+
+            /* can't get this working, so we'll just have to live with: only use cached data at startup. only fix is to manually refresh
+            // should occur on first use, ie. there is no scheduled job
+            // but we definitely haven't come from a requeue (when we would also have no job)
+            if (!JobExists() && !isRequeue)
+                forceRefresh = true;*/
+        }
+
+        if (createWorker)
+        {
+            // when
+            long delayMs = 0;
+            if (forceRefresh)
+            {
+                FLogger.Log(TAG, "CreateWorker now");
+            }
+            else
+            {
+                Calendar startOfNextHour = Calendar.getInstance();
+                if (DebugFrequentUpdates)
+                    startOfNextHour.add(Calendar.SECOND, 20);
+                else
+                {
+                    startOfNextHour.add(Calendar.HOUR_OF_DAY, 1);
+                    startOfNextHour.set(Calendar.MINUTE, 0);
+                    startOfNextHour.set(Calendar.SECOND, 0);
+                    startOfNextHour.set(Calendar.MILLISECOND, 0);
+                }
+
+                Calendar now = Calendar.getInstance();
+                delayMs = startOfNextHour.getTimeInMillis() - now.getTimeInMillis();
+
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+                Date nowDate = new Date(now.getTimeInMillis());
+                Date startOfNextHourDate = new Date(startOfNextHour.getTimeInMillis());
+                FLogger.Log(TAG, "CreateWorker later"
+                        + " now:" + dateFormat.format(nowDate)
+                        + " next:" + dateFormat.format(startOfNextHourDate));
+            }
+
+            // what
+            Data.Builder builder = new Data.Builder();
+            builder.putString(RefreshWorker.KEY_IN_CACHE_NAME, mCacheFilename);
+            builder.putBoolean(RefreshWorker.KEY_IN_FORCE_UPDATE, forceRefresh);
+            builder.putFloat(RefreshWorker.KEY_IN_LAT, mLocation.mLat);
+            builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
+            builder.putString(RefreshWorker.KEY_IN_TAG, tag);
+
+            OneTimeWorkRequest widgetWorkRequest =
+                new OneTimeWorkRequest.Builder(Cache.RefreshWorker.class)
+                    .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
+                    //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
+                    .setInputData(builder.build())
+                    .addTag(tag)
+                    .build();
+
+            ExistingWorkPolicy existingPolicy = forceRefresh ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP;
             FLogger.Log(TAG, "CreateWorker with policy " + existingPolicy.toString());
 
-            workManager.enqueueUniquePeriodicWork(tag, existingPolicy, refreshWorkRequest);
+            workManager.enqueueUniqueWork(tag, existingPolicy, widgetWorkRequest);
         }
 
         if (mSavedWorkerInfo != null)
             mSavedWorkerInfo.removeObservers(this);
 
         mSavedWorkerInfo = workManager.getWorkInfosByTagLiveData(tag);
+        LifecycleOwner lifecycleOwner = this;
         mSavedWorkerInfo.observe(this, new Observer<List<WorkInfo>>()
         {
             @Override
@@ -302,13 +385,20 @@ public class Cache implements LifecycleOwner, AutoCloseable
                     workInfo = workInfos.get(0);
                     status = workInfo.toString();
                 }
-                FLogger.Log(TAG, "forecast onchanged():" + tag + " status:" + status);
+                FLogger.Log(TAG, "Worker onchanged():" + tag + " status:" + status);
 
                 if (workInfo != null)
                 {
-                    String filename = workInfo.getProgress().getString(RefreshWorker.KEY_OUT_FILENAME);
-                    if (filename != null)
+                    WorkInfo.State state = workInfo.getState();
+                    if (state.isFinished())
+                    {
+                        String filename = workInfo.getOutputData().getString(RefreshWorker.KEY_OUT_FILENAME);
                         LoadResultsAndCallbackOnMainThread(mContext, filename, mWidgetId);
+
+                        // self-destruct this observer, while we still can
+                        // we don't want these stacking up
+                        mSavedWorkerInfo.removeObservers(lifecycleOwner);
+                    }
                 }
             }
         });
@@ -319,7 +409,11 @@ public class Cache implements LifecycleOwner, AutoCloseable
         FLogger.Log(TAG, "LoadResultsAndCallbackOnMainThread()  " + filename);
 
         // decode results
-        Record[] records = Query.LoadRecords(context, filename);
+        Record[] records;
+        if (filename != null)
+            records = Query.LoadRecords(context, filename);
+        else
+            records = null;
 
         // on the main thread...
         Handler handler = new Handler(Looper.getMainLooper());
@@ -335,6 +429,9 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
             // fire all callbacks
             FireCallbacks(context, records);
+
+            // re-queue
+            CreateWorker(true, false, true);
         });
     }
 
@@ -351,119 +448,6 @@ public class Cache implements LifecycleOwner, AutoCloseable
         }
 
         return null;
-    }
-
-    //
-    // Widget Update worker
-    // - this replaces using updatePeriodMillis in weather_widget_info.xml
-    // - repeatedly queue one shot timers to fire at the start of the next hour
-    //   advocated in replies here: https://stackoverflow.com/questions/50363541/schedule-a-work-on-a-specific-time-with-workmanager
-    //   which link to a google talk: https://youtu.be/n9r5OCb7Qb8?t=1463
-    //   where they mention gradual slip becoming an issue
-    // - ultimately we probably move the optional periodic forecast logic in here too
-    //   and just have a single worker. this reduces the amount of workers we have
-    //   and ensures that we never do silly things like: refresh the widget
-    //   then fetch the forecast immediately after
-    //
-
-    public static class UpdateWidgetWorker extends Worker
-    {
-        public UpdateWidgetWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
-        {
-            super(context, workerParams);
-        }
-
-        @NonNull
-        @Override
-        public Result doWork()
-        {
-            // possibly we could do the Leecher work here,
-            // but really the only purpose of this worker is to get an 'on the hour hook'
-            return Result.success();
-        }
-    }
-
-    void CreateUpdateWidgetWorker()
-    {
-        Data.Builder builder = new Data.Builder();
-        String tag = "widget_update_" + mWidgetId;
-
-        Calendar startOfNextHour = Calendar.getInstance();
-        startOfNextHour.add(Calendar.HOUR_OF_DAY, 1);
-        startOfNextHour.set(Calendar.MINUTE, 0);
-        startOfNextHour.set(Calendar.SECOND, 0);
-        startOfNextHour.set(Calendar.MILLISECOND, 0);
-
-        Calendar now = Calendar.getInstance();
-        long delayMs = startOfNextHour.getTimeInMillis() - now.getTimeInMillis();
-
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-        Date nowDate = new Date(now.getTimeInMillis());
-        Date startOfNextHourDate = new Date(startOfNextHour.getTimeInMillis());
-        FLogger.Log(TAG, "UpdateWidgetWorker create"
-            + " now:" + dateFormat.format(nowDate)
-            + " next:" + dateFormat.format(startOfNextHourDate));
-
-        OneTimeWorkRequest widgetWorkRequest =
-            new OneTimeWorkRequest.Builder(Cache.UpdateWidgetWorker.class)
-                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
-                //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
-                .setInputData(builder.build())
-                .addTag(tag)
-                .build();
-
-        WorkManager workManager = WorkManager.getInstance(mContext);
-
-        // REPLACE seems reasonable, if occasionally redundant
-        workManager.enqueueUniqueWork(tag, ExistingWorkPolicy.REPLACE, widgetWorkRequest);
-
-        LiveData<List<WorkInfo>> workerInfo = workManager.getWorkInfosByTagLiveData(tag);
-        LifecycleOwner lifecycleOwner = this;
-        workerInfo.observe(this, new Observer<List<WorkInfo>>()
-        {
-            @Override
-            public void onChanged(List<WorkInfo> workInfos)
-            {
-                WorkInfo workInfo = null;
-                String status = "no data";
-                if (workInfos != null && !workInfos.isEmpty())
-                {
-                    workInfo = workInfos.get(0);
-                    status = workInfo.toString();
-                }
-                FLogger.Log(TAG, "UpdateWidgetWorker onChanged():" + tag + " status:" + status);
-
-                if (workInfo != null)
-                {
-                    if (workInfo.getState().isFinished())
-                    {
-                        UpdateWidgetOnMainThread();
-
-                        // self-destruct this observer, while we still can
-                        // we don't want these stacking up
-                        workerInfo.removeObservers(lifecycleOwner);
-                    }
-                }
-            }
-        });
-    }
-
-    void UpdateWidgetOnMainThread()
-    {
-        FLogger.Log(TAG, "UpdateWidgetWorker worker thread:" + mWidgetId);
-
-        Handler handler = new Handler(Looper.getMainLooper());
-        handler.post(() ->
-        {
-            FLogger.Log(TAG, "UpdateWidgetWorker main thread:" + mWidgetId);
-
-            // widget update
-            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(mContext);
-            WeatherWidget.updateAppWidget(mContext, appWidgetManager, mWidgetId);
-
-            // queue next
-            CreateUpdateWidgetWorker();
-        });
     }
 
     //
