@@ -173,7 +173,7 @@ public class CalendarWidget
 
             Intent intent = new Intent(Intent.ACTION_VIEW)
                     .setData(builder.build());
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags);
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
             mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
         }
     }

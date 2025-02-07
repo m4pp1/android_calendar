@@ -6,13 +6,17 @@ repositories { // thanks https://docs.gradle.org/current/samples/sample_building
 }
 
 android {
-    compileSdkVersion 28
+    // https://apilevels.com/
+    def min_sdk_version = 23; // won't install on devices below this (my lowest requirement is my tablet on 28)
+    def compile_build_sdk_version = 31; // available apis. for good api callstacks, virtual device api level should match this
+
+    compileSdkVersion compile_build_sdk_version
     buildToolsVersion '30.0.3' // as low as i can go with Android Studio 2021.3.1 Patch 1
     defaultConfig {
         applicationId "com.mappy.calendar"
-        minSdkVersion 21
+        minSdkVersion min_sdk_version
         //noinspection ExpiredTargetSdkVersion
-        targetSdkVersion 28
+        targetSdkVersion compile_build_sdk_version
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
@@ -29,7 +33,7 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "androidx.work:work-runtime:2.5.0"
+    implementation "androidx.work:work-runtime:2.7.0"
     implementation 'com.google.android.gms:play-services-location:19.0.1'
     androidTestImplementation('com.android.support.test.espresso:espresso-core:3.0.2', {
         exclude group: 'com.android.support', module: 'support-annotations'

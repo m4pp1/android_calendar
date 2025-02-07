@@ -1,14 +1,20 @@
 package com.mappy.widgets.weather.forecast;
 
+import android.annotation.SuppressLint;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.NotificationCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LifecycleRegistry;
@@ -18,14 +24,19 @@ import androidx.work.BackoffPolicy;
 import androidx.work.Data;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
+import androidx.work.ForegroundInfo;
 import androidx.work.ListenableWorker;
 import androidx.work.OneTimeWorkRequest;
+import androidx.work.OutOfQuotaPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
+import androidx.work.impl.utils.futures.SettableFuture;
 
+import com.google.common.util.concurrent.ListenableFuture;
+import com.mappy.widgets.R;
 import com.mappy.widgets.common.FLogger;
 import com.mappy.widgets.weather.location.LocationData;
 import com.mappy.widgets.weather.widget.WeatherWidget;
@@ -200,6 +211,56 @@ public class Cache implements LifecycleOwner, AutoCloseable
         public RefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
         {
             super(context, workerParams);
+        }
+
+        // requirement for expedited
+        // source: https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
+        @NonNull
+        @Override
+        @SuppressLint("RestrictedApi")
+        public ListenableFuture<ForegroundInfo> getForegroundInfoAsync()
+        {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            {
+                return super.getForegroundInfoAsync();
+            }
+            else
+            {
+                SettableFuture<ForegroundInfo> notificationFuture = SettableFuture.create();
+
+                ForegroundInfo notification = createNotification();
+                notificationFuture.set(notification);
+
+                return notificationFuture;
+            }
+        }
+
+        // https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running
+        // - bulk of the implementation from here
+        // - i'm not going to bother adding a cancel action, as the work is trivial
+        //   and also my current cancel behaviour is 'cancel forever' as i only use it in a debug button
+        // https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
+        // - creating the notification channel
+        private ForegroundInfo createNotification()
+        {
+            Context context = getApplicationContext();
+            NotificationManager notificationManager = (NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
+
+            String channel_id = "notify.forecast.channel";
+            String channel_name = "Notify forecast channel";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            {
+                NotificationChannel channel = new NotificationChannel(channel_id, channel_name, NotificationManager.IMPORTANCE_HIGH);
+                notificationManager.createNotificationChannel(channel);
+            }
+
+            String text = context.getString(R.string.expedited_download_text);
+            Notification notification = new NotificationCompat.Builder(context, channel_id)
+                .setContentTitle(text)
+                .setSmallIcon(android.R.drawable.ic_dialog_alert) // this doesn't display anything, but we need to provide something
+                .setOngoing(true)
+                .build();
+            return new ForegroundInfo(1337, notification);
         }
 
         @NonNull
@@ -388,13 +449,18 @@ public class Cache implements LifecycleOwner, AutoCloseable
             builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
             builder.putString(RefreshWorker.KEY_IN_TAG, tag);
 
-            OneTimeWorkRequest widgetWorkRequest =
+            OneTimeWorkRequest.Builder widgetWorkRequestBuilder =
                 new OneTimeWorkRequest.Builder(Cache.RefreshWorker.class)
-                    .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
                     //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
                     .setInputData(builder.build())
-                    .addTag(tag)
-                    .build();
+                    .addTag(tag);
+
+            if (delayMs == 0)
+                widgetWorkRequestBuilder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST);
+            else
+                widgetWorkRequestBuilder.setInitialDelay(delayMs, TimeUnit.MILLISECONDS);
+
+            OneTimeWorkRequest widgetWorkRequest = widgetWorkRequestBuilder.build();
 
             ExistingWorkPolicy existingPolicy = forceRefresh ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP;
             FLogger.Log(TAG, "CreateWorker with policy " + existingPolicy.toString());

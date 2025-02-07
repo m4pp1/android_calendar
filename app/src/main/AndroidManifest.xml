@@ -18,7 +18,7 @@
         android:theme="@style/AppTheme">
 
         <!-- this can be removed to simplify widget debugging -->
-        <activity android:name=".calendar.application.CalendarActivity">
+        <activity android:name=".calendar.application.CalendarActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 
@@ -27,7 +27,7 @@
         </activity>
 
         <!-- we'll use a common config for now, even though that's not a great idea -->
-        <activity android:name=".config.ConfigureActivity">
+        <activity android:name=".config.ConfigureActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
@@ -45,7 +45,7 @@
         <activity android:name=".weather.activity.LocationEdit">
         </activity>
 
-        <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget">
+        <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
                 <action android:name="android.appwidget.action.APPWIDGET_DISABLED"/>
@@ -62,7 +62,7 @@
                 android:resource="@xml/calendar_widget_info"/>
         </receiver>
 
-        <receiver android:name=".weather.widget.WeatherWidget" android:label="Weather widget">
+        <receiver android:name=".weather.widget.WeatherWidget" android:label="Weather widget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
                 <action android:name="android.appwidget.action.APPWIDGET_DISABLED"/>

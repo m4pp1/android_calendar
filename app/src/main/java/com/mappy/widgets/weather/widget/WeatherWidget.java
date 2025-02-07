@@ -66,7 +66,7 @@ public class WeatherWidget
             // SetClickIntent()
             Intent intent = new Intent(context, Configure.class);
             intent.putExtra("widgetId", id);
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
 
             // apparently extreme evil

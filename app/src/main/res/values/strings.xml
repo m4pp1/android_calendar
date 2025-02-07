@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">1Mappy\'s Calendar</string>
     <string name="prefs_name">mappy_widget_prefs</string>
+    <string name="expedited_download_text">Downloading forecast</string>
     <!--
     <string name="edit_message">Enter a message</string>
     <string name="button_send">Send</string>
