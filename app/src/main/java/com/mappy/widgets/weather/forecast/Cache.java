@@ -108,6 +108,8 @@ public class Cache implements LifecycleOwner, AutoCloseable
 
     Cache(Context context, int widgetId, boolean createWorker)
     {
+        FLogger.Log(TAG, "ctor(widgetId=" + widgetId + ", createWorker=" + createWorker +")");
+
         mContext = context;
         mWidgetId = widgetId;
 

@@ -82,6 +82,8 @@ public class Configure
     {
         super.onResume();
 
+        FLogger.Log(TAG, "onResume");
+
         RefreshCache(false);
         CompletedOnMainThread();
     }
