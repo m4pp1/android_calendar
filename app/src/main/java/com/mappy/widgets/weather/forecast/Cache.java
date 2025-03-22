@@ -215,56 +215,6 @@ public class Cache implements LifecycleOwner, AutoCloseable
             super(context, workerParams);
         }
 
-        // requirement for expedited
-        // source: https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
-        @NonNull
-        @Override
-        @SuppressLint("RestrictedApi")
-        public ListenableFuture<ForegroundInfo> getForegroundInfoAsync()
-        {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-            {
-                return super.getForegroundInfoAsync();
-            }
-            else
-            {
-                SettableFuture<ForegroundInfo> notificationFuture = SettableFuture.create();
-
-                ForegroundInfo notification = createNotification();
-                notificationFuture.set(notification);
-
-                return notificationFuture;
-            }
-        }
-
-        // https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running
-        // - bulk of the implementation from here
-        // - i'm not going to bother adding a cancel action, as the work is trivial
-        //   and also my current cancel behaviour is 'cancel forever' as i only use it in a debug button
-        // https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
-        // - creating the notification channel
-        private ForegroundInfo createNotification()
-        {
-            Context context = getApplicationContext();
-            NotificationManager notificationManager = (NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
-
-            String channel_id = "notify.forecast.channel";
-            String channel_name = "Notify forecast channel";
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            {
-                NotificationChannel channel = new NotificationChannel(channel_id, channel_name, NotificationManager.IMPORTANCE_HIGH);
-                notificationManager.createNotificationChannel(channel);
-            }
-
-            String text = context.getString(R.string.expedited_download_text);
-            Notification notification = new NotificationCompat.Builder(context, channel_id)
-                .setContentTitle(text)
-                .setSmallIcon(android.R.drawable.ic_dialog_alert) // this doesn't display anything, but we need to provide something
-                .setOngoing(true)
-                .build();
-            return new ForegroundInfo(1337, notification);
-        }
-
         @NonNull
         @Override
         public Result doWork()
@@ -346,6 +296,64 @@ public class Cache implements LifecycleOwner, AutoCloseable
             FLogger.Log(TAG, "Got forecast in " + Long.toString(time) + "ms" + " " + (success ? "success" : "failure"));
 
             return result;
+        }
+    }
+
+    public static class ExpeditedRefreshWorker extends RefreshWorker
+    {
+        public ExpeditedRefreshWorker(@NonNull Context context, @NonNull WorkerParameters workerParams)
+        {
+            super(context, workerParams);
+        }
+
+        // requirement for expedited
+        // source: https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
+        @NonNull
+        @Override
+        @SuppressLint("RestrictedApi")
+        public ListenableFuture<ForegroundInfo> getForegroundInfoAsync()
+        {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            {
+                return super.getForegroundInfoAsync();
+            }
+            else
+            {
+                SettableFuture<ForegroundInfo> notificationFuture = SettableFuture.create();
+
+                ForegroundInfo notification = createNotification();
+                notificationFuture.set(notification);
+
+                return notificationFuture;
+            }
+        }
+
+        // https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running
+        // - bulk of the implementation from here
+        // - i'm not going to bother adding a cancel action, as the work is trivial
+        //   and also my current cancel behaviour is 'cancel forever' as i only use it in a debug button
+        // https://stackoverflow.com/questions/69627330/expedited-workrequests-require-a-listenableworker-to-provide-an-implementation-f
+        // - creating the notification channel
+        private ForegroundInfo createNotification()
+        {
+            Context context = getApplicationContext();
+            NotificationManager notificationManager = (NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
+
+            String channel_id = "notify.forecast.channel";
+            String channel_name = "Notify forecast channel";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            {
+                NotificationChannel channel = new NotificationChannel(channel_id, channel_name, NotificationManager.IMPORTANCE_HIGH);
+                notificationManager.createNotificationChannel(channel);
+            }
+
+            String text = context.getString(R.string.expedited_download_text);
+            Notification notification = new NotificationCompat.Builder(context, channel_id)
+                    .setContentTitle(text)
+                    .setSmallIcon(android.R.drawable.ic_dialog_alert) // this doesn't display anything, but we need to provide something
+                    .setOngoing(true)
+                    .build();
+            return new ForegroundInfo(1337, notification);
         }
     }
 
@@ -451,8 +459,13 @@ public class Cache implements LifecycleOwner, AutoCloseable
             builder.putFloat(RefreshWorker.KEY_IN_LON, mLocation.mLon);
             builder.putString(RefreshWorker.KEY_IN_TAG, tag);
 
+            Class workerClass =
+                (delayMs == 0) ?
+                Cache.ExpeditedRefreshWorker.class :
+                Cache.RefreshWorker.class;
+
             OneTimeWorkRequest.Builder widgetWorkRequestBuilder =
-                new OneTimeWorkRequest.Builder(Cache.RefreshWorker.class)
+                new OneTimeWorkRequest.Builder(workerClass)
                     //.setConstraints(new Constraints.Builder().build()) // TODO: some constraints?
                     .setInputData(builder.build())
                     .addTag(tag);
