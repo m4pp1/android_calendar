@@ -36,4 +36,18 @@ public class Preferences
         editor.putString(key, newValue);
         editor.apply();
     }
+
+    static public int GetInt(Context context, String key, int defaultValue)
+    {
+        return Get(context).getInt(key, defaultValue);
+    }
+
+    static public void SetInt(Context context, String key, int newValue)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.putInt(key, newValue);
+        editor.apply();
+    }
+
+    public static int DefaultNumDays = 2;
 }

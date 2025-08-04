@@ -2,17 +2,16 @@ package com.mappy.widgets.weather.activity;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.transition.Visibility;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.Checkable;
-import android.widget.CompoundButton;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -114,7 +113,7 @@ public class Configure
         Button cancelButton = findViewById(R.id.weather_cfg_cancel_button);
         cancelButton.setOnClickListener(v -> { CancelWorker(); });
         Button forceButton = findViewById(R.id.weather_cfg_force_button);
-        forceButton.setOnClickListener(v -> { ForceFecth(); });
+        forceButton.setOnClickListener(v -> { ForceFetch(); });
 
         // get records
         if (mCache == null)
@@ -197,6 +196,11 @@ public class Configure
             });
         ShowDebugs(debugsCheckBox.isChecked());
 
+        EditText numDaysEdit = findViewById(R.id.weather_cfg_days);
+        int numDays = Preferences.GetInt(this, "numDays", Preferences.DefaultNumDays);
+        numDaysEdit.setText(String.valueOf(numDays));
+        numDaysEdit.setOnEditorActionListener(new MyOnEditorActionListener(this, TAG));
+
         // load cache
         Button loadCacheButton = findViewById(R.id.weather_cfg_load_cache);
         //loadCacheButton.setEnabled(mCache == null);
@@ -265,7 +269,7 @@ public class Configure
         }
     }
 
-    void ForceFecth()
+    void ForceFetch()
     {
         if (mWidgetId != -1)
             mCache.RefreshWorker();
@@ -400,4 +404,40 @@ public class Configure
 
         LayoutInflater mInflater;
     };
+
+    class MyOnEditorActionListener implements TextView.OnEditorActionListener
+    {
+        public MyOnEditorActionListener(Context context, String tag)
+        {
+            mContext = context;
+            mTag = tag;
+        }
+
+        @Override
+        public boolean onEditorAction(TextView v, int actionId, KeyEvent event)
+        {
+            if (actionId == EditorInfo.IME_ACTION_DONE)
+            {
+                // only do anything when they click Done
+                String text = v.getText().toString();
+                try
+                {
+                    int numDays = Integer.parseInt(text);
+                    FLogger.Log(mTag, "numDays = " + numDays);
+                    // config write
+                    Preferences.SetInt(mContext, "numDays", numDays);
+                    // manual re-fetch
+                    ForceFetch();
+                }
+                catch (NumberFormatException e)
+                {
+                    FLogger.Log(mTag, "Failed parsing numDays integer [" + text + "]");
+                }
+            }
+            return false;
+        }
+
+        Context mContext;
+        String mTag;
+    }
 }

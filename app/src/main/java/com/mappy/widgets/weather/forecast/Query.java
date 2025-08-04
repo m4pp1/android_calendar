@@ -7,6 +7,7 @@ import android.net.wifi.WifiManager;
 import android.os.PowerManager;
 
 import com.mappy.widgets.common.FLogger;
+import com.mappy.widgets.common.Preferences;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -36,7 +37,8 @@ public class Query
     static public boolean DownloadTo(Context context, float lat, float lon, String filename)
     {
         String urlPath = "https://api.open-meteo.com/v1/forecast";
-        String params = BuildParams(lat, lon);
+        int numDays = Preferences.GetInt(context, "numDays", Preferences.DefaultNumDays);
+        String params = BuildParams(lat, lon, numDays);
         String json = DownloadForecast(context, urlPath, params);
 
         if (json == null)
@@ -142,9 +144,9 @@ public class Query
         "weather_code",              // WMOCode. See bottom of https://open-meteo.com/en/docs
     };
 
-    static String BuildParams(float latitude, float longitude)
+    static String BuildParams(float latitude, float longitude, int numDays)
     {
-        int numDays = 2; // need an extra day to straddle midnight
+        numDays++; // add an extra day to straddle midnight
 
         String urlPath = "";
         urlPath += "latitude=" + Float.toString(latitude);
