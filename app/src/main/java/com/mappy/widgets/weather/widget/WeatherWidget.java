@@ -132,10 +132,20 @@ public class WeatherWidget
             FLogger.Log(TAG, "Trigger Android update");
             mAppWidgetManager.updateAppWidget(mID, mMainView);
 
+            /*
+             * disabling: this is causing endless loops when
+             * - time/date is wrong
+             * - no data connection
+             * the Cache ctor already causes a refresh when there is no timer set
+             * so i'm going to see how reliable that alone is.
+             * it's possible there are still cases we need to catch,
+             * if so, we need to find a less aggressive approach
+             *
             // when all work is done, check if we need to force a refresh
             // (which will call us again when its done)
             if (cache.NeedsForecast())
                 cache.RefreshWorker();
+             */
         }
 
         Record GetRecordForDate(Date date, Record[] records)
