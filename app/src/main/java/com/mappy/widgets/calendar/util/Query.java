@@ -16,6 +16,8 @@ import android.util.Log;
 import com.mappy.widgets.R;
 
 import java.security.InvalidParameterException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  * Created by mappy on 08/12/2016.
@@ -76,7 +78,7 @@ class Query
     private void LoadEvents()
     {
         if (QueryDebug)
-            Log.d(TAG, "Q " + mStart + ".." + mEnd + "day " + mResultsParam + " send");
+            Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " send");
 
         // TODO: move this our and make ids for the returns rather than fetching by int index
         String[] EVENT_PROJECTION = new String[]{
@@ -120,7 +122,7 @@ class Query
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
         if (QueryDebug)
-            Log.d(TAG, "Q " + mStart + ".." + mEnd + " day " + mResultsParam + " results");
+            Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " results");
 
         Results results = new Results();
 
@@ -134,15 +136,15 @@ class Query
             String endString = data.getString(4); // beware 'inclusive' end dates
 
             // Do something with the values...
-            if (QueryDebug)
-                Log.d(TAG, "- " + startString + ".." + endString + " " + title + " color:" + eventColor);
-
             Results.Event event = new Results.Event();
             event.id = eventId;
             event.start = Long.parseLong(startString);
             event.end = Long.parseLong(endString);
             event.title = title;
             event.color = eventColor;
+
+            if (QueryDebug)
+                Log.d(TAG, "- " + dateify(event.start) + ".." + dateify(event.end) + " " + title + " color:" + eventColor);
 
             results.events.add(event);
         }
@@ -159,5 +161,12 @@ class Query
             Log.d(TAG, "Q Done");
 
         mResultsHandler.ProcessResults(results, mResultsParam);
+    }
+
+    private String dateify(long time)
+    {
+        // outputting a dumped utc time vs a properly formatted time have their merits
+        // for now we'll output a pretty version
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date(time));
     }
 }

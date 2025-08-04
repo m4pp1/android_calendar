@@ -44,6 +44,11 @@ public class Week
         startTime.set(Calendar.SECOND, 0);
         startTime.set(Calendar.MILLISECOND, 0);
         //startTime.add(Calendar.DAY_OF_YEAR, 2); // debug
+
+        int zoneOffset = startTime.get(Calendar.ZONE_OFFSET);
+        int dstOffset = startTime.get(Calendar.DST_OFFSET);
+        long t = startTime.getTimeInMillis();
+
         return startTime;
     }
 
@@ -189,6 +194,23 @@ public class Week
             error = NoCalendarsStrings[resultsParam];
         else
         {
+            // >> Query.LoadEvents() specifies its ranges using BEGIN and END
+            // which can only be specified in UTC,
+            // see https://developer.android.com/reference/android/provider/CalendarContract.Instances
+            //
+            // Since Calendar will give us ms times in the local time zone,
+            // we need to fudge our ranges back into UTC
+            // (or use BY_DAY_URI and START_DAY/END_DAY which have come from Time.getJulianDay(start, mBaseDate.gmtoff)
+            //  per [fixes to] cyanogenmod)
+            Calendar nowCalendar = Calendar.getInstance();
+            Calendar utcCalendar = Calendar.getInstance();
+            utcCalendar.set(Calendar.ZONE_OFFSET, 0);
+            utcCalendar.set(Calendar.DST_OFFSET, 0);
+            long offset = nowCalendar.getTimeInMillis() - utcCalendar.getTimeInMillis();
+            start -= offset;
+            end -= offset;
+            // <<
+
             new Query(mContext, start, end, this, resultsParam);
             return;
         }
