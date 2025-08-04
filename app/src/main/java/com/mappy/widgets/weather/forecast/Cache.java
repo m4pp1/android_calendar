@@ -31,6 +31,7 @@ import androidx.work.OutOfQuotaPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
+import androidx.work.WorkQuery;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import androidx.work.impl.utils.futures.SettableFuture;
@@ -53,6 +54,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -527,6 +529,12 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 }
             }
         });
+
+        /* debug query
+        // - this never returns anything
+        // - if we get mSavedWorkerInfo, same
+        WorkInfo.State state = GetWorkerState();
+        FLogger.Log(TAG, "Query mSavedWorkerInfo got " + (state != null ? state.toString() : "null"));*/
     }
 
     void LoadResultsAndCallbackOnMainThread(Context context, String filename, int widgetId, WorkInfo.State state)
@@ -580,6 +588,27 @@ public class Cache implements LifecycleOwner, AutoCloseable
                 return workInfo.getState();
             }
         }
+
+        /* use WorkQuery: https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work#complex-queries
+        WorkManager workManager = WorkManager.getInstance(mContext);
+        String tag = GetTag();
+        FLogger.Log(TAG, "Query with WorkQuery");
+        WorkQuery workQuery = WorkQuery.Builder
+                .fromTags(Arrays.asList(tag)
+                //.fromTags(Arrays.asList(Cache.RefreshWorker.class.getName()) // doesn't work either
+                //.addStates(Arrays.asList(WorkInfo.State.FAILED, WorkInfo.State.CANCELLED))
+                //.addUniqueWorkNames(Arrays.asList("preProcess", "sync"))
+                .build();
+        //ListenableFuture<List<WorkInfo>> workInfos = workManager.getWorkInfos(workQuery);
+        LiveData<List<WorkInfo>> liveData = workManager.getWorkInfosLiveData(workQuery);
+        List<WorkInfo> workInfos = liveData.getValue();
+        if (workInfos != null)
+        {
+            for(WorkInfo workInfo : workInfos)
+            {
+                return workInfo.getState();
+            }
+        }*/
 
         return null;
     }
