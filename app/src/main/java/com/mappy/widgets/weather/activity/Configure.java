@@ -361,7 +361,13 @@ public class Configure
                 rainMMTextView.setText((record.mRainMM > 0) ? Double.toString(record.mRainMM) : "-");
                 tempActualTextView.setText(Double.toString(record.mTempActual));
                 windSpeedTextView.setText(Double.toString(record.mWindSpeed));
-                iconImageView.setImageResource(condition.mResource);
+                if (condition == null)
+                {
+                    FLogger.Log(TAG, "missing WeatherCondition for WMO:" + key.mCode + " Night:" + key.mNight);
+                    iconImageView.setImageResource(R.drawable.weather_appwidget_preview);
+                }
+                else
+                    iconImageView.setImageResource(condition.mResource);
             }
             else
             {
