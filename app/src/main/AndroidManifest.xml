@@ -4,11 +4,6 @@
     <!-- calendar permissions -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
 
-    <!-- weather permissions -->
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <uses-permission android:name="android.permission.WAKE_LOCK"/>
-
     <application
         android:allowBackup="true"
         android:icon="@mipmap/app_icon"
@@ -33,18 +28,6 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".common.LogViewActivity">
-        </activity>
-
-        <activity android:name=".weather.activity.Configure">
-        </activity>
-
-        <activity android:name=".weather.activity.LocationSelect">
-        </activity>
-
-        <activity android:name=".weather.activity.LocationEdit">
-        </activity>
-
         <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
@@ -60,24 +43,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/calendar_widget_info"/>
-        </receiver>
-
-        <receiver android:name=".weather.widget.WeatherWidget" android:label="Weather widget" android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
-                <action android:name="android.appwidget.action.APPWIDGET_DISABLED"/>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-                <action android:name="android.appwidget.action.APPWIDGET_DELETED"/>
-
-                <action android:name="android.intent.action.DATE_CHANGED"/>
-                <action android:name="android.intent.action.TIME_SET"/>
-                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-            </intent-filter>
-
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/weather_widget_info"/>
         </receiver>
     </application>
 

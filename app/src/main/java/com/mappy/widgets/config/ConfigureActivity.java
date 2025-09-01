@@ -10,7 +10,6 @@ import android.os.Bundle;
 import android.util.Log;
 
 import com.mappy.widgets.calendar.widget.CalendarWidget;    // bad
-import com.mappy.widgets.weather.widget.WeatherWidget; // bad
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 
 // thanks: https://developer.android.com/develop/ui/views/appwidgets/configuration#java
@@ -35,7 +34,6 @@ public class ConfigureActivity
         String[] configurePermissions =
         {
             Manifest.permission.READ_CALENDAR,
-            Manifest.permission.INTERNET,
         };
         StartRequestingPermissions(configurePermissions, this);
     }
@@ -90,8 +88,6 @@ public class ConfigureActivity
         AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(mWidgetId);
         if (info.initialLayout == CalendarWidget.Layout)
             CalendarWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
-        else if (info.initialLayout == WeatherWidget.Layout)
-            WeatherWidget.updateAppWidget(context, appWidgetManager, mWidgetId);
         else
             Log.d(TAG, "unrecognised layout type");
     }

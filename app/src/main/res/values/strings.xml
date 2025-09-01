@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">1Mappy\'s Calendar</string>
     <string name="prefs_name">mappy_widget_prefs</string>
-    <string name="expedited_download_text">Downloading forecast</string>
     <!--
     <string name="edit_message">Enter a message</string>
     <string name="button_send">Send</string>
@@ -10,58 +9,8 @@
     <string name="add_widget">Add widget</string>
     -->
 
-    <!-- calendar widget -->
     <string name="dow_hint_text">Monday</string>
     <string name="dom_hint_text">12</string>
     <string name="event_hint_text">Event 1</string>
 
-    <!-- weather config -->
-    <string name="weather_cfg_widget_id">Widget ID:</string>
-    <string name="weather_cfg_worker_label">Worker:</string>
-    <string name="weather_cfg_status_label">-</string>
-    <string name="weather_cfg_force_button">Force</string>
-    <string name="weather_cfg_cancel_button">Cancel</string>
-    <string name="weather_cfg_last_fetch_label">Last fetch:</string>
-    <string name="weather_cfg_numdays_label">Days to fetch:</string>
-    <string name="weather_cfg_location_label">Location:</string>
-    <string name="weather_cfg_location_button">Set</string>
-    <string name="weather_cfg_load_cache">Load cache</string>
-    <string name="weather_cfg_logs">Open logs</string>
-    <string name="weather_cfg_debugs">Show debug info</string>
-    <string name="weather_approx_suffix">(approx)</string>
-
-    <!-- weather defaults -->
-    <string name="weather_dummy_time">HH:MM</string>
-    <string name="weather_dummy_rain_chance">100%</string>
-    <string name="weather_dummy_rain_mm">0.1</string>
-    <string name="weather_dummy_temp">25C</string>
-    <string name="weather_dummy_windspeed">1.0</string>
-
-    <!-- log view -->
-    <string name="search_next">Next</string>
-    <string name="search_prev">Prev</string>
-
-    <!-- weather location select -->
-    <string name="loc_heading_choose">Choose location</string>
-    <string name="loc_add_button">Add</string>
-    <string name="loc_edit_button">Edit</string>
-    <string name="loc_delete_button">Delete</string>
-    <string name="loc_select_button">Select</string>
-
-    <string name="loc_select_confirm_delete_prompt">Really delete location?</string>
-
-    <!-- weather location find popup -->
-    <string name="loc_find_finding_label">Finding location...</string>
-    <string name="loc_find_cancel_button">Cancel</string>
-
-    <!-- weather location edit -->
-    <string name="loc_heading_add">Add new location</string>
-    <string name="loc_heading_edit">Edit existing location</string>
-    <string name="loc_name_label">Name</string>
-    <string name="loc_lat_label">Latitude</string>
-    <string name="loc_lon_label">Longitude</string>
-    <string name="loc_find_button">Find current</string>
-    <string name="loc_show_button">Show on Maps</string>
-    <string name="loc_paste_button">Paste PlusCode</string>
-    <string name="loc_save_button">Save</string>
 </resources>
