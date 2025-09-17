@@ -17,4 +17,18 @@
     <string name="act_title">Week view</string>
     <string name="act_launch">Open Calendar</string>
 
+    <string name="act_appdrawer_open">Open drawer</string>
+    <string name="act_appdrawer_close">Close drawer</string>
+
+    <string name="act_menu_heading_calendars">Calendars</string>
+    <string name="act_menu_heading_settings">Settings</string>
+    <string name="act_menu_preferences">Preferences</string>
+
+    <string name="prefs_widget_click_action_title">Widget click action</string>
+    <string-array name="prefs_widget_click_action_entries">
+        <item>My week view</item>
+        <item>Google Calendar</item>
+    </string-array>
+    <string name="prefs_save">Save</string>
+
 </resources>

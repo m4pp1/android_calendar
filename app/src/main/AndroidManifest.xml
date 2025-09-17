@@ -28,6 +28,9 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".calendar.application.PreferencesActivity">
+        </activity>
+
         <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>

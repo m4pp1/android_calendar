@@ -49,5 +49,11 @@ public class Preferences
         editor.apply();
     }
 
-    public static int DefaultNumDays = 2;
+    public static String KEY_WIDGET_CLICK_ACTION = "WIDGET_CLICK_ACTION";
+    // see string-array: prefs_widget_click_action_entries
+    public enum WidgetClickAction
+    {
+        ApplicationWeekView,
+        GoogleCalendar,
+    };
 }

@@ -1,6 +1,7 @@
 package com.mappy.widgets.calendar.application;
 
 import android.Manifest;
+import android.app.PendingIntent;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
@@ -9,6 +10,9 @@ import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -18,12 +22,17 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 
+import com.google.android.material.navigation.NavigationView;
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.calendar.util.Day;
@@ -32,9 +41,11 @@ import com.mappy.widgets.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler
+    implements PermissionsRequiringActivity.Callback, Week.Handler, NavigationView.OnNavigationItemSelectedListener
 {
     private static final String TAG = "Calendar.Activity";
+
+    DrawerLayout mDrawer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -42,12 +53,75 @@ public class CalendarActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.act_week);
 
+        // drawer
+        Toolbar toolbar = findViewById(R.id.act_week_toolbar);
+        setSupportActionBar(toolbar);
+        mDrawer = findViewById(R.id.act_drawer);
+        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
+                this, mDrawer,
+                toolbar,
+                R.string.act_appdrawer_open,
+                R.string.act_appdrawer_close);
+        mDrawer.addDrawerListener(toggle);
+        toggle.syncState();
+
+        // menu
+        NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
+        Menu menu = navigationView.getMenu();
+        MenuItem subMenuItem = menu.findItem(R.id.action_calendars_submenu);
+        if (subMenuItem != null)
+        {
+            SubMenu subMenu = subMenuItem.getSubMenu();
+            subMenu.clear();
+
+            // TODO: add calendars
+            String[] calendars = { "foo", "bar" };
+            int index = 0;
+            for(String name : calendars)
+            {
+                MenuItem item = subMenu.add(0, index++, Menu.NONE, name);
+                item.setIcon(android.R.drawable.ic_menu_my_calendar);
+            }
+        }
+        navigationView.setNavigationItemSelectedListener(this);
+
+        // kick everything off
         String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
         StartRequestingPermissions(calendarPermissions, this);
 
         // since this is the launch activity, we can resurrect our widgets here too
         // as they get stomped each time we run the debugger
         Resurrector.ResurrectWidgets(this);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        if (mDrawer.isDrawerOpen(GravityCompat.START))
+        {
+            // does this happen?
+            mDrawer.closeDrawer(GravityCompat.START);
+        }
+        else
+        {
+            mDrawer.openDrawer(GravityCompat.START);
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean onNavigationItemSelected(@NonNull MenuItem menuItem)
+    {
+        int id = menuItem.getItemId();
+        if (id == R.id.actions_main_preferences)
+        {
+            Intent intent = new Intent(this, PreferencesActivity.class);
+            startActivity(intent);
+        }
+
+        mDrawer.closeDrawer(GravityCompat.START);
+        return true;
     }
 
     // PermissionsRequiringActivity.Callback

@@ -19,6 +19,7 @@ import com.mappy.widgets.calendar.util.Week;
 import com.mappy.widgets.R;
 //import com.mappy.widgets.common.Alarm; // TODO: remove all this once we're happy it's still working
 import com.mappy.widgets.common.FLogger;
+import com.mappy.widgets.common.Preferences;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -166,21 +167,32 @@ public class CalendarWidget
 
         void SetClickIntent(Context context, int flags)
         {
-            /*
-            // possibly we could change it so if we don't have calendar permissions
-            // this triggers configure behaviour
-            Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon();
-            builder.appendPath("time");
-            ContentUris.appendId(builder, Calendar.getInstance().getTimeInMillis());
+            int action = Preferences.GetInt(context, Preferences.KEY_WIDGET_CLICK_ACTION, 0);
+            switch(Preferences.WidgetClickAction.values()[action])
+            {
+                case ApplicationWeekView:
+                {
+                    Intent intent = new Intent(context, CalendarActivity.class);
+                    PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
+                    mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
+                }
+                break;
 
-            Intent intent = new Intent(Intent.ACTION_VIEW)
-                    .setData(builder.build());
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
-            mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
-            */
-            Intent intent = new Intent(context, CalendarActivity.class);
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
-            mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
+                case GoogleCalendar:
+                {
+                    // possibly we could change it so if we don't have calendar permissions
+                    // this triggers configure behaviour
+                    Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon();
+                    builder.appendPath("time");
+                    ContentUris.appendId(builder, Calendar.getInstance().getTimeInMillis());
+
+                    Intent intent = new Intent(Intent.ACTION_VIEW)
+                            .setData(builder.build());
+                    PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
+                    mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
+                }
+                break;
+            }
         }
     }
 
