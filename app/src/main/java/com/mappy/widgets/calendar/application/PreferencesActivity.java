@@ -74,8 +74,7 @@ public class PreferencesActivity
         for(CalendarDef calendarDef : mCalendars)
             if (!calendarDef.mEnabled)
                 disabledCalendars.add(calendarDef.mName);
-        String disabledCalendarsTokenised = String.join(Preferences.DISABLED_CALENDAR_DELIMITER, disabledCalendars);
-        Preferences.SetString(this, Preferences.KEY_DISABLED_CALENDARS, disabledCalendarsTokenised);
+        Preferences.SetDisabledCalendars(this, disabledCalendars);
 
         // refresh widget to update click intent
         // (this is probably avoidable if we give the widget a proxy intent instead)
@@ -114,12 +113,7 @@ public class PreferencesActivity
     @Override
     public void onLoadComplete(@NonNull Loader<Cursor> loader, Cursor data)
     {
-        String disabledCalendarsTokenised = Preferences.GetString(this, Preferences.KEY_DISABLED_CALENDARS, "");
-        List<String> disabledCalendars;
-        if (disabledCalendarsTokenised.isEmpty())
-            disabledCalendars = new ArrayList<>();
-        else
-            disabledCalendars = Arrays.asList(disabledCalendarsTokenised.split(Preferences.DISABLED_CALENDAR_DELIMITER));
+        List<String> disabledCalendars = Preferences.GetDisabledCalendars(this);
 
         Log.d(TAG, "Dumping calendars");
         mCalendars.clear();

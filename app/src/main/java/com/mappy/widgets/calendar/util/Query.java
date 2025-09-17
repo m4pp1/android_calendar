@@ -18,6 +18,7 @@ import com.mappy.widgets.R;
 import java.security.InvalidParameterException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Created by mappy on 08/12/2016.
@@ -42,11 +43,12 @@ class Query
         public void ProcessResults(Results results, int param);
     }
 
-    public Query(Context context, long start, long end, ResultsHandler resultsHandler, int resultsParam)
+    public Query(Context context, long start, long end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
     {
         mContext = context;
         mStart = start;
         mEnd = end;
+        mDisabledCalendars = disabledCalendars;
         mResultsHandler = resultsHandler;
         mResultsParam = resultsParam;
 
@@ -71,6 +73,7 @@ class Query
     private long mStart;
     private long mEnd;
     private Context mContext;
+    private List<String> mDisabledCalendars;
     private ResultsHandler mResultsHandler;
     private int mResultsParam;
     CursorLoader mCursorLoader;
@@ -94,10 +97,17 @@ class Query
         // or, CONTENT_BY_DAY_URI example here https://github.com/CyanogenMod/android_packages_apps_Calendar/blob/cm-12.0/src/com/android/calendar/Event.java#L307
         // find events which start before the end of today (ie. discard events which start after today)
         // and those which end before the start of today (ie. discard events which end before today)
-        String selection = "(" +
+        String selection = "(";
+
+        selection +=
                 "(" + CalendarContract.Instances.BEGIN + " < " + mEnd + ") AND " +
                 "(" + CalendarContract.Instances.END + " > " + mStart + ") AND " +
-                "(" + CalendarContract.Instances.VISIBLE + " == " + "1))";
+                "(" + CalendarContract.Instances.VISIBLE + " == " + "1)";
+
+        for(String name : mDisabledCalendars)
+            selection += " AND (" + CalendarContract.Instances.CALENDAR_DISPLAY_NAME + " != \"" + name + "\")";
+
+        selection += ")";
 
         // thanks
         // https://github.com/wmcmahan/react-native-calendar-events/issues/44 ->

@@ -23,6 +23,7 @@ import com.mappy.widgets.common.Preferences;
 
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Implementation of App Widget functionality.
@@ -96,7 +97,8 @@ public class CalendarWidget
             mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
 
-            new Week(context, Week.GetTodayStart(), this);
+            List<String> disabledCalendars = Preferences.GetDisabledCalendars(context);
+            new Week(context, Week.GetTodayStart(), disabledCalendars, this);
 
             // update the click intent from the current time
             SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT);

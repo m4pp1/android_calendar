@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -54,12 +55,14 @@ public class Week
 
     private Context mContext;
     private Calendar mStart;
+    private List<String> mDisabledCalendars;
     private Handler mHandler;
 
-    public Week(Context context, Calendar start, Handler handler)
+    public Week(Context context, Calendar start, List<String> disabledCalendars, Handler handler)
     {
         mContext = context;
         mStart = start;
+        mDisabledCalendars = disabledCalendars;
         mHandler = handler;
 
         int permissions = ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALENDAR);
@@ -211,7 +214,7 @@ public class Week
             end -= offset;
             // <<
 
-            new Query(mContext, start, end, this, resultsParam);
+            new Query(mContext, start, end, mDisabledCalendars, this, resultsParam);
             return;
         }
 

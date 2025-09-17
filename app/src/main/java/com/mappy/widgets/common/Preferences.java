@@ -5,6 +5,10 @@ import android.content.SharedPreferences;
 
 import com.mappy.widgets.R;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 public class Preferences
 {
     public static SharedPreferences Get(Context context)
@@ -58,4 +62,21 @@ public class Preferences
     };
     public static String KEY_DISABLED_CALENDARS = "DISABLED_CALENDARS";
     public static String DISABLED_CALENDAR_DELIMITER = ",";
+
+    static public List<String> GetDisabledCalendars(Context context)
+    {
+        String disabledCalendarsTokenised = GetString(context, Preferences.KEY_DISABLED_CALENDARS, "");
+        List<String> disabledCalendars;
+        if (disabledCalendarsTokenised.isEmpty())
+            disabledCalendars = new ArrayList<>();
+        else
+            disabledCalendars = Arrays.asList(disabledCalendarsTokenised.split(Preferences.DISABLED_CALENDAR_DELIMITER));
+        return disabledCalendars;
+    }
+
+    static public void SetDisabledCalendars(Context context, List<String> disabledCalendars)
+    {
+        String disabledCalendarsTokenised = String.join(Preferences.DISABLED_CALENDAR_DELIMITER, disabledCalendars);
+        Preferences.SetString(context, Preferences.KEY_DISABLED_CALENDARS, disabledCalendarsTokenised);
+    }
 }

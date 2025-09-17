@@ -31,12 +31,14 @@ import androidx.drawerlayout.widget.DrawerLayout;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 
 import com.google.android.material.navigation.NavigationView;
 import com.mappy.widgets.R;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
+import com.mappy.widgets.common.Preferences;
 import com.mappy.widgets.common.Resurrector;
 
 public class CalendarActivity
@@ -166,7 +168,8 @@ public class CalendarActivity
     private void LetsGo()
     {
         // create week (and start its query)
-        Week week = new Week(getApplicationContext(), Week.GetTodayStart(), this);
+        List<String> disabledCalendars = Preferences.GetDisabledCalendars(this);
+        Week week = new Week(getApplicationContext(), Week.GetTodayStart(), disabledCalendars, this);
 
         // install click handler
         Button root = findViewById(R.id.act_week_launch);
