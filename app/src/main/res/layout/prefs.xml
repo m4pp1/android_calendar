@@ -26,7 +26,7 @@
 
         <TableRow
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content">
 
             <TextView
                 android:id="@+id/textView2"
@@ -39,6 +39,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:entries="@array/prefs_widget_click_action_entries" />
+        </TableRow>
+
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/textView3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/prefs_calendars_title" />
+
+            <ListView
+                android:id="@+id/prefs_calendars_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@null"
+                android:dividerHeight="@dimen/act_margin"
+                tools:listitem="@layout/prefs_calendar_row" />
         </TableRow>
 
     </TableLayout>

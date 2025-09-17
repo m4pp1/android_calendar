@@ -56,4 +56,6 @@ public class Preferences
         ApplicationWeekView,
         GoogleCalendar,
     };
+    public static String KEY_DISABLED_CALENDARS = "DISABLED_CALENDARS";
+    public static String DISABLED_CALENDAR_DELIMITER = ",";
 }

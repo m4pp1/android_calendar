@@ -29,6 +29,7 @@
         <item>My week view</item>
         <item>Google Calendar</item>
     </string-array>
+    <string name="prefs_calendars_title">Calendars</string>
     <string name="prefs_save">Save</string>
 
 </resources>

@@ -1,7 +1,6 @@
 package com.mappy.widgets.calendar.application;
 
 import android.Manifest;
-import android.app.PendingIntent;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
@@ -10,6 +9,7 @@ import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.SubMenu;
@@ -94,6 +94,10 @@ public class CalendarActivity
         Resurrector.ResurrectWidgets(this);
     }
 
+    //
+    // navigation menu
+    //
+
     @Override
     public boolean onSupportNavigateUp()
     {
@@ -123,6 +127,34 @@ public class CalendarActivity
         mDrawer.closeDrawer(GravityCompat.START);
         return true;
     }
+
+    //
+    // overflow menu
+    //
+
+    // overflow menu
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu)
+    {
+        getMenuInflater().inflate(R.menu.activity_overflow, menu);
+        return true;
+    }
+
+    // overflow menu
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item)
+    {
+        switch(item.getItemId())
+        {
+            case R.id.actions_main_preferences:
+                Intent intent = new Intent(this, PreferencesActivity.class);
+                startActivity(intent);
+                return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
 
     // PermissionsRequiringActivity.Callback
     public void OnResult(boolean success)
