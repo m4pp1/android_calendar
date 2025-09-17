@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/act_day_bubble"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/act_margin"
+        android:background="@drawable/filled_rounded"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/act_day_dow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="dummy day"
+            android:textAlignment="center" />
+
+        <TextView
+            android:id="@+id/act_day_dom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="dummy day"
+            android:textAlignment="center" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/act_day_events"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="@dimen/act_margin"
+        tools:listitem="@layout/act_event" />
+</LinearLayout>

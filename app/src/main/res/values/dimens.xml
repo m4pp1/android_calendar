@@ -22,4 +22,9 @@ http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
     <dimen name="blob_inner_padding">4dp</dimen>
     <dimen name="blob_gap">0dp</dimen>
 
+    <!-- margin is outside, padding is inside -->
+    <dimen name="act_border">8dp</dimen>
+    <dimen name="act_padding">4dp</dimen>
+    <dimen name="act_margin">4dp</dimen>
+
 </resources>

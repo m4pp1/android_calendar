@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- http://stackoverflow.com/questions/15111402/how-can-i-create-a-border-around-an-android-linearlayout -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+
+    <corners
+        android:topLeftRadius="@dimen/act_border"
+        android:topRightRadius="@dimen/act_border"
+        android:bottomLeftRadius="@dimen/act_border"
+        android:bottomRightRadius="@dimen/act_border"
+        />
+
+    <!-- this is a fudge: android 12 enforces an irritating border.
+         it'll crop the edges off your layout.
+         we'll replicate this with padding -->
+    <padding
+        android:left="@dimen/act_padding"
+        android:right="@dimen/act_padding"
+        android:top="@dimen/act_padding"
+        android:bottom="@dimen/act_padding"/>
+
+    <!-- but not add any fill, we'll handle the fill in day_bg -->
+
+    <!--
+    <corners
+        android:radius="@dimen/widget_border"/>
+    -->
+
+    <solid
+        android:color='@color/colorAccent'/>
+</shape>

@@ -13,7 +13,7 @@
         android:theme="@style/AppTheme">
 
         <!-- this can be removed to simplify widget debugging -->
-        <activity android:name=".calendar.application.CalendarActivity" android:exported="true">
+        <activity android:name=".calendar.application.CalendarActivity" android:exported="true" android:noHistory="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 

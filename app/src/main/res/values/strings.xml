@@ -13,4 +13,8 @@
     <string name="dom_hint_text">12</string>
     <string name="event_hint_text">Event 1</string>
 
+    <!-- activity -->
+    <string name="act_title">Week view</string>
+    <string name="act_launch">Open Calendar</string>
+
 </resources>
