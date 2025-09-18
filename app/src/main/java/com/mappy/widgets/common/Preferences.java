@@ -2,15 +2,20 @@ package com.mappy.widgets.common;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import com.mappy.widgets.R;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Preferences
 {
+    private static final String TAG = "Common.Preferences";
+
     public static SharedPreferences Get(Context context)
     {
         String key = context.getString(R.string.prefs_name);
@@ -61,22 +66,28 @@ public class Preferences
         GoogleCalendar,
     };
     public static String KEY_DISABLED_CALENDARS = "DISABLED_CALENDARS";
-    public static String DISABLED_CALENDAR_DELIMITER = ",";
 
     static public List<String> GetDisabledCalendars(Context context)
     {
-        String disabledCalendarsTokenised = GetString(context, Preferences.KEY_DISABLED_CALENDARS, "");
-        List<String> disabledCalendars;
-        if (disabledCalendarsTokenised.isEmpty())
-            disabledCalendars = new ArrayList<>();
-        else
-            disabledCalendars = Arrays.asList(disabledCalendarsTokenised.split(Preferences.DISABLED_CALENDAR_DELIMITER));
+        List<String> disabledCalendars = new ArrayList<>();
+        try
+        {
+            Set<String> set = Get(context).getStringSet(Preferences.KEY_DISABLED_CALENDARS, null);
+            if (set != null)
+                disabledCalendars = new ArrayList<>(set);
+        }
+        catch(Exception e)
+        {
+            Log.d(TAG, "Exception reading " + Preferences.KEY_DISABLED_CALENDARS + ": " + e.toString());
+        }
         return disabledCalendars;
     }
 
     static public void SetDisabledCalendars(Context context, List<String> disabledCalendars)
     {
-        String disabledCalendarsTokenised = String.join(Preferences.DISABLED_CALENDAR_DELIMITER, disabledCalendars);
-        Preferences.SetString(context, Preferences.KEY_DISABLED_CALENDARS, disabledCalendarsTokenised);
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.remove(Preferences.KEY_DISABLED_CALENDARS);
+        editor.putStringSet(Preferences.KEY_DISABLED_CALENDARS, new HashSet<>(disabledCalendars));
+        editor.apply();
     }
 }
