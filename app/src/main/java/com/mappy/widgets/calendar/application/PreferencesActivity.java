@@ -11,6 +11,7 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
 
@@ -52,6 +53,10 @@ public class PreferencesActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.prefs);
 
+        Toolbar toolbar = findViewById(R.id.prefs_toolbar);
+        setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
         Button saveButton = findViewById(R.id.prefs_save_button);
         saveButton.setOnClickListener(view -> SaveSettings());
 
@@ -61,6 +66,14 @@ public class PreferencesActivity
 
         mCalendarsListView = findViewById(R.id.prefs_calendars_list);
         LoadCalendars();
+    }
+
+    // toolbar
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 
     void SaveSettings()

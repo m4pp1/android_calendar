@@ -1,52 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- make drawer visible in editor by adding: tools:openDrawer="start" -->
-<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/act_drawer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/act_week_toolbar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:background="?attr/colorPrimary"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="?attr/actionBarTheme"
+        app:title="@string/act_title" />
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/act_week_toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
-            android:minHeight="?attr/actionBarSize"
-            android:theme="?attr/actionBarTheme"
-            app:title="@string/act_title" />
+    <ListView
+        android:id="@+id/act_week_days"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/act_margin"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="@dimen/act_margin"
+        tools:listitem="@layout/act_day" />
 
-        <ListView
-            android:id="@+id/act_week_days"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/act_margin"
-            android:layout_weight="1"
-            android:divider="@null"
-            android:dividerHeight="@dimen/act_margin"
-            tools:listitem="@layout/act_day" />
+    <Button
+        android:id="@+id/act_week_launch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/colorPrimary"
+        android:text="@string/act_launch" />
 
-        <Button
-            android:id="@+id/act_week_launch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/colorPrimary"
-            android:text="@string/act_launch" />
-
-    </LinearLayout>
-
-    <com.google.android.material.navigation.NavigationView
-        android:id="@+id/weather_cfg_navigation"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_gravity="start"
-        app:headerLayout="@layout/act_nav_header"
-        app:menu="@menu/activity_menu" />
-
-</androidx.drawerlayout.widget.DrawerLayout>
+</LinearLayout>

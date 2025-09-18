@@ -43,11 +43,9 @@ import com.mappy.widgets.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler, NavigationView.OnNavigationItemSelectedListener
+    implements PermissionsRequiringActivity.Callback, Week.Handler
 {
     private static final String TAG = "Calendar.Activity";
-
-    DrawerLayout mDrawer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -55,37 +53,10 @@ public class CalendarActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.act_week);
 
-        // drawer
+        // toolbar
         Toolbar toolbar = findViewById(R.id.act_week_toolbar);
         setSupportActionBar(toolbar);
-        mDrawer = findViewById(R.id.act_drawer);
-        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
-                this, mDrawer,
-                toolbar,
-                R.string.act_appdrawer_open,
-                R.string.act_appdrawer_close);
-        mDrawer.addDrawerListener(toggle);
-        toggle.syncState();
-
-        // menu
-        NavigationView navigationView = findViewById(R.id.weather_cfg_navigation);
-        Menu menu = navigationView.getMenu();
-        MenuItem subMenuItem = menu.findItem(R.id.action_calendars_submenu);
-        if (subMenuItem != null)
-        {
-            SubMenu subMenu = subMenuItem.getSubMenu();
-            subMenu.clear();
-
-            // TODO: add calendars
-            String[] calendars = { "foo", "bar" };
-            int index = 0;
-            for(String name : calendars)
-            {
-                MenuItem item = subMenu.add(0, index++, Menu.NONE, name);
-                item.setIcon(android.R.drawable.ic_menu_my_calendar);
-            }
-        }
-        navigationView.setNavigationItemSelectedListener(this);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         // kick everything off
         String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
@@ -96,43 +67,13 @@ public class CalendarActivity
         Resurrector.ResurrectWidgets(this);
     }
 
-    //
-    // navigation menu
-    //
-
+    // toolbar
     @Override
     public boolean onSupportNavigateUp()
     {
-        if (mDrawer.isDrawerOpen(GravityCompat.START))
-        {
-            // does this happen?
-            mDrawer.closeDrawer(GravityCompat.START);
-        }
-        else
-        {
-            mDrawer.openDrawer(GravityCompat.START);
-        }
-
+        onBackPressed();
         return true;
     }
-
-    @Override
-    public boolean onNavigationItemSelected(@NonNull MenuItem menuItem)
-    {
-        int id = menuItem.getItemId();
-        if (id == R.id.actions_main_preferences)
-        {
-            Intent intent = new Intent(this, PreferencesActivity.class);
-            startActivity(intent);
-        }
-
-        mDrawer.closeDrawer(GravityCompat.START);
-        return true;
-    }
-
-    //
-    // overflow menu
-    //
 
     // overflow menu
     @Override
@@ -156,7 +97,6 @@ public class CalendarActivity
 
         return super.onOptionsItemSelected(item);
     }
-
 
     // PermissionsRequiringActivity.Callback
     public void OnResult(boolean success)
