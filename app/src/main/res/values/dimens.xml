@@ -8,6 +8,7 @@ Refer to App Widget Documentation for margin information
 http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
     -->
     <dimen name="widget_margin">8dp</dimen>
+    <dimen name="dialog_padding">8dp</dimen>
 
     <dimen name="my_background_radius_dimen">8dp</dimen>
 
@@ -26,5 +27,11 @@ http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
     <dimen name="act_border">8dp</dimen>
     <dimen name="act_padding">4dp</dimen>
     <dimen name="act_margin">4dp</dimen>
+
+    <dimen name="prefs_heading_textsize">20sp</dimen>
+    <dimen name="prefs_heading_margin">4dp</dimen>
+    <dimen name="prefs_descr_textsize">14sp</dimen>
+    <dimen name="prefs_descr_margin">4dp</dimen>
+    <dimen name="prefs_section_margin">10dp</dimen>
 
 </resources>

@@ -18,21 +18,29 @@
         android:theme="?attr/actionBarTheme"
         app:title="@string/act_title" />
 
-    <ListView
-        android:id="@+id/act_week_days"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/act_margin"
-        android:layout_weight="1"
-        android:divider="@null"
-        android:dividerHeight="@dimen/act_margin"
-        tools:listitem="@layout/act_day" />
-
-    <Button
-        android:id="@+id/act_week_launch"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:backgroundTint="@color/colorPrimary"
-        android:text="@string/act_launch" />
+        android:orientation="vertical"
+        android:padding="@dimen/dialog_padding">
+
+        <ListView
+            android:id="@+id/act_week_days"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/act_margin"
+            android:layout_weight="1"
+            android:divider="@null"
+            android:dividerHeight="@dimen/act_margin"
+            tools:listitem="@layout/act_day" />
+
+        <Button
+            android:id="@+id/act_week_launch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/colorPrimary"
+            android:text="@string/act_launch" />
+
+    </LinearLayout>
 
 </LinearLayout>
