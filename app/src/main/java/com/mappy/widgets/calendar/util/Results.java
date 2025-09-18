@@ -8,14 +8,5 @@ import java.util.ArrayList;
 
 class Results
 {
-    static class Event
-    {
-        long    start;
-        long    end;
-        long    id;
-        String  title;
-        int     color;
-    };
-
-    ArrayList<Event> events = new ArrayList<Event>();
+    ArrayList<DayEvent> dayEvents = new ArrayList<>();
 }

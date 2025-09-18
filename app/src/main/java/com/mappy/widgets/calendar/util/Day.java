@@ -15,7 +15,7 @@ public class Day
     public String mDOWString;
     public int mDOW;
     public int mDOM;
-    public String mRows[];
+    public DayEvent[] mRows;
     public Boolean mGotResults = false;
 
     Day(long start, long end, String dowString, int dow, int dom)
@@ -30,6 +30,6 @@ public class Day
 
     void ClearRows()
     {
-        mRows = new String[NumRows];
+        mRows = new DayEvent[NumRows];
     }
 }

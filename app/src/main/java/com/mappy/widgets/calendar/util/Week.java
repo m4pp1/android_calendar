@@ -225,42 +225,43 @@ public class Week
         Results results = new Results();
         long dayLength = 24 * 60 * 60 * 1000;
         {
-            Results.Event event = new Results.Event();
+            DayEvent event = new DayEvent();
             event.start = start;
             event.end = start + dayLength;
             event.id = resultsParam;
             event.title = error;
-            results.events.add(event);
+            results.dayEvents.add(event);
         }
         resultsHandler.ProcessResults(results, resultsParam);
     }
 
     private void FillRows()
     {
-        // build hashmap
         class UnscopedEvent
         {
             int firstDay, lastDay;
-            String title;
+            DayEvent event;
         };
+
+        // build hashmap
         HashMap<Long, UnscopedEvent> unscopedEventHashMap = new HashMap<>();
 
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
             Results results = mDayResults[dayIndex];
-            for(Results.Event event : results.events)
+            for(DayEvent event : results.dayEvents)
             {
                 if (!unscopedEventHashMap.containsKey(event.id))
                 {
                     UnscopedEvent unscopedEvent = new UnscopedEvent();
                     unscopedEvent.firstDay = dayIndex;
                     unscopedEvent.lastDay = dayIndex;
-                    unscopedEvent.title = event.title;
+                    unscopedEvent.event = event;
                     unscopedEventHashMap.put(event.id, unscopedEvent);
                 }
                 else
                 {
-                    UnscopedEvent unscopedEvent =unscopedEventHashMap.get(event.id);
+                    UnscopedEvent unscopedEvent = unscopedEventHashMap.get(event.id);
                     unscopedEvent.firstDay = Math.min(unscopedEvent.firstDay, dayIndex);
                     unscopedEvent.lastDay = Math.max(unscopedEvent.lastDay, dayIndex);
                 }
@@ -278,7 +279,7 @@ public class Week
             int rowIndex = FindRowForEvent(firstDay, lastDay);
 
             if (rowIndex != -1)
-                SetRowData(firstDay, lastDay, rowIndex, unscopedEvent.title);
+                SetRowData(firstDay, lastDay, rowIndex, unscopedEvent.event);
         }
     }
 
@@ -301,11 +302,11 @@ public class Week
         return -1;
     }
 
-    private void SetRowData(int firstDay, int lastDay, int row, String description)
+    private void SetRowData(int firstDay, int lastDay, int row, DayEvent event)
     {
         for(int day = firstDay; day <= lastDay; ++day)
         {
-            mDays[day].mRows[row] = description;
+            mDays[day].mRows[row] = event;
         }
     }
 }

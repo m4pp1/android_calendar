@@ -13,8 +13,6 @@ import android.net.Uri;
 import android.provider.CalendarContract;
 import android.util.Log;
 
-import com.mappy.widgets.R;
-
 import java.security.InvalidParameterException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -146,17 +144,18 @@ class Query
             String endString = data.getString(4); // beware 'inclusive' end dates
 
             // Do something with the values...
-            Results.Event event = new Results.Event();
+            DayEvent event = new DayEvent();
             event.id = eventId;
             event.start = Long.parseLong(startString);
             event.end = Long.parseLong(endString);
             event.title = title;
             event.color = eventColor;
+            event.allDay = (event.start <= mStart && event.end >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
 
             if (QueryDebug)
-                Log.d(TAG, "- " + dateify(event.start) + ".." + dateify(event.end) + " " + title + " color:" + eventColor);
+                Log.d(TAG, "- " + dateify(event.start) + ".." + dateify(event.end) + " " + title + " color:" + eventColor + " allDay:" + event.allDay);
 
-            results.events.add(event);
+            results.dayEvents.add(event);
         }
 
         // Fix: A resource failed to call close
@@ -177,6 +176,6 @@ class Query
     {
         // outputting a dumped utc time vs a properly formatted time have their merits
         // for now we'll output a pretty version
-        return new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date(time));
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date(time)) + "." + (time % 1000);
     }
 }

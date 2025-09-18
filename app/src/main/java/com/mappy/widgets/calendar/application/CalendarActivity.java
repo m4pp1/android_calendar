@@ -29,12 +29,15 @@ import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import com.google.android.material.navigation.NavigationView;
 import com.mappy.widgets.R;
+import com.mappy.widgets.calendar.util.DayEvent;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
@@ -138,15 +141,9 @@ public class CalendarActivity
 
             for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
             {
-                String eventName = dayIn.mRows[rowIndex];
-                if (eventName != null)
-                {
-                    ActivityEvent eventOut = new ActivityEvent();
-
-                    eventOut.mName = eventName;
-
-                    dayOut.mEvents.add(eventOut);
-                }
+                DayEvent dayEvent = dayIn.mRows[rowIndex];
+                if (dayEvent != null)
+                    dayOut.mEvents.add(dayEvent);
             }
 
             activityDays.add(dayOut);
@@ -162,12 +159,7 @@ public class CalendarActivity
         int mDOW;
         String mDOWString;
         String mDOMString;
-        ArrayList<ActivityEvent> mEvents = new ArrayList<>();
-    };
-
-    static class ActivityEvent
-    {
-        String mName;
+        ArrayList<DayEvent> mEvents = new ArrayList<>();
     };
 
     static int ColorIDs[] =
@@ -215,9 +207,9 @@ public class CalendarActivity
         }
     }
 
-    class DayAdapter extends ArrayAdapter<ActivityEvent>
+    class DayAdapter extends ArrayAdapter<DayEvent>
     {
-        public DayAdapter(@NonNull Context context, int resource, ArrayList<ActivityEvent> events)
+        public DayAdapter(@NonNull Context context, int resource, ArrayList<DayEvent> events)
         {
             super(context, resource, events);
         }
@@ -227,11 +219,20 @@ public class CalendarActivity
         {
             View eventView = getLayoutInflater().inflate(R.layout.act_event, null);
 
-            ActivityEvent event = getItem(position);
+            DayEvent event = getItem(position);
 
             TextView rowText = eventView.findViewById(R.id.act_event_title);
+            String prefix = "";
+            if (event.allDay)
+                prefix = "All day: ";
+            else
+            {
+                SimpleDateFormat format = new SimpleDateFormat("HH:mm");
+                Date date = new Date(event.start);
+                prefix = format.format(date) + ": ";
+            }
             rowText.setHint("");
-            rowText.setText(event.mName);
+            rowText.setText(prefix + event.title);
 
             return eventView;
         }
