@@ -180,8 +180,8 @@ public class Week
     // private interface
     //
 
-    private Day mDays[] = new Day[NumDays];
-    private Results mDayResults[] = new Results[NumDays];
+    private Day[] mDays = new Day[NumDays];
+    private Results[] mDayResults = new Results[NumDays];
     int mNumCalendars = 0;
     boolean mHasPermissions;
 
@@ -286,7 +286,7 @@ public class Week
     {
         for(int row = 0; row < Day.NumRows; ++row)
         {
-            Boolean ok = true;
+            boolean ok = true;
 
             for(int day = firstDay; day <= lastDay; ++day)
             {
