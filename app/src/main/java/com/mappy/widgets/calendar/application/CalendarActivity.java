@@ -221,21 +221,31 @@ public class CalendarActivity
 
             DayEvent event = getItem(position);
 
-            TextView rowText = eventView.findViewById(R.id.act_event_title);
-            String prefix = "";
+            TextView timeText = eventView.findViewById(R.id.act_event_time);
             if (event.allDay)
-                prefix = "All day: ";
+                timeText.setText(R.string.act_all_day);
             else
             {
                 SimpleDateFormat format = new SimpleDateFormat("HH:mm");
                 Date date = new Date(event.start);
-                prefix = format.format(date) + ": ";
+                timeText.setText(format.format(date));
             }
+
+            TextView rowText = eventView.findViewById(R.id.act_event_title);
             rowText.setHint("");
-            rowText.setText(prefix + event.title);
+            rowText.setText(event.title);
+
+            // clunky mechanism of setting width to theoretical 'worst case'
+            String text = getResources().getString(R.string.act_all_day);
+            android.graphics.Paint paint = timeText.getPaint();
+            int widthPixels = Math.round(paint.measureText(text));
+            ViewGroup.LayoutParams layoutParams = timeText.getLayoutParams();
+            layoutParams.width = (int) (widthPixels);
+            timeText.setLayoutParams(layoutParams);
 
             return eventView;
         }
+
     }
 
     private void LaunchCalendar()

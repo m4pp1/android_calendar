@@ -28,6 +28,11 @@ http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
     <dimen name="act_padding">4dp</dimen>
     <dimen name="act_margin">4dp</dimen>
 
+    <dimen name="act_time_event_margin">8dp</dimen>
+
+    <!-- 20sp maybe -->
+    <dimen name="act_text_size">14sp</dimen>
+
     <dimen name="prefs_heading_textsize">20sp</dimen>
     <dimen name="prefs_heading_margin">4dp</dimen>
     <dimen name="prefs_descr_textsize">14sp</dimen>
