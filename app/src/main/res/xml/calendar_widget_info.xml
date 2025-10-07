@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- https://developer.android.com/develop/ui/views/appwidgets -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:initialKeyguardLayout="@layout/calendar_activity_main"
-    android:initialLayout="@layout/calendar_activity_main"
+    android:initialKeyguardLayout="@layout/widget_week"
+    android:initialLayout="@layout/widget_week"
     android:minHeight="40dp"
     android:minWidth="320dp"
     android:previewImage="@drawable/calendar_appwidget_preview"

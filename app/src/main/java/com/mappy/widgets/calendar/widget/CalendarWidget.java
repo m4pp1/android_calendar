@@ -34,7 +34,7 @@ public class CalendarWidget
 {
     private static final String TAG = "Calendar.Widget";
     //private static Alarm.Config AlarmConfig = new Alarm.Config(CalendarWidget.class, "REFRESH_WIDGET", 60);
-    public static int Layout = R.layout.calendar_activity_main;
+    public static int Layout = R.layout.widget_week;
 
     // data to keep per id
     private static class WidgetData
@@ -65,7 +65,7 @@ public class CalendarWidget
 
             for(int i = 0; i < Week.NumDays; i++)
             {
-                RemoteViews dayView = new RemoteViews(packageName, R.layout.calendar_day);
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_week_day);
                 dayView.setTextViewText(R.id.dow, "Loading");
                 dayView.setTextViewText(R.id.dom, "?");
                 dayView.setTextViewText(R.id.event1, "Please");

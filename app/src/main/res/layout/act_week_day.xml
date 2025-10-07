@@ -42,7 +42,7 @@
             android:layout_weight="1"
             android:divider="@null"
             android:dividerHeight="@dimen/act_margin"
-            tools:listitem="@layout/act_event" />
+            tools:listitem="@layout/act_week_day_event" />
     </LinearLayout>
 
 </LinearLayout>

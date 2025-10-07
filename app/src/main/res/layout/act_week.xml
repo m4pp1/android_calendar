@@ -32,7 +32,7 @@
             android:layout_weight="1"
             android:divider="@null"
             android:dividerHeight="@dimen/act_margin"
-            tools:listitem="@layout/act_day" />
+            tools:listitem="@layout/act_week_day" />
 
         <Button
             android:id="@+id/act_week_launch"

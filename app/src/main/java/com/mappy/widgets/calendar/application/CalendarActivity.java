@@ -9,10 +9,8 @@ import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -22,12 +20,9 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.drawable.DrawableCompat;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -35,7 +30,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-import com.google.android.material.navigation.NavigationView;
 import com.mappy.widgets.R;
 import com.mappy.widgets.calendar.util.DayEvent;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
@@ -151,7 +145,7 @@ public class CalendarActivity
 
         // set list adapter
         ListView daysList = findViewById(R.id.act_week_days);
-        daysList.setAdapter(new WeekAdapter(this, R.layout.act_day, activityDays));
+        daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, activityDays));
     }
 
     static class ActivityDay
@@ -183,7 +177,7 @@ public class CalendarActivity
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            View dayView = getLayoutInflater().inflate(R.layout.act_day, null);
+            View dayView = getLayoutInflater().inflate(R.layout.act_week_day, null);
             ActivityDay day = getItem(position);
 
             int tint = getResources().getColor(ColorIDs[day.mDOW], getContext().getTheme());
@@ -201,7 +195,7 @@ public class CalendarActivity
             domText.setText(day.mDOMString);
 
             ListView eventsList = dayView.findViewById(R.id.act_day_events);
-            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_event, day.mEvents));
+            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, day.mEvents));
 
             return dayView;
         }
@@ -217,7 +211,7 @@ public class CalendarActivity
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            View eventView = getLayoutInflater().inflate(R.layout.act_event, null);
+            View eventView = getLayoutInflater().inflate(R.layout.act_week_day_event, null);
 
             DayEvent event = getItem(position);
 
