@@ -20,7 +20,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="@dimen/dialog_padding">
 
@@ -37,7 +37,7 @@
         <Button
             android:id="@+id/act_week_launch"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="80dp"
             android:backgroundTint="@color/colorPrimary"
             android:text="@string/act_launch" />
 

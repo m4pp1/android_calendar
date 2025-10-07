@@ -4,15 +4,19 @@ import android.Manifest;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -22,6 +26,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
 import java.text.SimpleDateFormat;
@@ -177,16 +182,12 @@ public class CalendarActivity
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            View dayView = getLayoutInflater().inflate(R.layout.act_week_day, null);
+            View dayView = getLayoutInflater().inflate(R.layout.act_week_day, parent, false);
             ActivityDay day = getItem(position);
 
-            int tint = getResources().getColor(ColorIDs[day.mDOW], getContext().getTheme());
-            Drawable unwrapped = AppCompatResources.getDrawable(getContext(), R.drawable.filled_rounded);
-            Drawable wrapped = DrawableCompat.wrap(unwrapped);
-            wrapped.setTint(tint);
-
+            ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), ColorIDs[day.mDOW]);
             LinearLayout bubble = dayView.findViewById(R.id.act_day_bubble);
-            bubble.setBackground(wrapped);
+            bubble.setBackgroundTintList(colorStateList);
 
             TextView dowText = dayView.findViewById(R.id.act_day_dow);
             dowText.setText(day.mDOWString);
@@ -195,7 +196,30 @@ public class CalendarActivity
             domText.setText(day.mDOMString);
 
             ListView eventsList = dayView.findViewById(R.id.act_day_events);
-            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, day.mEvents));
+            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, day.mEvents, colorStateList));
+
+            // queue for when we have children
+            eventsList.post(new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    int dividerHeight = eventsList.getDividerHeight();
+                    int totalHeight = 0;
+                    if (eventsList.getChildCount() > 0)
+                    {
+                        View child = eventsList.getChildAt(0);
+                        totalHeight = eventsList.getCount() * child.getHeight();
+                        totalHeight += + (eventsList.getCount() - 1) * dividerHeight;
+                    }
+
+                    // resize the view to ensure all children are visible
+                    ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
+                    layoutParams.height = Math.max(bubble.getHeight(), totalHeight);
+                    //Log.d(TAG, "count:" + eventsList.getChildCount() + " totalHeight:" + totalHeight + " bubbleHeight:" + bubble.getHeight() + " -> " + layoutParams.height);
+                    eventsList.setLayoutParams(layoutParams);
+                }
+            });
 
             return dayView;
         }
@@ -203,17 +227,20 @@ public class CalendarActivity
 
     class DayAdapter extends ArrayAdapter<DayEvent>
     {
-        public DayAdapter(@NonNull Context context, int resource, ArrayList<DayEvent> events)
+        public DayAdapter(@NonNull Context context, int resource, ArrayList<DayEvent> events, ColorStateList colorStateList)
         {
             super(context, resource, events);
+            mColorStateList = colorStateList;
         }
 
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            View eventView = getLayoutInflater().inflate(R.layout.act_week_day_event, null);
-
+            View eventView = getLayoutInflater().inflate(R.layout.act_week_day_event, parent, false);
             DayEvent event = getItem(position);
+
+            LinearLayout container = eventView.findViewById(R.id.act_event_container);
+            container.setBackgroundTintList(mColorStateList);
 
             TextView timeText = eventView.findViewById(R.id.act_event_time);
             if (event.allDay)
@@ -240,6 +267,7 @@ public class CalendarActivity
             return eventView;
         }
 
+        ColorStateList mColorStateList;
     }
 
     private void LaunchCalendar()
