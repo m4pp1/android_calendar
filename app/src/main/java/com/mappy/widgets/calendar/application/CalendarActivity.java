@@ -33,6 +33,7 @@ import androidx.core.graphics.drawable.DrawableCompat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -145,6 +146,17 @@ public class CalendarActivity
                 if (dayEvent != null)
                     dayOut.mEvents.add(dayEvent);
             }
+
+            Collections.sort(dayOut.mEvents, (DayEvent a, DayEvent b) ->
+                {
+                    if (a.start < b.start)
+                        return -1;
+                    else if (a.start > b.start)
+                        return 1;
+                    else
+                        return 0;
+                }
+            );
 
             activityDays.add(dayOut);
         }
