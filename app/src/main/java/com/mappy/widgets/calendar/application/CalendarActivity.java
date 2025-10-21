@@ -17,6 +17,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -196,7 +197,7 @@ public class CalendarActivity
             domText.setText(day.mDOMString);
 
             ListView eventsList = dayView.findViewById(R.id.act_day_events);
-            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, day.mEvents, colorStateList));
+            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, eventsList, day.mEvents, colorStateList));
 
             // queue for when we have children
             eventsList.post(new Runnable()
@@ -225,12 +226,13 @@ public class CalendarActivity
         }
     }
 
-    class DayAdapter extends ArrayAdapter<DayEvent>
+    class DayAdapter extends ArrayAdapter<DayEvent> implements AdapterView.OnItemClickListener
     {
-        public DayAdapter(@NonNull Context context, int resource, ArrayList<DayEvent> events, ColorStateList colorStateList)
+        public DayAdapter(@NonNull Context context, int resource, ListView listView, ArrayList<DayEvent> events, ColorStateList colorStateList)
         {
             super(context, resource, events);
             mColorStateList = colorStateList;
+            listView.setOnItemClickListener(this);
         }
 
         @Override
@@ -268,6 +270,19 @@ public class CalendarActivity
         }
 
         ColorStateList mColorStateList;
+
+        @Override
+        public void onItemClick(AdapterView<?> adapterView, View view, int position, long id)
+        {
+            DayEvent event = getItem(position);
+            Log.d(TAG, "click: " + event.title);
+
+            // https://developer.android.com/identity/providers/calendar-provider#intent-view
+            Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.id);
+            Intent intent = new Intent(Intent.ACTION_VIEW)
+                    .setData(uri);
+            startActivity(intent);
+        }
     }
 
     private void LaunchCalendar()
