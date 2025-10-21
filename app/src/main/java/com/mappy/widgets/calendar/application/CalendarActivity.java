@@ -246,33 +246,32 @@ public class CalendarActivity
 
         void Resize()
         {
-            // consumed height and largest
-            int consumedHeight = 0;
-            int largestHeight = 0;
-            boolean canExpand = true;
-            for(CachedDay cachedDay : mCachedDays)
-                if (cachedDay != null)
-                {
-                    consumedHeight += cachedDay.mHeight;
-                    largestHeight = Math.max(largestHeight, cachedDay.mHeight);
-                }
-                else
-                    canExpand = false;
-
-            // how many need expanding
-            int numToExpand = 0;
-            for(CachedDay cachedDay : mCachedDays)
-                if (cachedDay != null)
-                    if (cachedDay.mHeight < largestHeight)
-                        numToExpand++;
-
-            // how much to boost those below the largest height (to fill remaining space)
             int windowHeight = mDayListView.getHeight();
             windowHeight -= mDayListView.getDividerHeight() * (mDayListView.getChildCount() - 1);
-            int totalRemainingSpace = windowHeight - consumedHeight;
-            int boostPerExpand = 0;
-            if (numToExpand > 0 && totalRemainingSpace > 0)
-                boostPerExpand = totalRemainingSpace / numToExpand;
+
+            int minBoostHeight = windowHeight / mDayListView.getChildCount();
+
+            // have we visited all items (and they were all visible)
+            boolean canExpand = true;
+            for(CachedDay cachedDay : mCachedDays)
+                if (cachedDay == null)
+                    canExpand = false;
+
+            // how many need expanding, how much area is off-limits
+            int numToExpand = 0;
+            int unboostableArea = 0;
+            for(CachedDay cachedDay : mCachedDays)
+                if (cachedDay != null)
+                    if (cachedDay.mHeight < minBoostHeight)
+                        numToExpand++;
+                    else
+                        unboostableArea += cachedDay.mHeight;
+
+            // calculate a size for any items which should be boosted
+            int totalBoostableArea = windowHeight - unboostableArea;
+            int boostedHeight = 0;
+            if (numToExpand > 0)
+                boostedHeight = totalBoostableArea / numToExpand;
 
             // apply boost
             for(CachedDay cachedDay : mCachedDays)
@@ -281,8 +280,8 @@ public class CalendarActivity
                 {
                     ListView eventsList = cachedDay.mEventsListView;
                     int totalHeight = cachedDay.mHeight;
-                    if (canExpand && totalHeight < largestHeight)
-                        totalHeight += boostPerExpand;
+                    if (boostedHeight > 0 && cachedDay.mHeight < minBoostHeight)
+                        totalHeight = boostedHeight;
 
                     ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
                     layoutParams.height = totalHeight;
