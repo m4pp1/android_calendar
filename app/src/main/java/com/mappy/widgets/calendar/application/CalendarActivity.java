@@ -30,6 +30,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
+import java.lang.reflect.Array;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -163,7 +164,7 @@ public class CalendarActivity
 
         // set list adapter
         ListView daysList = findViewById(R.id.act_week_days);
-        daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, activityDays));
+        daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, daysList, activityDays));
     }
 
     static class ActivityDay
@@ -187,9 +188,10 @@ public class CalendarActivity
 
     class WeekAdapter extends ArrayAdapter<ActivityDay>
     {
-        public WeekAdapter(@NonNull Context context, int resource, ArrayList<ActivityDay> days)
+        public WeekAdapter(@NonNull Context context, int resource, ListView listView, ArrayList<ActivityDay> days)
         {
             super(context, resource, days);
+            mDayListView = listView;
         }
 
         @Override
@@ -217,6 +219,7 @@ public class CalendarActivity
                 @Override
                 public void run()
                 {
+                    // calculate height of all events for this day
                     int dividerHeight = eventsList.getDividerHeight();
                     int totalHeight = 0;
                     if (eventsList.getChildCount() > 0)
@@ -226,16 +229,78 @@ public class CalendarActivity
                         totalHeight += + (eventsList.getCount() - 1) * dividerHeight;
                     }
 
-                    // resize the view to ensure all children are visible
-                    ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
-                    layoutParams.height = Math.max(bubble.getHeight(), totalHeight);
-                    //Log.d(TAG, "count:" + eventsList.getChildCount() + " totalHeight:" + totalHeight + " bubbleHeight:" + bubble.getHeight() + " -> " + layoutParams.height);
-                    eventsList.setLayoutParams(layoutParams);
+                    // store it
+                    CachedDay cachedDay = new CachedDay();
+                    cachedDay.mBubble = bubble;
+                    cachedDay.mEventsListView = eventsList;
+                    cachedDay.mHeight = Math.max(bubble.getHeight(), totalHeight);
+                    mCachedDays[position] = cachedDay;
+
+                    // call main class
+                    Resize();
                 }
             });
 
             return dayView;
         }
+
+        void Resize()
+        {
+            // consumed height and largest
+            int consumedHeight = 0;
+            int largestHeight = 0;
+            boolean canExpand = true;
+            for(CachedDay cachedDay : mCachedDays)
+                if (cachedDay != null)
+                {
+                    consumedHeight += cachedDay.mHeight;
+                    largestHeight = Math.max(largestHeight, cachedDay.mHeight);
+                }
+                else
+                    canExpand = false;
+
+            // how many need expanding
+            int numToExpand = 0;
+            for(CachedDay cachedDay : mCachedDays)
+                if (cachedDay != null)
+                    if (cachedDay.mHeight < largestHeight)
+                        numToExpand++;
+
+            // how much to boost those below the largest height (to fill remaining space)
+            int windowHeight = mDayListView.getHeight();
+            windowHeight -= mDayListView.getDividerHeight() * (mDayListView.getChildCount() - 1);
+            int totalRemainingSpace = windowHeight - consumedHeight;
+            int boostPerExpand = 0;
+            if (numToExpand > 0 && totalRemainingSpace > 0)
+                boostPerExpand = totalRemainingSpace / numToExpand;
+
+            // apply boost
+            for(CachedDay cachedDay : mCachedDays)
+            {
+                if (cachedDay != null)
+                {
+                    ListView eventsList = cachedDay.mEventsListView;
+                    int totalHeight = cachedDay.mHeight;
+                    if (canExpand && totalHeight < largestHeight)
+                        totalHeight += boostPerExpand;
+
+                    ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
+                    layoutParams.height = totalHeight;
+                    //Log.d(TAG, "count:" + eventsList.getChildCount() + " totalHeight:" + totalHeight + " bubbleHeight:" + bubble.getHeight() + " -> " + layoutParams.height);
+                    eventsList.setLayoutParams(layoutParams);
+                }
+            }
+        }
+
+        class CachedDay
+        {
+            int mHeight = 0;
+            LinearLayout mBubble;
+            ListView mEventsListView;
+        };
+
+        ListView mDayListView;
+        CachedDay[] mCachedDays = new CachedDay[7];
     }
 
     class DayAdapter extends ArrayAdapter<DayEvent> implements AdapterView.OnItemClickListener
