@@ -10,8 +10,8 @@ public class Day
 {
     public static final int NumRows = 4;
 
-    long mStart;
-    long mEnd;
+    public long mStart;
+    public long mEnd;
     public String mDOWString;
     public int mDOW;
     public int mDOM;

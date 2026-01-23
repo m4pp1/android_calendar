@@ -137,6 +137,8 @@ public class CalendarActivity
         {
             Day dayIn = days[dayIndex];
             ActivityDay dayOut = new ActivityDay();
+            dayOut.mStart = dayIn.mStart;
+            dayOut.mEnd = dayIn.mEnd;
             dayOut.mDOW = dayIn.mDOW;
             dayOut.mDOWString = dayIn.mDOWString;
             dayOut.mDOMString = Integer.toString(dayIn.mDOM);
@@ -170,6 +172,7 @@ public class CalendarActivity
     static class ActivityDay
     {
         int mDOW;
+        long mStart, mEnd;
         String mDOWString;
         String mDOMString;
         ArrayList<DayEvent> mEvents = new ArrayList<>();
@@ -211,7 +214,7 @@ public class CalendarActivity
             domText.setText(day.mDOMString);
 
             ListView eventsList = dayView.findViewById(R.id.act_day_events);
-            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, eventsList, day.mEvents, colorStateList));
+            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, eventsList, day, colorStateList));
 
             // queue for when we have children
             eventsList.post(new Runnable()
@@ -304,9 +307,10 @@ public class CalendarActivity
 
     class DayAdapter extends ArrayAdapter<DayEvent> implements AdapterView.OnItemClickListener
     {
-        public DayAdapter(@NonNull Context context, int resource, ListView listView, ArrayList<DayEvent> events, ColorStateList colorStateList)
+        public DayAdapter(@NonNull Context context, int resource, ListView listView, ActivityDay day, ColorStateList colorStateList)
         {
-            super(context, resource, events);
+            super(context, resource, day.mEvents);
+            mDay = day;
             mColorStateList = colorStateList;
             listView.setOnItemClickListener(this);
         }
@@ -325,8 +329,29 @@ public class CalendarActivity
                 timeText.setText(R.string.act_all_day);
             else
             {
+                // to debug the below issue you can add 'dd ' to the start of the format string
                 SimpleDateFormat format = new SimpleDateFormat("HH:mm");
-                Date date = new Date(event.start);
+                long start = event.start;
+
+                // if the event starts before the start of our day,
+                // since we only show the start time,
+                // it's confusing if we show the time it started on that previous day
+                // so just show the start of today
+                if (start < mDay.mStart) {
+                    // apply adjustment
+                    start = mDay.mStart;
+                    // undo the fudging we did in Week.StartWeekQuery()
+                    // by subtracting the dst offset for the appropriate day.
+                    // note we don't need to do this for the actual events :S
+                    Calendar calendar = Calendar.getInstance();
+                    calendar.set(Calendar.ZONE_OFFSET, 0);
+                    calendar.set(Calendar.DST_OFFSET, 0);
+                    calendar.setTimeInMillis(start);
+                    int dstOffsetForDay = calendar.get(Calendar.DST_OFFSET);
+                    start -= dstOffsetForDay;
+                }
+
+                Date date = new Date(start);
                 timeText.setText(format.format(date));
             }
 
@@ -359,6 +384,8 @@ public class CalendarActivity
                     .setData(uri);
             startActivity(intent);
         }
+
+        ActivityDay mDay;
     }
 
     private void LaunchCalendar()
