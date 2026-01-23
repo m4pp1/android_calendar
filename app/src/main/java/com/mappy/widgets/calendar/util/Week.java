@@ -117,6 +117,19 @@ public class Week
 
     void StartWeekQuery()
     {
+        // note: Calendar.add() takes care of spanning daylight savings time
+        // - if a day needs to be short or longer it will account for that
+        //   (and you'll see the delta between the two times being different)
+        // - we'll see the Calendar.DST_OFFSET value change on the Calendar
+        // - identical .add() logic appears inside the loop and also functions correctly
+        // also DST and ZONE are entirely separate
+        // - start.get(Calendar.DST_OFFSET) will change during summer time
+        // - start.get(Calendar.ZONE_OFFSET) will not
+        //   equally start.getTimeZone().getDisplayName() will return "gmt"
+        //   throughout summer time: the time zone is not changing,
+        //   only the daylight saving time
+        // also note that when you change the date in google calendar
+        // it will generally immediately change <time zone + dst> below
         Calendar start = (Calendar)mStart.clone();
         Calendar end = (Calendar)start.clone();
         end.add(Calendar.DATE, 1);
@@ -137,9 +150,43 @@ public class Week
                 case Calendar.SUNDAY:    dow = 6; break;
             }
 
+            // >> quirk
+            // - although the above has got us times in UTC and google calendar events
+            //   are also UTC, see https://support.google.com/calendar/answer/37064?hl=en&co=GENIE.Platform%3DDesktop#zippy=
+            //   and we can only specify BEGIN/END in UTC, https://developer.android.com/reference/android/provider/CalendarContract.Instances
+            //   i still found that single-day all-day events would span multiple days,
+            //   so had to fudge out the timezone offset.
+            // - however, i initially did that inside CreateQuery() and subtracted
+            //   the offsets for a Calendar created from 'now', so it was incorrect
+            //   when we queried a date in the future across a dst change
+            // - so we instead remove all offsets prior to reading the time in ms,
+            //   which fixes that and ensures that it's stored consistently everywhere
+            // dead tangent
+            // - considered using BY_DAY_URI and START_DAY/END_DAY which have come from Time.getJulianDay(start, mBaseDate.gmtoff)
+            //   per [fixes to] cyanogenmod)
+            long startMS = start.getTimeInMillis();
+            long endMS = end.getTimeInMillis();
+
+            long deltaMS = endMS - startMS;
+            String startTZ = start.getTimeZone().getDisplayName();
+            String endTZ = end.getTimeZone().getDisplayName();
+            int startZO = start.get(Calendar.ZONE_OFFSET);
+            int endZO   = end.get(Calendar.ZONE_OFFSET);
+            int startDO = start.get(Calendar.DST_OFFSET);
+            int endDO   = end.get(Calendar.DST_OFFSET);
+
+            Calendar utcStart = (Calendar)start.clone();
+            utcStart.set(Calendar.ZONE_OFFSET, 0);
+            utcStart.set(Calendar.DST_OFFSET, 0);
+
+            Calendar utcEnd = (Calendar)end.clone();
+            utcEnd.set(Calendar.ZONE_OFFSET, 0);
+            utcEnd.set(Calendar.DST_OFFSET, 0);
+            // <<
+
             Day day = new Day(
-                start.getTimeInMillis(),
-                end.getTimeInMillis(),
+                utcStart.getTimeInMillis(),
+                utcEnd.getTimeInMillis(),
                 dayFormat.format(start.getTime()),
                 dow,
                 start.get(Calendar.DAY_OF_MONTH));
@@ -147,6 +194,7 @@ public class Week
 
             CreateQuery(day.mStart, day.mEnd, this, dayIndex);
 
+            // see comment by end.add() at the start of the function
             start.add(Calendar.DATE, 1);
             end.add(Calendar.DATE, 1);
         }
@@ -197,23 +245,6 @@ public class Week
             error = NoCalendarsStrings[resultsParam];
         else
         {
-            // >> Query.LoadEvents() specifies its ranges using BEGIN and END
-            // which can only be specified in UTC,
-            // see https://developer.android.com/reference/android/provider/CalendarContract.Instances
-            //
-            // Since Calendar will give us ms times in the local time zone,
-            // we need to fudge our ranges back into UTC
-            // (or use BY_DAY_URI and START_DAY/END_DAY which have come from Time.getJulianDay(start, mBaseDate.gmtoff)
-            //  per [fixes to] cyanogenmod)
-            Calendar nowCalendar = Calendar.getInstance();
-            Calendar utcCalendar = Calendar.getInstance();
-            utcCalendar.set(Calendar.ZONE_OFFSET, 0);
-            utcCalendar.set(Calendar.DST_OFFSET, 0);
-            long offset = nowCalendar.getTimeInMillis() - utcCalendar.getTimeInMillis();
-            start -= offset;
-            end -= offset;
-            // <<
-
             new Query(mContext, start, end, mDisabledCalendars, this, resultsParam);
             return;
         }
