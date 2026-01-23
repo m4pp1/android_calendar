@@ -185,14 +185,14 @@ public class Week
             // <<
 
             Day day = new Day(
-                utcStart.getTimeInMillis(),
-                utcEnd.getTimeInMillis(),
+                start.getTimeInMillis(),
+                end.getTimeInMillis(),
                 dayFormat.format(start.getTime()),
                 dow,
                 start.get(Calendar.DAY_OF_MONTH));
             mDays[dayIndex] = day;
 
-            CreateQuery(day.mStart, day.mEnd, this, dayIndex);
+            CreateQuery(utcStart.getTimeInMillis(), utcEnd.getTimeInMillis(), this, dayIndex);
 
             // see comment by end.add() at the start of the function
             start.add(Calendar.DATE, 1);

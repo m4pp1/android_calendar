@@ -337,19 +337,8 @@ public class CalendarActivity
                 // since we only show the start time,
                 // it's confusing if we show the time it started on that previous day
                 // so just show the start of today
-                if (start < mDay.mStart) {
-                    // apply adjustment
+                if (start < mDay.mStart)
                     start = mDay.mStart;
-                    // undo the fudging we did in Week.StartWeekQuery()
-                    // by subtracting the dst offset for the appropriate day.
-                    // note we don't need to do this for the actual events :S
-                    Calendar calendar = Calendar.getInstance();
-                    calendar.set(Calendar.ZONE_OFFSET, 0);
-                    calendar.set(Calendar.DST_OFFSET, 0);
-                    calendar.setTimeInMillis(start);
-                    int dstOffsetForDay = calendar.get(Calendar.DST_OFFSET);
-                    start -= dstOffsetForDay;
-                }
 
                 Date date = new Date(start);
                 timeText.setText(format.format(date));
