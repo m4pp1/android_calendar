@@ -63,13 +63,19 @@ public class CalendarActivity
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
-        // kick everything off
-        String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
-        StartRequestingPermissions(calendarPermissions, this);
-
         // since this is the launch activity, we can resurrect our widgets here too
         // as they get stomped each time we run the debugger
         Resurrector.ResurrectWidgets(this);
+    }
+
+    @Override
+    protected void onResume()
+    {
+        super.onResume();
+
+        // kick everything off
+        String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
+        StartRequestingPermissions(calendarPermissions, this);
     }
 
     // toolbar
