@@ -287,6 +287,7 @@ public class CalendarWidget
             case Intent.ACTION_TIME_CHANGED:
             case Intent.ACTION_TIMEZONE_CHANGED:
             case Intent.ACTION_BOOT_COMPLETED: // Alarm.set() call is in widget update
+            case Intent.ACTION_PROVIDER_CHANGED: // calendar changed event
                 update = true;
                 break;
         }
