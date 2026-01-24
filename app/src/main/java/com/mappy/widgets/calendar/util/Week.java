@@ -176,12 +176,12 @@ public class Week
             int endDO   = end.get(Calendar.DST_OFFSET);
 
             Calendar utcStart = (Calendar)start.clone();
-            utcStart.set(Calendar.ZONE_OFFSET, 0);
-            utcStart.set(Calendar.DST_OFFSET, 0);
+            //utcStart.set(Calendar.ZONE_OFFSET, 0);
+            //utcStart.set(Calendar.DST_OFFSET, 0);
 
             Calendar utcEnd = (Calendar)end.clone();
-            utcEnd.set(Calendar.ZONE_OFFSET, 0);
-            utcEnd.set(Calendar.DST_OFFSET, 0);
+            //utcEnd.set(Calendar.ZONE_OFFSET, 0);
+            //utcEnd.set(Calendar.DST_OFFSET, 0);
             // <<
 
             Day day = new Day(
@@ -192,7 +192,7 @@ public class Week
                 start.get(Calendar.DAY_OF_MONTH));
             mDays[dayIndex] = day;
 
-            CreateQuery(utcStart.getTimeInMillis(), utcEnd.getTimeInMillis(), this, dayIndex);
+            CreateQuery(start, end, this, dayIndex);
 
             // see comment by end.add() at the start of the function
             start.add(Calendar.DATE, 1);
@@ -236,7 +236,7 @@ public class Week
     String[] NoPermissionsStrings = { "no", "perms", "config", "the", "widget", "to", "fix" };
     String[] NoCalendarsStrings =   { "no", "cals",  "add",    "some", "with",  "google", "calendar" };
 
-    private void CreateQuery(long start, long end, Query.ResultsHandler resultsHandler, int resultsParam)
+    private void CreateQuery(Calendar start, Calendar end, Query.ResultsHandler resultsHandler, int resultsParam)
     {
         String error;
         if (!mHasPermissions)
@@ -257,8 +257,8 @@ public class Week
         long dayLength = 24 * 60 * 60 * 1000;
         {
             DayEvent event = new DayEvent();
-            event.start = start;
-            event.end = start + dayLength;
+            event.start = start.getTimeInMillis();
+            event.end = start.getTimeInMillis() + dayLength;
             event.id = resultsParam;
             event.title = error;
             results.dayEvents.add(event);

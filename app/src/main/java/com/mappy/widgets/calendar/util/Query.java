@@ -11,10 +11,12 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
+import android.text.format.Time;
 import android.util.Log;
 
 import java.security.InvalidParameterException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -41,11 +43,9 @@ class Query
         public void ProcessResults(Results results, int param);
     }
 
-    public Query(Context context, long start, long end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
+    public Query(Context context, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
     {
         mContext = context;
-        mStart = start;
-        mEnd = end;
         mDisabledCalendars = disabledCalendars;
         mResultsHandler = resultsHandler;
         mResultsParam = resultsParam;
@@ -57,7 +57,7 @@ class Query
         }
         else
         {
-            LoadEvents();
+            LoadEvents(start, end);
         }
     }
 
@@ -76,7 +76,14 @@ class Query
     private int mResultsParam;
     CursorLoader mCursorLoader;
 
-    private void LoadEvents()
+    private static int GetOffsetMS(Calendar calendar)
+    {
+        return
+            calendar.get(Calendar.DST_OFFSET) +
+            calendar.get(Calendar.ZONE_OFFSET);
+    }
+
+    private void LoadEvents(Calendar start, Calendar end)
     {
         if (QueryDebug)
             Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " send");
@@ -92,27 +99,60 @@ class Query
                 CalendarContract.Instances.END,
         };
 
+        long rawStartMS = start.getTimeInMillis();
+        long rawEndMS = end.getTimeInMillis();
+
+        int startOffsetMS = GetOffsetMS(start);
+        int endOffsetMS = GetOffsetMS(end);
+
+        mStart = rawStartMS + startOffsetMS;
+        mEnd = rawEndMS + endOffsetMS;
+
         // or, CONTENT_BY_DAY_URI example here https://github.com/CyanogenMod/android_packages_apps_Calendar/blob/cm-12.0/src/com/android/calendar/Event.java#L307
         // find events which start before the end of today (ie. discard events which start after today)
         // and those which end before the start of today (ie. discard events which end before today)
         String selection = "(";
 
-        selection +=
-                "(" + CalendarContract.Instances.BEGIN + " < " + mEnd + ") AND " +
-                "(" + CalendarContract.Instances.END + " > " + mStart + ") AND " +
-                "(" + CalendarContract.Instances.VISIBLE + " == " + "1)";
+        selection += "(" + CalendarContract.Instances.VISIBLE + " == " + "1) ";
 
         for(String name : mDisabledCalendars)
-            selection += " AND (" + CalendarContract.Instances.CALENDAR_DISPLAY_NAME + " != \"" + name + "\")";
-
-        selection += ")";
+            selection += " AND (" + CalendarContract.Instances.CALENDAR_DISPLAY_NAME + " != \"" + name + "\") ";
 
         // thanks
         // https://github.com/wmcmahan/react-native-calendar-events/issues/44 ->
         // https://github.com/wmcmahan/react-native-calendar-events/commit/b537bec3f132b2609f80f412cc9bf49723cbda32#diff-b395991ef749315b3a7c6c7d25f5933858480d4764cac0d9869fff3c75a4ba54R164
-        Uri.Builder uriBuilder = CalendarContract.Instances.CONTENT_URI.buildUpon();
-        ContentUris.appendId(uriBuilder, mStart);
-        ContentUris.appendId(uriBuilder, mEnd);
+        Uri.Builder uriBuilder;
+        boolean QueryByDay = true;
+        if (QueryByDay)
+        {
+            // START_DAY/END_DAY need julian days (BEGIN/END use ms)
+            // gripe: if we avoided deprecated api, we wouldn't get anything done in android :P
+            int julianStart = Time.getJulianDay(rawStartMS, startOffsetMS / 1000);
+            int julianEnd = Time.getJulianDay(rawEndMS - 1, endOffsetMS / 1000);
+
+            uriBuilder = CalendarContract.Instances.CONTENT_BY_DAY_URI.buildUpon();
+            ContentUris.appendId(uriBuilder, julianStart);
+            ContentUris.appendId(uriBuilder, julianEnd);
+        }
+        else
+        {
+            uriBuilder= CalendarContract.Instances.CONTENT_URI.buildUpon();
+            ContentUris.appendId(uriBuilder, mStart);
+            ContentUris.appendId(uriBuilder, mEnd);
+
+            selection +=
+                "AND (" + CalendarContract.Instances.BEGIN + " < " + mEnd + ") " +
+                "AND (" + CalendarContract.Instances.END + " > " + mStart + ") ";
+        }
+
+        selection += ")";
+
+        /*
+        Log.d(TAG, "DAY" + mResultsParam);
+        Log.d(TAG, uriBuilder.toString());
+        Log.d(TAG, selection);
+        */
+
         Uri uri = uriBuilder.build();
 
         mCursorLoader = new CursorLoader(
