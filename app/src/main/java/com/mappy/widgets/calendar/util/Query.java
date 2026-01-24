@@ -174,28 +174,37 @@ class Query
 
         Results results = new Results();
 
-        while (data.moveToNext())
+        if (data == null)
         {
-            // Get the field values
-            long eventId = data.getLong(0);
-            String title = data.getString(1);
-            int eventColor = data.getInt(2);
-            String startString = data.getString(3);
-            String endString = data.getString(4); // beware 'inclusive' end dates
+            // currently unclear why this happens, or what we should do in this case (eg. not trigger callback, retry)
+            // but for now at least don't crash as afaics this prevents further updates
+            Log.e(TAG, "Query.onLoadComplete received null 'data' for day index " + mResultsParam);
+        }
+        else
+        {
+            while (data.moveToNext())
+            {
+                // Get the field values
+                long eventId = data.getLong(0);
+                String title = data.getString(1);
+                int eventColor = data.getInt(2);
+                String startString = data.getString(3);
+                String endString = data.getString(4); // beware 'inclusive' end dates
 
-            // Do something with the values...
-            DayEvent event = new DayEvent();
-            event.id = eventId;
-            event.start = Long.parseLong(startString);
-            event.end = Long.parseLong(endString);
-            event.title = title;
-            event.color = eventColor;
-            event.allDay = (event.start <= mStart && event.end >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
+                // Do something with the values...
+                DayEvent event = new DayEvent();
+                event.id = eventId;
+                event.start = Long.parseLong(startString);
+                event.end = Long.parseLong(endString);
+                event.title = title;
+                event.color = eventColor;
+                event.allDay = (event.start <= mStart && event.end >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
 
-            if (QueryDebug)
-                Log.d(TAG, "- " + dateify(event.start) + ".." + dateify(event.end) + " " + title + " color:" + eventColor + " allDay:" + event.allDay);
+                if (QueryDebug)
+                    Log.d(TAG, "- " + dateify(event.start) + ".." + dateify(event.end) + " " + title + " color:" + eventColor + " allDay:" + event.allDay);
 
-            results.dayEvents.add(event);
+                results.dayEvents.add(event);
+            }
         }
 
         // Fix: A resource failed to call close
