@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
 
+import com.mappy.loglib.FLogger;
+
 /**
  * Created by mappy on 08/12/2016.
  */
@@ -60,6 +62,8 @@ public class Week
 
     public Week(Context context, Calendar start, List<String> disabledCalendars, Handler handler)
     {
+        FLogger.Log(TAG, "Week.Week");
+
         mContext = context;
         mStart = start;
         mDisabledCalendars = disabledCalendars;
@@ -77,6 +81,8 @@ public class Week
     // largely a sanity check
     private void IterateCalendars()
     {
+        FLogger.Log(TAG, "Week.IterateCalendars");
+
         String[] EVENT_PROJECTION = new String[]
         {
             CalendarContract.Calendars._ID,
@@ -96,6 +102,8 @@ public class Week
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
+        FLogger.Log(TAG, "Week.onLoadComplete. data " + ((data != null) ? "ok" : "null"));
+
         mNumCalendars = 0;
         if (data == null)
         {
@@ -125,6 +133,8 @@ public class Week
 
     void StartWeekQuery()
     {
+        FLogger.Log(TAG, "Week.StartWeekQuery");
+
         // note: Calendar.add() takes care of spanning daylight savings time
         // - if a day needs to be short or longer it will account for that
         //   (and you'll see the delta between the two times being different)
@@ -211,6 +221,8 @@ public class Week
     // Query.ResultsHandler callback
     public void ProcessResults(Results results, int resultsParam)
     {
+        FLogger.Log(TAG, "Week.ProcessResults index " + resultsParam);
+
         // set mDayResults[dayIndex]
         int dayIndex = resultsParam;
         assert(dayIndex < NumDays);
@@ -228,6 +240,9 @@ public class Week
         if (done)
         {
             FillRows();
+
+            FLogger.Log(TAG, "Week.ProcessResults done, firing callback");
+
             mHandler.Process(mDays);
         }
     }

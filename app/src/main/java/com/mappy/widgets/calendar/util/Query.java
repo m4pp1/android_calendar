@@ -14,6 +14,8 @@ import android.provider.CalendarContract;
 import android.text.format.Time;
 import android.util.Log;
 
+import com.mappy.loglib.FLogger;
+
 import java.security.InvalidParameterException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -169,6 +171,8 @@ class Query
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
+        FLogger.Log(TAG, "Query.onLoadComplete. data " + ((data != null) ? "ok" : "null") + " for day index " + mResultsParam);
+
         if (QueryDebug)
             Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " results");
 
@@ -178,7 +182,7 @@ class Query
         {
             // currently unclear why this happens, or what we should do in this case (eg. not trigger callback, retry)
             // but for now at least don't crash as afaics this prevents further updates
-            Log.e(TAG, "Query.onLoadComplete received null 'data' for day index " + mResultsParam);
+            FLogger.Log(TAG, "Query.OnLoadComplete received null 'data' for day index " + mResultsParam);
         }
         else
         {
