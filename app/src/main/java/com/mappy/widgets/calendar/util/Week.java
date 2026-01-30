@@ -97,13 +97,21 @@ public class Week
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
         mNumCalendars = 0;
-        while (data.moveToNext())
+        if (data == null)
         {
-            long calendarId = data.getLong(0);
-            String calendarName = data.getString(1);
+            // see CreateQuery case of mNumCalendars == 0
+            Log.e(TAG, "Week.onLoadComplete received null 'data'");
+        }
+        else
+        {
+            while (data.moveToNext())
+            {
+                long calendarId = data.getLong(0);
+                String calendarName = data.getString(1);
 
-            ++mNumCalendars;
-            Log.d(TAG, "Found calendar " + calendarId + ": " + calendarName);
+                ++mNumCalendars;
+                Log.d(TAG, "Found calendar " + calendarId + ": " + calendarName);
+            }
         }
 
         // see Week.onLoadComplete()
