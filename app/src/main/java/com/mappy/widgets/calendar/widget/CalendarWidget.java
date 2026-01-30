@@ -19,7 +19,7 @@ import com.mappy.widgets.calendar.util.DayEvent;
 import com.mappy.widgets.calendar.util.Week;
 import com.mappy.widgets.R;
 //import com.mappy.widgets.common.Alarm; // TODO: remove all this once we're happy it's still working
-import com.mappy.widgets.common.FLogger;
+import com.mappy.loglib.FLogger;
 import com.mappy.widgets.common.Preferences;
 
 import java.util.Calendar;

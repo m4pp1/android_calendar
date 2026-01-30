@@ -5,6 +5,7 @@ import static com.mappy.widgets.calendar.widget.CalendarWidget.updateAppWidget;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -28,6 +29,7 @@ import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import com.mappy.loglib.LogViewActivity;
 import com.mappy.widgets.R;
 import com.mappy.widgets.calendar.widget.CalendarWidget;
 import com.mappy.widgets.common.Preferences;
@@ -66,6 +68,13 @@ public class PreferencesActivity
 
         mCalendarsListView = findViewById(R.id.prefs_calendars_list);
         LoadCalendars();
+
+        Button showLogsButton = findViewById(R.id.show_logs);
+        showLogsButton.setOnClickListener(v ->
+        {
+            Intent intent = new Intent(this, LogViewActivity.class);
+            startActivity(intent);
+        });
     }
 
     // toolbar
