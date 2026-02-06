@@ -245,9 +245,11 @@ public class CalendarWidget
         for (int appWidgetId : appWidgetIds)
         {
             AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
-            if (info.initialLayout == Layout)
+            if (info == null)
+                FLogger.Log(TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId) + " NULL");
+            else if (info.initialLayout == Layout)
             {
-                FLogger.Log(TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId));
+                FLogger.Log(TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId) + " ok");
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
         }
