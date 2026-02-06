@@ -42,7 +42,7 @@ class Query
 
     public interface ResultsHandler
     {
-        public void ProcessResults(Results results, int param);
+        public void ProcessResults(Results results, int param, boolean valid);
     }
 
     public Query(Context context, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
@@ -222,7 +222,7 @@ class Query
         if (QueryDebug)
             Log.d(TAG, "Q Done");
 
-        mResultsHandler.ProcessResults(results, mResultsParam);
+        mResultsHandler.ProcessResults(results, mResultsParam, true);
     }
 
     private String dateify(long time)

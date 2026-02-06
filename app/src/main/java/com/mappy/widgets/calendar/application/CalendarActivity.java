@@ -145,7 +145,7 @@ public class CalendarActivity
     }
 
     // Week.Handler
-    public void Process(Day[] days)
+    public void Process(Day[] days, boolean valid)
     {
         // cruft to workaround existing use of static lists
         ArrayList<ActivityDay> activityDays = new ArrayList<>();

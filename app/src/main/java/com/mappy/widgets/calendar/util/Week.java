@@ -33,7 +33,7 @@ public class Week
 
     public interface Handler
     {
-        public void Process(Day[] days);
+        public void Process(Day[] days, boolean valid);
     }
 
     public static final int NumDays = 7;
@@ -59,6 +59,7 @@ public class Week
     private Calendar mStart;
     private List<String> mDisabledCalendars;
     private Handler mHandler;
+    private boolean mAllValid = true;
 
     public Week(Context context, Calendar start, List<String> disabledCalendars, Handler handler)
     {
@@ -219,7 +220,7 @@ public class Week
     }
 
     // Query.ResultsHandler callback
-    public void ProcessResults(Results results, int resultsParam)
+    public void ProcessResults(Results results, int resultsParam, boolean valid)
     {
         FLogger.Log(TAG, "ProcessResults index " + resultsParam);
 
@@ -229,6 +230,10 @@ public class Week
 
         assert(mDayResults[dayIndex] == null);
         mDayResults[dayIndex] = results;
+
+        // any invalid data clears the flag
+        if (!valid)
+            mAllValid = false;
 
         // received all data?
         boolean done = true;
@@ -243,7 +248,7 @@ public class Week
 
             FLogger.Log(TAG, "ProcessResults done, firing callback");
 
-            mHandler.Process(mDays);
+            mHandler.Process(mDays, mAllValid);
         }
     }
 
@@ -286,7 +291,7 @@ public class Week
             event.title = error;
             results.dayEvents.add(event);
         }
-        resultsHandler.ProcessResults(results, resultsParam);
+        resultsHandler.ProcessResults(results, resultsParam, false);
     }
 
     private void FillRows()

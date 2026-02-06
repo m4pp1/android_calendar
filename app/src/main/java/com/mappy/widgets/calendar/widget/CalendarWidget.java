@@ -46,6 +46,7 @@ public class CalendarWidget
         AppWidgetManager mAppWidgetManager;
         int mAppWidgetId;
         boolean mBusy;
+        boolean mHasValidData = false;
 
         // hack: we seem to need this first time,
         // but multiple calls cause the ui to get re-added (seemingly without a ctor call)
@@ -106,51 +107,71 @@ public class CalendarWidget
         }
 
         // Week.Handler callback
-        public void Process(Day[] days)
+        public void Process(Day[] days, boolean valid)
         {
             FLogger.Log(TAG, "Process");
 
-            for(int dayIndex = 0; dayIndex < 7; ++dayIndex)
+            boolean applyData = valid;
+            if (valid)
             {
-                RemoteViews dayView = mDayViews[dayIndex];
-                Day day = days[dayIndex];
-
-                // only android 12 actually does the masking
-                //if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
+                // first time we get valid data, set flag
+                mHasValidData = true;
+            }
+            else
+            {
+                // if we've never had valid data
+                if (!mHasValidData)
                 {
-                    int dowIDs[] =
+                    // show the invalid data (the error text)
+                    applyData = true;
+                }
+                // otherwise, just keep the previous data, it's better than nothing
+            }
+
+            if (applyData)
+            {
+                for(int dayIndex = 0; dayIndex < 7; ++dayIndex)
+                {
+                    RemoteViews dayView = mDayViews[dayIndex];
+                    Day day = days[dayIndex];
+
+                    // only android 12 actually does the masking
+                    //if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
                     {
-                        R.drawable.day_border_top_dow0,
-                        R.drawable.day_border_top_dow1,
-                        R.drawable.day_border_top_dow2,
-                        R.drawable.day_border_top_dow3,
-                        R.drawable.day_border_top_dow4,
-                        R.drawable.day_border_top_dow5,
-                        R.drawable.day_border_top_dow6,
+                        int dowIDs[] =
+                        {
+                            R.drawable.day_border_top_dow0,
+                            R.drawable.day_border_top_dow1,
+                            R.drawable.day_border_top_dow2,
+                            R.drawable.day_border_top_dow3,
+                            R.drawable.day_border_top_dow4,
+                            R.drawable.day_border_top_dow5,
+                            R.drawable.day_border_top_dow6,
+                        };
+
+                        dayView.setInt(R.id.header, "setBackgroundResource", dowIDs[day.mDOW]);
+                    }
+
+                    dayView.setTextViewText(R.id.dow, day.mDOWString);
+                    dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
+
+                    int eventIDs[] =
+                    {
+                        R.id.event1,
+                        R.id.event2,
+                        R.id.event3,
+                        R.id.event4,
                     };
 
-                    dayView.setInt(R.id.header, "setBackgroundResource", dowIDs[day.mDOW]);
-                }
+                    for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
+                    {
+                        DayEvent event =  day.mRows[rowIndex];
+                        String text = (event != null) ? event.title : "";
+                        int visiblity = (event != null) ? View.VISIBLE : View.INVISIBLE;
 
-                dayView.setTextViewText(R.id.dow, day.mDOWString);
-                dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
-
-                int eventIDs[] =
-                {
-                    R.id.event1,
-                    R.id.event2,
-                    R.id.event3,
-                    R.id.event4,
-                };
-
-                for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
-                {
-                    DayEvent event =  day.mRows[rowIndex];
-                    String text = (event != null) ? event.title : "";
-                    int visiblity = (event != null) ? View.VISIBLE : View.INVISIBLE;
-
-                    dayView.setTextViewText(eventIDs[rowIndex], text);
-                    dayView.setViewVisibility(eventIDs[rowIndex], visiblity);
+                        dayView.setTextViewText(eventIDs[rowIndex], text);
+                        dayView.setViewVisibility(eventIDs[rowIndex], visiblity);
+                    }
                 }
             }
 
