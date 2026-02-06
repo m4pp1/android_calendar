@@ -60,6 +60,7 @@ public class CalendarActivity
         setContentView(R.layout.act_week);
 
         //
+        FLogger.Init(this);
         FLogger.Log(TAG, "onCreate");
 
         // toolbar
