@@ -62,7 +62,7 @@ public class Week
 
     public Week(Context context, Calendar start, List<String> disabledCalendars, Handler handler)
     {
-        FLogger.Log(TAG, "Week.Week");
+        FLogger.Log(TAG, "ctor");
 
         mContext = context;
         mStart = start;
@@ -81,7 +81,7 @@ public class Week
     // largely a sanity check
     private void IterateCalendars()
     {
-        FLogger.Log(TAG, "Week.IterateCalendars");
+        FLogger.Log(TAG, "IterateCalendars");
 
         String[] EVENT_PROJECTION = new String[]
         {
@@ -102,13 +102,13 @@ public class Week
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
-        FLogger.Log(TAG, "Week.onLoadComplete. data " + ((data != null) ? "ok" : "null"));
+        FLogger.Log(TAG, "onLoadComplete. data " + ((data != null) ? "ok" : "null"));
 
         mNumCalendars = 0;
         if (data == null)
         {
             // see CreateQuery case of mNumCalendars == 0
-            Log.e(TAG, "Week.onLoadComplete received null 'data'");
+            Log.e(TAG, "onLoadComplete received null 'data'");
         }
         else
         {
@@ -133,7 +133,7 @@ public class Week
 
     void StartWeekQuery()
     {
-        FLogger.Log(TAG, "Week.StartWeekQuery");
+        FLogger.Log(TAG, "StartWeekQuery");
 
         // note: Calendar.add() takes care of spanning daylight savings time
         // - if a day needs to be short or longer it will account for that
@@ -221,7 +221,7 @@ public class Week
     // Query.ResultsHandler callback
     public void ProcessResults(Results results, int resultsParam)
     {
-        FLogger.Log(TAG, "Week.ProcessResults index " + resultsParam);
+        FLogger.Log(TAG, "ProcessResults index " + resultsParam);
 
         // set mDayResults[dayIndex]
         int dayIndex = resultsParam;
@@ -241,7 +241,7 @@ public class Week
         {
             FillRows();
 
-            FLogger.Log(TAG, "Week.ProcessResults done, firing callback");
+            FLogger.Log(TAG, "ProcessResults done, firing callback");
 
             mHandler.Process(mDays);
         }

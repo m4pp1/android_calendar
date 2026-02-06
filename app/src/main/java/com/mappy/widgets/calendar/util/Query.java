@@ -171,7 +171,7 @@ class Query
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
-        FLogger.Log(TAG, "Query.onLoadComplete. data " + ((data != null) ? "ok" : "null") + " for day index " + mResultsParam);
+        FLogger.Log(TAG, "onLoadComplete. data " + ((data != null) ? "ok" : "null") + " @ " + mResultsParam);
 
         if (QueryDebug)
             Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " results");

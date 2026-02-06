@@ -77,6 +77,9 @@ public class CalendarActivity
     {
         super.onResume();
 
+        //
+        FLogger.Log(TAG, "onResume");
+
         // kick everything off
         String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
         StartRequestingPermissions(calendarPermissions, this);
@@ -122,6 +125,8 @@ public class CalendarActivity
 
     private void LetsGo()
     {
+        FLogger.Log(TAG, "LetsGo");
+
         // create week (and start its query)
         List<String> disabledCalendars = Preferences.GetDisabledCalendars(this);
         Week week = new Week(getApplicationContext(), Week.GetTodayStart(), disabledCalendars, this);
