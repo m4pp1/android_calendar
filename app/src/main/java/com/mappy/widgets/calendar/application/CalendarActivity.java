@@ -38,6 +38,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import com.mappy.loglib.FLogger;
 import com.mappy.widgets.R;
 import com.mappy.widgets.calendar.util.DayEvent;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
@@ -57,6 +58,9 @@ public class CalendarActivity
     {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.act_week);
+
+        //
+        FLogger.Log(TAG, "onCreate");
 
         // toolbar
         Toolbar toolbar = findViewById(R.id.act_week_toolbar);
