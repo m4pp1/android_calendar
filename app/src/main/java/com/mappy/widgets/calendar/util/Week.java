@@ -25,7 +25,10 @@ import com.mappy.loglib.FLogger;
 public class Week
     implements Query.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
 {
-    private static final String TAG = "Calendar.Week";
+    private String _TAG = "Cal.Week";
+    private String mLogContext;
+    private String TAG;
+    private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
 
     //
     // public interface
@@ -61,8 +64,9 @@ public class Week
     private Handler mHandler;
     private boolean mAllValid = true;
 
-    public Week(Context context, Calendar start, List<String> disabledCalendars, Handler handler)
+    public Week(Context context, String logContext, Calendar start, List<String> disabledCalendars, Handler handler)
     {
+        SetTag(logContext);
         FLogger.Log(TAG, "ctor");
 
         mContext = context;
@@ -82,7 +86,7 @@ public class Week
     // largely a sanity check
     private void IterateCalendars()
     {
-        FLogger.Log(TAG, "IterateCalendars");
+        FLogger.Log(TAG, "iter init");
 
         String[] EVENT_PROJECTION = new String[]
         {
@@ -103,7 +107,7 @@ public class Week
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
-        FLogger.Log(TAG, "onLoadComplete. data " + ((data != null) ? "ok" : "null"));
+        FLogger.Log(TAG, "iter done. data " + ((data != null) ? "ok" : "null"));
 
         mNumCalendars = 0;
         if (data == null)
@@ -134,7 +138,7 @@ public class Week
 
     void StartWeekQuery()
     {
-        FLogger.Log(TAG, "StartWeekQuery");
+        FLogger.Log(TAG, "resu init");
 
         // note: Calendar.add() takes care of spanning daylight savings time
         // - if a day needs to be short or longer it will account for that
@@ -222,7 +226,7 @@ public class Week
     // Query.ResultsHandler callback
     public void ProcessResults(Results results, int resultsParam, boolean valid)
     {
-        FLogger.Log(TAG, "ProcessResults index " + resultsParam);
+        FLogger.Log(TAG, "resu done @ " + resultsParam);
 
         // set mDayResults[dayIndex]
         int dayIndex = resultsParam;
@@ -246,7 +250,7 @@ public class Week
         {
             FillRows();
 
-            FLogger.Log(TAG, "ProcessResults done, firing callback");
+            FLogger.Log(TAG, "all done, firing callback");
 
             mHandler.Process(mDays, mAllValid);
         }
@@ -273,7 +277,7 @@ public class Week
             error = NoCalendarsStrings[resultsParam];
         else
         {
-            new Query(mContext, start, end, mDisabledCalendars, this, resultsParam);
+            new Query(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
             return;
         }
 

@@ -130,7 +130,7 @@ public class CalendarActivity
 
         // create week (and start its query)
         List<String> disabledCalendars = Preferences.GetDisabledCalendars(this);
-        Week week = new Week(getApplicationContext(), Week.GetTodayStart(), disabledCalendars, this);
+        Week week = new Week(getApplicationContext(), "ACT", Week.GetTodayStart(), disabledCalendars, this);
 
         // install click handler
         Button root = findViewById(R.id.act_week_launch);

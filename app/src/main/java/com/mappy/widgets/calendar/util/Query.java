@@ -32,7 +32,10 @@ import java.util.List;
 class Query
     implements Loader.OnLoadCompleteListener<Cursor>
 {
-    private static final String TAG = "Calendar.Query";
+    private String _TAG = "Cal.Query";
+    private String mLogContext;
+    private String TAG;
+    private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
 
     //
     // public interface
@@ -45,8 +48,10 @@ class Query
         public void ProcessResults(Results results, int param, boolean valid);
     }
 
-    public Query(Context context, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
+    public Query(Context context, String logContext, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
     {
+        SetTag(logContext);
+
         mContext = context;
         mDisabledCalendars = disabledCalendars;
         mResultsHandler = resultsHandler;
@@ -171,7 +176,7 @@ class Query
 
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
-        FLogger.Log(TAG, "onLoadComplete. data " + ((data != null) ? "ok" : "null") + " @ " + mResultsParam);
+        FLogger.Log(TAG, "done. data " + ((data != null) ? "ok" : "null") + " @ " + mResultsParam);
 
         if (QueryDebug)
             Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " results");
@@ -182,7 +187,7 @@ class Query
         {
             // currently unclear why this happens, or what we should do in this case (eg. not trigger callback, retry)
             // but for now at least don't crash as afaics this prevents further updates
-            FLogger.Log(TAG, "Query.OnLoadComplete received null 'data' for day index " + mResultsParam);
+            //FLogger.Log(TAG, "Query.OnLoadComplete received null 'data' for day index " + mResultsParam);
         }
         else
         {

@@ -40,6 +40,11 @@ public class CalendarWidget
     private static class WidgetData
         implements Week.Handler
     {
+        private String _TAG = "Cal.Widget";
+        private String mLogContext;
+        private String TAG;
+        private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
+
         Context mContext;
         RemoteViews mMainView;
         RemoteViews mDayViews[] = new RemoteViews[Week.NumDays];
@@ -52,8 +57,10 @@ public class CalendarWidget
         // but multiple calls cause the ui to get re-added (seemingly without a ctor call)
         boolean mFirstUpdate = true;
 
-        WidgetData(Context context)
+        WidgetData(Context context, String logContext)
         {
+            SetTag(logContext);
+
             FLogger.Log(TAG, "ctor");
             mContext = context;
 
@@ -100,7 +107,7 @@ public class CalendarWidget
             mAppWidgetId = id;
 
             List<String> disabledCalendars = Preferences.GetDisabledCalendars(context);
-            new Week(context, Week.GetTodayStart(), disabledCalendars, this);
+            new Week(context, mLogContext, Week.GetTodayStart(), disabledCalendars, this);
 
             // update the click intent from the current time
             SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT);
@@ -224,14 +231,20 @@ public class CalendarWidget
     // lookup map
     static HashMap<Integer, WidgetData> mWidgetData = new HashMap<Integer, WidgetData>();
 
+    private static String MakeWidgetTag(int appWidgetId){
+        return "W" + String.format("%02d", appWidgetId);
+    }
+
     // updater
     public static void updateAppWidget(
             Context context,
             AppWidgetManager appWidgetManager,
             int appWidgetId)
     {
+        String WIDGET_TAG = MakeWidgetTag(appWidgetId);
+
         FLogger.Init(context); // TODO: move me to some common activity
-        FLogger.Log(TAG, "main updateAppWidget");
+        FLogger.Log(WIDGET_TAG, "main updateAppWidget");
 
         /* see Week.onLoadComplete()
         StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
@@ -244,14 +257,15 @@ public class CalendarWidget
         WidgetData data = mWidgetData.get(Integer.valueOf(appWidgetId));
         if (data == null)
         {
-            FLogger.Log(TAG, "no cached data for " + appWidgetId + ": creating");
+            FLogger.Log(WIDGET_TAG, "no cached data for " + appWidgetId + ": creating");
 
-            data = new WidgetData(context);
+
+            data = new WidgetData(context, WIDGET_TAG);
             mWidgetData.put(Integer.valueOf(appWidgetId), data);
         }
         else
         {
-            FLogger.Log(TAG, "found cached data for " + appWidgetId);
+            FLogger.Log(WIDGET_TAG, "found cached data for " + appWidgetId);
         }
 
         // run create week, this will do some work and ultimately
@@ -265,12 +279,13 @@ public class CalendarWidget
         // There may be multiple widgets active, so update all of them
         for (int appWidgetId : appWidgetIds)
         {
+            String WIDGET_TAG = MakeWidgetTag(appWidgetId);
             AppWidgetProviderInfo info = appWidgetManager.getAppWidgetInfo(appWidgetId);
             if (info == null)
-                FLogger.Log(TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId) + " NULL");
+                FLogger.Log(WIDGET_TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId) + " NULL");
             else if (info.initialLayout == Layout)
             {
-                FLogger.Log(TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId) + " ok");
+                FLogger.Log(WIDGET_TAG, "MainWidget.onUpdate " + Integer.toString(appWidgetId) + " ok");
                 updateAppWidget(context, appWidgetManager, appWidgetId);
             }
         }
@@ -322,7 +337,8 @@ public class CalendarWidget
         {
             for(int widgetId : widgetIds)
             {
-                FLogger.Log(TAG, "onReceive " + action + " for id " + widgetId);
+                String WIDGET_TAG = MakeWidgetTag(widgetId);
+                FLogger.Log(WIDGET_TAG, "onReceive " + action + " for id " + widgetId);
                 updateAppWidget(context, appWidgetManager, widgetId);
             }
         }
@@ -330,10 +346,9 @@ public class CalendarWidget
         boolean debug = false;
         if (debug)
         {
-            FLogger.Log(TAG, "onReceive " + action);
-
             for (int id : widgetIds)
             {
+                FLogger.Log(TAG, "onReceive " + id);
                 WidgetData data = mWidgetData.get(id);
                 boolean ok = (data != null);
                 FLogger.Log(TAG, "- " + id + " " + (ok ? "valid" : "null"));
