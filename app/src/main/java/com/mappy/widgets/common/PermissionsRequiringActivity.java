@@ -1,6 +1,10 @@
 package com.mappy.widgets.common;
 
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -18,10 +22,12 @@ public class PermissionsRequiringActivity
 {
     private static final String TAG = "Common.Permissions";
     private static final int RC_ALL = 0;
+    private static final int ACTIVITY_RESULT_SETTINGS = 1000;
+    private static final boolean Retry = true;
 
     public interface Callback
     {
-        void OnResult(boolean success);
+        void OnResult(String[] permissions, boolean success);
     }
     private Callback mCallback;
 
@@ -42,7 +48,7 @@ public class PermissionsRequiringActivity
 
         if (missingPermissions.isEmpty())
         {
-            mCallback.OnResult(true);
+            mCallback.OnResult(permissions, true);
         }
         else
         {
@@ -67,20 +73,74 @@ public class PermissionsRequiringActivity
             {
                 // If request is cancelled, the result arrays are empty.
                 if (grantResults.length > 0 && grantResults[0] != PackageManager.PERMISSION_GRANTED)
-                    ShowPermissionsFailedMessage();
+                    ShowPermissionsFailedMessage(permissions);
                 else
                     success = true;
             }
         }
 
-        if (mCallback != null)
-            mCallback.OnResult(success);
+        // only fire callback on success, otherwise we will have called ShowPermissionsFailedMessage()
+        if (mCallback != null && success)
+        {
+            Log.d(TAG, "callback: true");
+            mCallback.OnResult(permissions, true);
+        }
     }
 
-    private void ShowPermissionsFailedMessage()
+    private void ShowPermissionsFailedMessage(@NonNull String[] permissions)
     {
         Log.d(TAG, "ShowPermissionsMessage");
 
-        Toast.makeText(this, "Failed to acquire permissions", Toast.LENGTH_SHORT).show();
+        if (Retry)
+        {
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setMessage("Failed to acquire permissions");
+            builder.setPositiveButton("Settings", (dialog, which) -> { dialog.dismiss(); PermissionsFailed_OpenSettings(permissions); });
+            builder.setNegativeButton("Cancel",   (dialog, which) -> { dialog.dismiss(); PermissionsFailed_Cancel(permissions); } );
+            builder.setOnCancelListener(dialog ->                        { dialog.dismiss(); PermissionsFailed_Cancel(permissions); } );
+            builder.create().show();
+        }
+        else
+        {
+            Toast.makeText(this, "Failed to acquire permissions", Toast.LENGTH_SHORT).show();
+            Log.d(TAG, "callback: false (no retry)");
+        }
+    }
+
+    String[] mSettingsPermissions; // idk a way to get this in and out of the settings intent
+
+    private void PermissionsFailed_OpenSettings(@NonNull String[] permissions)
+    {
+        Log.d(TAG, "Opening settings");
+
+        mSettingsPermissions = permissions;
+
+        // thanks https://stackoverflow.com/a/46387833
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        Uri uri = Uri.fromParts("package", getPackageName(), null);
+        intent.setData(uri);
+        startActivityForResult(intent, ACTIVITY_RESULT_SETTINGS); // note: we'll callback onActivityResult
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data)
+    {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == ACTIVITY_RESULT_SETTINGS)
+        {
+            Log.d(TAG, "Settings result - retry");
+
+            StartRequestingPermissions(mSettingsPermissions, mCallback);
+        }
+    }
+
+    private void PermissionsFailed_Cancel(@NonNull String[] permissions)
+    {
+        if (mCallback != null)
+        {
+            Log.d(TAG, "callback: false (cancel)");
+
+            mCallback.OnResult(permissions, false);
+        }
     }
 }

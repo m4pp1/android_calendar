@@ -4,6 +4,12 @@
     <!-- calendar permissions -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
 
+    <!-- requirements for 'refresh' -->
+    <!-- needed to read accounts, in order to trigger a refresh -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- needed to call ContentResolver.isSyncPending() and ContentResolver.isSyncActive() -->
+    <uses-permission android:name="android.permission.READ_SYNC_STATS" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/app_icon"
@@ -13,7 +19,7 @@
         android:theme="@style/AppTheme">
 
         <!-- this can be removed to simplify widget debugging -->
-        <activity android:name=".calendar.application.CalendarActivity" android:exported="true" android:noHistory="true">
+        <activity android:name=".calendar.application.CalendarActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 

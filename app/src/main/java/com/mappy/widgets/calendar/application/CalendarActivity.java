@@ -1,12 +1,13 @@
 package com.mappy.widgets.calendar.application;
 
 import android.Manifest;
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Canvas;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
@@ -16,7 +17,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewParent;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -25,14 +25,12 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.drawable.DrawableCompat;
 
-import java.lang.reflect.Array;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
@@ -52,6 +50,11 @@ public class CalendarActivity
     implements PermissionsRequiringActivity.Callback, Week.Handler
 {
     private static final String TAG = "Calendar.Activity";
+    private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
+    private static final int ACTIVITY_RESULT_OPEN_CALENDAR = 3000;
+
+    private static final String[] readCalendarPermissions = { Manifest.permission.READ_CALENDAR };
+    private static final String[] readAccountsPermissions = { Manifest.permission.READ_CONTACTS };
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -71,19 +74,8 @@ public class CalendarActivity
         // since this is the launch activity, we can resurrect our widgets here too
         // as they get stomped each time we run the debugger
         Resurrector.ResurrectWidgets(this);
-    }
 
-    @Override
-    protected void onResume()
-    {
-        super.onResume();
-
-        //
-        FLogger.Log(TAG, "onResume");
-
-        // kick everything off
-        String[] calendarPermissions = { Manifest.permission.READ_CALENDAR };
-        StartRequestingPermissions(calendarPermissions, this);
+        StartRequestingPermissions(readCalendarPermissions, this);
     }
 
     // toolbar
@@ -108,7 +100,10 @@ public class CalendarActivity
     {
         switch(item.getItemId())
         {
-            case R.id.actions_main_preferences:
+            case R.id.action_refresh:
+                StartRequestingPermissions(readAccountsPermissions, this);
+                return true;
+            case R.id.action_preferences:
                 Intent intent = new Intent(this, PreferencesActivity.class);
                 startActivity(intent);
                 return true;
@@ -118,9 +113,72 @@ public class CalendarActivity
     }
 
     // PermissionsRequiringActivity.Callback
-    public void OnResult(boolean success)
+    public void OnResult(String[] permissions, boolean success)
     {
-        // note: ignore 'success' and just run anyway
+        if (permissions == readCalendarPermissions)
+        {
+            // note: ignore 'success' and just run anyway
+            LetsGo();
+        }
+        else if (permissions[0].equals(readAccountsPermissions[0])) // comparing the array didn't work, this does FOR NOW
+        {
+            if (success)
+                RefreshCalendars();
+            // else: we already showed a message
+        }
+        else
+        {
+            // fallback: during debugging i've requested multiple permissions and not got identical array results
+            Log.d(TAG, "callback for unexpected permissions: " + Arrays.toString(permissions));
+        }
+    }
+
+    private void RefreshCalendars()
+    {
+        // - refreshing: https://stackoverflow.com/a/38833951
+        // - getAccounts() returning empty: https://stackoverflow.com/a/49894280
+        //   note that you need READ_CONTACTS not GET_ACCOUNTS
+        // - progress: https://stackoverflow.com/questions/8227429/android-how-to-get-notified-when-sync-finishes-when-requesting-a-sync-with-co
+        //   or https://stackoverflow.com/questions/9433674/get-notified-when-requestsync-function-completed
+        //   this also needs READ_SYNC_STATS in your manifest (but you'd don't need to check/request it.
+        //   i got callbacks to SyncStatusObserver at all, but if i check pending and active status
+        //   i can see it go through those states
+        //   clearly a blocking approach is not ideal, but it's a start
+        // these things looked like they should be possible but didn't appear to work
+        // - AccountManager.get(this).getAccountsByType() with variously
+        //   CalendarContract.AUTHORITY, CalendarContract.Calendars.CONTENT_URI.getAuthority()
+        //   AccountManager.get(this).getAccountsByType(CalendarAuthority)
+        // - instead of calling getAccounts() which needs an additional (imo weirdly broad)
+        //   permission, i think you should be able to iterate calendars per Week.IterateCalendars
+        //   and the key CalendarContract.Calendars.OWNER_ACCOUNT.
+        //   then 'new'-ing an Account from <an authority> and that account, these look the same
+        //   but afaics it doesn't work
+        {
+            String authority = CalendarContract.AUTHORITY;
+            for (Account account : AccountManager.get(this).getAccounts()) {
+                Log.d(TAG, "Refreshing calendars for: " + account);
+
+                Bundle extras = new Bundle();
+                extras.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
+                extras.putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true); // new
+                ContentResolver.requestSync(account, authority, extras);
+
+                // we can easily get stuck in the pending state for >10
+                // but this is already blocking a lot
+                // should refactor this into some ui
+                for (int i = 0; ContentResolver.isSyncPending(account, authority) && i < 10; ++i) {
+                    System.out.println("pending: " + i);
+                    try { Thread.sleep(1000); } catch (InterruptedException e) {}
+                }
+
+                for (int i = 0; ContentResolver.isSyncActive(account, authority) && i < 10; ++i) {
+                    System.out.println("active: " + i);
+                    try { Thread.sleep(1000); } catch (InterruptedException e) {}
+                }
+            }
+        }
+
+        // update the ui
         LetsGo();
     }
 
@@ -183,6 +241,11 @@ public class CalendarActivity
         // set list adapter
         ListView daysList = findViewById(R.id.act_week_days);
         daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, daysList, activityDays));
+
+        // force a widget update, for cases where we've manually refreshed in the activity,
+        // got results, and we'd like to see that reflected on the widget immediately
+        // rather than waiting for the next ACTION_PROVIDER_CHANGED
+        Resurrector.ResurrectWidgets(this);
     }
 
     static class ActivityDay
@@ -387,7 +450,7 @@ public class CalendarActivity
             Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.id);
             Intent intent = new Intent(Intent.ACTION_VIEW)
                     .setData(uri);
-            startActivity(intent);
+            startActivityForResult(intent, ACTIVITY_RESULT_CLICK_EVENT);
         }
 
         ActivityDay mDay;
@@ -405,6 +468,22 @@ public class CalendarActivity
 
         Intent intent = new Intent(Intent.ACTION_VIEW)
                 .setData(builder.build());
-        startActivity(intent);
+        startActivityForResult(intent, ACTIVITY_RESULT_OPEN_CALENDAR);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data)
+    {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        switch(requestCode)
+        {
+            // these activities could reasonably have changed calendar events
+            // so we should start off the events refreshing process
+            case ACTIVITY_RESULT_CLICK_EVENT:
+            case ACTIVITY_RESULT_OPEN_CALENDAR:
+                StartRequestingPermissions(readCalendarPermissions, this);
+                break;
+        }
     }
 }
