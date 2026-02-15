@@ -3,12 +3,14 @@ package com.mappy.widgets.calendar.application;
 import android.Manifest;
 import android.accounts.Account;
 import android.accounts.AccountManager;
+import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.Uri;
+import android.os.Handler;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
@@ -78,6 +80,13 @@ public class CalendarActivity
         StartRequestingPermissions(readCalendarPermissions, this);
     }
 
+    @Override
+    protected void onDestroy()
+    {
+        super.onDestroy();
+        CancelAnyMonitor();
+    }
+
     // toolbar
     @Override
     public boolean onSupportNavigateUp()
@@ -133,6 +142,116 @@ public class CalendarActivity
         }
     }
 
+    private static class SyncMonitor implements Runnable
+    {
+        public SyncMonitor(CalendarActivity activity, String authority, ArrayList<Account> accounts)
+        {
+            mActivity = activity;
+            mAuthority = authority;
+            mWaitingAccounts = accounts;
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+            builder.setMessage("Synchronising ...");
+            builder.setNegativeButton("Cancel", (dialog, which) -> { Cancel(); } );
+            builder.setOnCancelListener(dialog ->                      { Cancel(); } );
+            mDialog = builder.create();
+            mDialog.show();
+
+            mHandler = new Handler();
+            RequeueTimer();
+        }
+
+        @Override
+        public void run()
+        {
+            ArrayList<Account> removeAccounts = new ArrayList<>();
+            int numPending = 0, numActive = 0;
+            for (Account account : mWaitingAccounts)
+            {
+                if (ContentResolver.isSyncPending(account, mAuthority))
+                    numPending++;
+                else if (ContentResolver.isSyncActive(account, mAuthority))
+                    numActive++;
+                else
+                    removeAccounts.add(account);
+            }
+
+            for (Account account : removeAccounts)
+                mWaitingAccounts.remove(account);
+
+            if (numPending == 0 && numActive == 0)
+            {
+                Completed(true);
+            }
+            else
+            {
+                String status = "";
+
+                if (numPending > 0)
+                    status += numPending + " pending";
+
+                if (numActive > 0)
+                {
+                    if (status.length() > 0)
+                        status += " ";
+                    status += numActive + " active";
+                }
+
+                mDialog.setMessage("Synchronising ...\n" + status);
+                Log.d(TAG, status);
+
+                RequeueTimer();
+            }
+        }
+
+        public void Cancel()
+        {
+            Completed(false);
+        }
+
+        void Completed(boolean success)
+        {
+            for(Account account : mWaitingAccounts)
+                ContentResolver.cancelSync(account, mAuthority);
+            mWaitingAccounts.clear();
+
+            mHandler.removeCallbacks(this);
+            mDialog.dismiss();
+
+            mActivity.SyncMonitorCompleted(success);
+        }
+
+        void RequeueTimer()
+        {
+            mHandler.postDelayed(this, 500);
+        }
+
+        CalendarActivity mActivity;
+        String mAuthority;
+        ArrayList<Account> mWaitingAccounts;
+
+        Handler mHandler;
+        AlertDialog mDialog;
+    };
+
+    SyncMonitor mMonitor = null;
+    private void CancelAnyMonitor()
+    {
+        if (mMonitor != null)
+        {
+            mMonitor.Cancel();
+            mMonitor = null;
+        }
+    }
+
+    public void SyncMonitorCompleted(boolean success)
+    {
+        mMonitor = null;
+
+        if (success)
+            LetsGo();
+    }
+
     private void RefreshCalendars()
     {
         // - refreshing: https://stackoverflow.com/a/38833951
@@ -155,31 +274,20 @@ public class CalendarActivity
         //   but afaics it doesn't work
         {
             String authority = CalendarContract.AUTHORITY;
-            for (Account account : AccountManager.get(this).getAccounts()) {
+            ArrayList<Account> accounts = new ArrayList<>(Arrays.asList(AccountManager.get(this).getAccounts()));
+
+            for (Account account : accounts) {
                 Log.d(TAG, "Refreshing calendars for: " + account);
 
                 Bundle extras = new Bundle();
                 extras.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
                 extras.putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true); // new
                 ContentResolver.requestSync(account, authority, extras);
-
-                // we can easily get stuck in the pending state for >10
-                // but this is already blocking a lot
-                // should refactor this into some ui
-                for (int i = 0; ContentResolver.isSyncPending(account, authority) && i < 10; ++i) {
-                    System.out.println("pending: " + i);
-                    try { Thread.sleep(1000); } catch (InterruptedException e) {}
-                }
-
-                for (int i = 0; ContentResolver.isSyncActive(account, authority) && i < 10; ++i) {
-                    System.out.println("active: " + i);
-                    try { Thread.sleep(1000); } catch (InterruptedException e) {}
-                }
             }
-        }
 
-        // update the ui
-        LetsGo();
+            CancelAnyMonitor();
+            mMonitor = new SyncMonitor(this, authority, accounts);
+        }
     }
 
     private void LetsGo()
