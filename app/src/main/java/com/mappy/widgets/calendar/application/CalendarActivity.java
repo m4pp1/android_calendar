@@ -1,16 +1,11 @@
 package com.mappy.widgets.calendar.application;
 
 import android.Manifest;
-import android.accounts.Account;
-import android.accounts.AccountManager;
-import android.app.AlertDialog;
-import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.Uri;
-import android.os.Handler;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
@@ -41,6 +36,7 @@ import java.util.List;
 import com.mappy.loglib.FLogger;
 import com.mappy.widgets.R;
 import com.mappy.widgets.calendar.util.DayEvent;
+import com.mappy.widgets.calendar.util.Refresh;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.calendar.util.Day;
 import com.mappy.widgets.calendar.util.Week;
@@ -49,7 +45,7 @@ import com.mappy.widgets.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler
+    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -84,7 +80,7 @@ public class CalendarActivity
     protected void onDestroy()
     {
         super.onDestroy();
-        CancelAnyMonitor();
+        CancelAnyRefresh();
     }
 
     // toolbar
@@ -142,153 +138,33 @@ public class CalendarActivity
         }
     }
 
-    private static class SyncMonitor implements Runnable
+    // >> refresh
+    private void RefreshCalendars()
     {
-        public SyncMonitor(CalendarActivity activity, String authority, ArrayList<Account> accounts)
-        {
-            mActivity = activity;
-            mAuthority = authority;
-            mWaitingAccounts = accounts;
+        CancelAnyRefresh();
+        mRefresh = new Refresh(this, this);
+    }
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(activity);
-            builder.setMessage("Synchronising ...");
-            builder.setNegativeButton("Cancel", (dialog, which) -> { Cancel(); } );
-            builder.setOnCancelListener(dialog ->                      { Cancel(); } );
-            mDialog = builder.create();
-            mDialog.show();
-
-            mHandler = new Handler();
-            RequeueTimer();
-        }
-
-        @Override
-        public void run()
-        {
-            ArrayList<Account> removeAccounts = new ArrayList<>();
-            int numPending = 0, numActive = 0;
-            for (Account account : mWaitingAccounts)
-            {
-                if (ContentResolver.isSyncPending(account, mAuthority))
-                    numPending++;
-                else if (ContentResolver.isSyncActive(account, mAuthority))
-                    numActive++;
-                else
-                    removeAccounts.add(account);
-            }
-
-            for (Account account : removeAccounts)
-                mWaitingAccounts.remove(account);
-
-            if (numPending == 0 && numActive == 0)
-            {
-                Completed(true);
-            }
-            else
-            {
-                String status = "";
-
-                if (numPending > 0)
-                    status += numPending + " pending";
-
-                if (numActive > 0)
-                {
-                    if (status.length() > 0)
-                        status += " ";
-                    status += numActive + " active";
-                }
-
-                mDialog.setMessage("Synchronising ...\n" + status);
-                Log.d(TAG, status);
-
-                RequeueTimer();
-            }
-        }
-
-        public void Cancel()
-        {
-            Completed(false);
-        }
-
-        void Completed(boolean success)
-        {
-            for(Account account : mWaitingAccounts)
-                ContentResolver.cancelSync(account, mAuthority);
-            mWaitingAccounts.clear();
-
-            mHandler.removeCallbacks(this);
-            mDialog.dismiss();
-
-            mActivity.SyncMonitorCompleted(success);
-        }
-
-        void RequeueTimer()
-        {
-            mHandler.postDelayed(this, 500);
-        }
-
-        CalendarActivity mActivity;
-        String mAuthority;
-        ArrayList<Account> mWaitingAccounts;
-
-        Handler mHandler;
-        AlertDialog mDialog;
-    };
-
-    SyncMonitor mMonitor = null;
-    private void CancelAnyMonitor()
+    private void CancelAnyRefresh()
     {
-        if (mMonitor != null)
+        if (mRefresh != null)
         {
-            mMonitor.Cancel();
-            mMonitor = null;
+            mRefresh.Cancel();
+            mRefresh = null;
         }
     }
 
-    public void SyncMonitorCompleted(boolean success)
+    @Override
+    public void RefreshCompleted(boolean success)
     {
-        mMonitor = null;
+        mRefresh = null;
 
         if (success)
             LetsGo();
     }
 
-    private void RefreshCalendars()
-    {
-        // - refreshing: https://stackoverflow.com/a/38833951
-        // - getAccounts() returning empty: https://stackoverflow.com/a/49894280
-        //   note that you need READ_CONTACTS not GET_ACCOUNTS
-        // - progress: https://stackoverflow.com/questions/8227429/android-how-to-get-notified-when-sync-finishes-when-requesting-a-sync-with-co
-        //   or https://stackoverflow.com/questions/9433674/get-notified-when-requestsync-function-completed
-        //   this also needs READ_SYNC_STATS in your manifest (but you'd don't need to check/request it.
-        //   i got callbacks to SyncStatusObserver at all, but if i check pending and active status
-        //   i can see it go through those states
-        //   clearly a blocking approach is not ideal, but it's a start
-        // these things looked like they should be possible but didn't appear to work
-        // - AccountManager.get(this).getAccountsByType() with variously
-        //   CalendarContract.AUTHORITY, CalendarContract.Calendars.CONTENT_URI.getAuthority()
-        //   AccountManager.get(this).getAccountsByType(CalendarAuthority)
-        // - instead of calling getAccounts() which needs an additional (imo weirdly broad)
-        //   permission, i think you should be able to iterate calendars per Week.IterateCalendars
-        //   and the key CalendarContract.Calendars.OWNER_ACCOUNT.
-        //   then 'new'-ing an Account from <an authority> and that account, these look the same
-        //   but afaics it doesn't work
-        {
-            String authority = CalendarContract.AUTHORITY;
-            ArrayList<Account> accounts = new ArrayList<>(Arrays.asList(AccountManager.get(this).getAccounts()));
-
-            for (Account account : accounts) {
-                Log.d(TAG, "Refreshing calendars for: " + account);
-
-                Bundle extras = new Bundle();
-                extras.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
-                extras.putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true); // new
-                ContentResolver.requestSync(account, authority, extras);
-            }
-
-            CancelAnyMonitor();
-            mMonitor = new SyncMonitor(this, authority, accounts);
-        }
-    }
+    Refresh mRefresh = null;
+    // <<
 
     private void LetsGo()
     {
