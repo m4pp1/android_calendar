@@ -36,6 +36,7 @@ import java.util.List;
 
 import com.mappy.loglib.FLogger;
 import com.mappy.widgets.R;
+import com.mappy.widgets.calendar.util.CalendarChangedHook;
 import com.mappy.widgets.calendar.util.DayEvent;
 import com.mappy.widgets.calendar.util.Refresh;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
@@ -46,7 +47,7 @@ import com.mappy.widgets.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback
+    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -82,6 +83,9 @@ public class CalendarActivity
         // as they get stomped each time we run the debugger
         Resurrector.ResurrectWidgets(this);
 
+        // hook global notify
+        CalendarChangedHook.Subscribe(this);
+
         StartRequestingPermissions(readCalendarPermissions, this);
     }
 
@@ -89,11 +93,37 @@ public class CalendarActivity
     protected void onDestroy()
     {
         super.onDestroy();
+        CalendarChangedHook.Unsubscribe(this);
         CancelAnyRefresh();
+    }
+
+    // CalendarChangedHook.Callback
+    @Override
+    public void OnCalendarChanged()
+    {
+        if (mPaused)
+        {
+            FLogger.Log(TAG, "onCalendarChanged: paused. queue refresh");
+
+            mResumeNeedsRefresh = true;
+        }
+        else
+        {
+            if (mRefresh == null)
+            {
+                FLogger.Log(TAG, "onCalendarChanged: active. refresh now");
+                StartRequestingPermissions(readCalendarPermissions, this);
+            }
+            else
+            {
+                FLogger.Log(TAG, "onCalendarChanged: already refreshing");
+            }
+        }
     }
 
     //
     boolean mResumeNeedsRefresh = false;
+    boolean mPaused = false;
 
     @Override
     public void onBackPressed()
@@ -103,9 +133,18 @@ public class CalendarActivity
     }
 
     @Override
+    public void onPause()
+    {
+        super.onPause();
+        mPaused = true;
+    }
+
+    @Override
     public void onResume()
     {
         super.onResume();
+        mPaused = false;
+
         if (mResumeNeedsRefresh)
         {
             mResumeNeedsRefresh = false;
@@ -523,7 +562,13 @@ public class CalendarActivity
             // so we should start off the events refreshing process
             case ACTIVITY_RESULT_CLICK_EVENT:
             case ACTIVITY_RESULT_OPEN_CALENDAR:
+                /* disabling this for now:
+                   - this simple refresh never really achieved anything
+                   - we have to wait for either CalendarChangedHook.Callback
+                     or a manually triggered one, which are both covered now
+                    ultimately we can hopefully remove this and the enums
                 mResumeNeedsRefresh = true;
+                 */
                 break;
             case ACTIVITY_RESULT_CHOSEN_ACCOUNT:
                 calendarChosen( (data != null) ? data.getExtras() : null);
