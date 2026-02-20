@@ -35,6 +35,9 @@
         <item>Google Calendar</item>
     </string-array>
 
+    <string name="prefs_refresh_heading">Refresh</string>
+    <string name="prefs_refresh_ask">Refresh asks for account each time</string>
+
     <string name="prefs_calendars_heading">Calendars</string>
     <string name="prefs_calendars_descr">Calendars to use take from</string>
 

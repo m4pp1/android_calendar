@@ -66,10 +66,25 @@ public class PreferencesActivity
         mWidgetClickActionSpinner = findViewById(R.id.prefs_widget_action_spinner);
         mWidgetClickActionSpinner.setSelection(action);
 
+        if (CalendarActivity.EnumAccountsMethod == CalendarActivity.EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP)
+        {
+            boolean alwaysChoose = Preferences.GetAlwaysChooseAccountsDefault(this);
+
+            mAlwaysChooseAccountCheckbox = findViewById(R.id.prefs_refresh_checkbox);
+            mAlwaysChooseAccountCheckbox.setChecked(alwaysChoose);
+            mAlwaysChooseAccountCheckbox.setOnCheckedChangeListener((compoundButton, b) -> SaveSettings());
+        }
+        else
+        {
+            View refreshSection = findViewById(R.id.prefs_refresh_section);
+            refreshSection.setVisibility(View.GONE);
+            mAlwaysChooseAccountCheckbox = null;
+        }
+
         mCalendarsListView = findViewById(R.id.prefs_calendars_list);
         LoadCalendars();
 
-        Button showLogsButton = findViewById(R.id.show_logs);
+        Button showLogsButton = findViewById(R.id.prefs_button_show_logs);
         showLogsButton.setOnClickListener(v ->
         {
             Intent intent = new Intent(this, LogViewActivity.class);
@@ -91,6 +106,13 @@ public class PreferencesActivity
         int widgetOption = mWidgetClickActionSpinner.getSelectedItemPosition();
         Preferences.SetInt(this, Preferences.KEY_WIDGET_CLICK_ACTION, widgetOption);
 
+        // refresh option
+        if (mAlwaysChooseAccountCheckbox != null)
+        {
+            boolean alwaysChoose = mAlwaysChooseAccountCheckbox.isChecked();
+            Preferences.SetAlwaysChooseAccountsDefault(this, alwaysChoose);
+        }
+
         // enabled calendars
         ArrayList<String> disabledCalendars = new ArrayList<>();
         for(CalendarDef calendarDef : mCalendars)
@@ -110,6 +132,7 @@ public class PreferencesActivity
 
     Spinner mWidgetClickActionSpinner;
     ListView mCalendarsListView;
+    CheckBox mAlwaysChooseAccountCheckbox;
 
     //
     // calendar iteration

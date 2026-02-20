@@ -31,7 +31,7 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/textView2"
+                android:id="@+id/prefs_heading_widget_click"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_widget_click_action_heading"
@@ -43,7 +43,7 @@
                 android:layout_height="@dimen/prefs_heading_margin" />
 
             <TextView
-                android:id="@+id/textView4"
+                android:id="@+id/prefs_detail_widget_click"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_widget_click_action_descr"
@@ -64,16 +64,18 @@
                 android:layout_height="@dimen/prefs_section_margin" />
         </LinearLayout>
 
+        <!-- only show if ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP -->
         <LinearLayout
+            android:id="@+id/prefs_refresh_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/textView3"
+                android:id="@+id/prefs_refresh_heading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/prefs_calendars_heading"
+                android:text="@string/prefs_refresh_heading"
                 android:textSize="@dimen/prefs_heading_textsize"
                 android:textStyle="bold" />
 
@@ -81,8 +83,34 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/prefs_heading_margin" />
 
+            <!-- refresh options -->
+
+            <CheckBox
+                android:id="@+id/prefs_refresh_checkbox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/prefs_refresh_ask" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/prefs_descr_margin" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
             <TextView
-                android:id="@+id/textView5"
+                android:id="@+id/prefs_heading_calendars"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/prefs_calendars_heading"
+                android:textSize="@dimen/prefs_heading_textsize"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/prefs_detail_calendars"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_calendars_descr"
@@ -112,7 +140,7 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/textView6"
+                android:id="@+id/prefs_heading_debug"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_debug_heading"
@@ -124,7 +152,7 @@
                 android:layout_height="@dimen/prefs_heading_margin" />
 
             <Button
-                android:id="@+id/show_logs"
+                android:id="@+id/prefs_button_show_logs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_debug_descr" />

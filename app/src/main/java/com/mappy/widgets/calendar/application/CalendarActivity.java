@@ -53,11 +53,11 @@ public class CalendarActivity
     private static final int ACTIVITY_RESULT_CHOSEN_ACCOUNT = 4000;
 
     // see "option"s in Refresh.java
-    private enum EEnumAccountsMethod {
+    public enum EEnumAccountsMethod {
         ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP,
         ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION,
     };
-    private static final EEnumAccountsMethod EnumAccountsMethod = EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP;
+    public static final EEnumAccountsMethod EnumAccountsMethod = EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP;
 
     private static final String[] readCalendarPermissions = { Manifest.permission.READ_CALENDAR };
     private static final String[] readAccountsPermissions = { Manifest.permission.READ_CONTACTS };
@@ -152,8 +152,8 @@ public class CalendarActivity
     // >> refresh
     private void ChooseCalendar()
     {
-        boolean alwaysShowPicker = false; // move this to an option, defaulting to false
-        Intent chooseCalendarIntent = Refresh.CreateIntent(this, alwaysShowPicker);
+        boolean alwaysChoose = Preferences.GetAlwaysChooseAccountsDefault(this);
+        Intent chooseCalendarIntent = Refresh.CreateIntent(this, alwaysChoose);
         startActivityForResult(chooseCalendarIntent,  ACTIVITY_RESULT_CHOSEN_ACCOUNT);
     }
 
