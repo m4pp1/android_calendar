@@ -22,6 +22,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 
@@ -157,12 +158,19 @@ public class CalendarActivity
         startActivityForResult(chooseCalendarIntent,  ACTIVITY_RESULT_CHOSEN_ACCOUNT);
     }
 
-    private void calendarChosen(Bundle bundle)
+    private void calendarChosen(@Nullable Bundle bundle)
     {
         CancelAnyRefresh();
 
-        String accountName = Refresh.GetAccountFilterFromIntent(bundle);
-        new Refresh(this, this, accountName);
+        if (bundle == null)
+        {
+            // clicked cancel
+        }
+        else
+        {
+            String accountName = Refresh.GetAccountFilterFromIntent(bundle);
+            new Refresh(this, this, accountName);
+        }
     }
 
     private void ReadAccountsPermissionAcquired()
@@ -496,7 +504,7 @@ public class CalendarActivity
                 StartRequestingPermissions(readCalendarPermissions, this);
                 break;
             case ACTIVITY_RESULT_CHOSEN_ACCOUNT:
-                calendarChosen(data.getExtras());
+                calendarChosen( (data != null) ? data.getExtras() : null);
                 break;
         }
     }
