@@ -5,8 +5,9 @@
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
 
     <!-- requirements for 'refresh' -->
-    <!-- needed to read accounts, in order to trigger a refresh -->
+    <!-- ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION: needed to read accounts, in order to trigger a refresh
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    -->
     <!-- needed to call ContentResolver.isSyncPending() and ContentResolver.isSyncActive() -->
     <uses-permission android:name="android.permission.READ_SYNC_STATS" />
 

@@ -50,6 +50,14 @@ public class CalendarActivity
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
     private static final int ACTIVITY_RESULT_OPEN_CALENDAR = 3000;
+    private static final int ACTIVITY_RESULT_CHOSEN_ACCOUNT = 4000;
+
+    // see "option"s in Refresh.java
+    private enum EEnumAccountsMethod {
+        ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP,
+        ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION,
+    };
+    private static final EEnumAccountsMethod EnumAccountsMethod = EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP;
 
     private static final String[] readCalendarPermissions = { Manifest.permission.READ_CALENDAR };
     private static final String[] readAccountsPermissions = { Manifest.permission.READ_CONTACTS };
@@ -106,7 +114,10 @@ public class CalendarActivity
         switch(item.getItemId())
         {
             case R.id.action_refresh:
-                StartRequestingPermissions(readAccountsPermissions, this);
+                if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP)
+                    ChooseCalendar();
+                else if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION)
+                    StartRequestingPermissions(readAccountsPermissions, this);
                 return true;
             case R.id.action_preferences:
                 Intent intent = new Intent(this, PreferencesActivity.class);
@@ -128,7 +139,7 @@ public class CalendarActivity
         else if (permissions[0].equals(readAccountsPermissions[0])) // comparing the array didn't work, this does FOR NOW
         {
             if (success)
-                RefreshCalendars();
+                ReadAccountsPermissionAcquired();
             // else: we already showed a message
         }
         else
@@ -139,10 +150,26 @@ public class CalendarActivity
     }
 
     // >> refresh
-    private void RefreshCalendars()
+    private void ChooseCalendar()
+    {
+        boolean alwaysShowPicker = false; // move this to an option, defaulting to false
+        Intent chooseCalendarIntent = Refresh.CreateIntent(this, alwaysShowPicker);
+        startActivityForResult(chooseCalendarIntent,  ACTIVITY_RESULT_CHOSEN_ACCOUNT);
+    }
+
+    private void calendarChosen(Bundle bundle)
     {
         CancelAnyRefresh();
-        mRefresh = new Refresh(this, this);
+
+        String accountName = Refresh.GetAccountFilterFromIntent(bundle);
+        new Refresh(this, this, accountName);
+    }
+
+    private void ReadAccountsPermissionAcquired()
+    {
+        CancelAnyRefresh();
+
+        new Refresh(this, this, null);
     }
 
     private void CancelAnyRefresh()
@@ -467,6 +494,9 @@ public class CalendarActivity
             case ACTIVITY_RESULT_CLICK_EVENT:
             case ACTIVITY_RESULT_OPEN_CALENDAR:
                 StartRequestingPermissions(readCalendarPermissions, this);
+                break;
+            case ACTIVITY_RESULT_CHOSEN_ACCOUNT:
+                calendarChosen(data.getExtras());
                 break;
         }
     }
