@@ -115,24 +115,36 @@ public class Refresh implements Runnable
         mWaitingAccounts = chosenAccounts;
         mAuthority = CalendarContract.AUTHORITY;
 
-        for (Account account : mWaitingAccounts) {
-            Log.d(TAG, "Refreshing calendars for: " + account);
-
-            Bundle extras = new Bundle();
-            extras.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
-            extras.putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true); // new
-            ContentResolver.requestSync(account, mAuthority, extras);
+        if (mWaitingAccounts.size() == 0)
+        {
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            builder.setMessage("No accounts found");
+            builder.setPositiveButton("Ok", (dialog, which) -> { Cancel(); } );
+            builder.setCancelable(false);
+            mDialog = builder.create();
+            mDialog.show();
         }
+        else
+        {
+            for (Account account : mWaitingAccounts) {
+                Log.d(TAG, "Refreshing calendars for: " + account);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setMessage("Synchronising ...");
-        builder.setNegativeButton("Cancel", (dialog, which) -> { Cancel(); } );
-        builder.setOnCancelListener(dialog ->                      { Cancel(); } );
-        mDialog = builder.create();
-        mDialog.show();
+                Bundle extras = new Bundle();
+                extras.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
+                extras.putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true); // new
+                ContentResolver.requestSync(account, mAuthority, extras);
+            }
 
-        mHandler = new Handler();
-        RequeueTimer();
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            builder.setMessage("Synchronising ...");
+            builder.setNegativeButton("Cancel", (dialog, which) -> { Cancel(); } );
+            builder.setOnCancelListener(dialog ->                      { Cancel(); } );
+            mDialog = builder.create();
+            mDialog.show();
+
+            mHandler = new Handler();
+            RequeueTimer();
+        }
     }
 
     @Override
@@ -189,7 +201,9 @@ public class Refresh implements Runnable
             ContentResolver.cancelSync(account, mAuthority);
         mWaitingAccounts.clear();
 
-        mHandler.removeCallbacks(this);
+        if (mHandler != null)
+            mHandler.removeCallbacks(this);
+
         mDialog.dismiss();
 
         mCallback.RefreshCompleted(success);
@@ -204,6 +218,6 @@ public class Refresh implements Runnable
     String mAuthority;
     ArrayList<Account> mWaitingAccounts;
 
-    Handler mHandler;
+    Handler mHandler = null;
     AlertDialog mDialog;
 }
