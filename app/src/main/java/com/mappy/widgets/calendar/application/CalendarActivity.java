@@ -92,6 +92,28 @@ public class CalendarActivity
         CancelAnyRefresh();
     }
 
+    //
+    boolean mResumeNeedsRefresh = false;
+
+    @Override
+    public void onBackPressed()
+    {
+        super.onBackPressed();
+        mResumeNeedsRefresh = true;
+    }
+
+    @Override
+    public void onResume()
+    {
+        super.onResume();
+        if (mResumeNeedsRefresh)
+        {
+            mResumeNeedsRefresh = false;
+
+            StartRequestingPermissions(readCalendarPermissions, this);
+        }
+    }
+
     // toolbar
     @Override
     public boolean onSupportNavigateUp()
@@ -501,7 +523,7 @@ public class CalendarActivity
             // so we should start off the events refreshing process
             case ACTIVITY_RESULT_CLICK_EVENT:
             case ACTIVITY_RESULT_OPEN_CALENDAR:
-                StartRequestingPermissions(readCalendarPermissions, this);
+                mResumeNeedsRefresh = true;
                 break;
             case ACTIVITY_RESULT_CHOSEN_ACCOUNT:
                 calendarChosen( (data != null) ? data.getExtras() : null);
