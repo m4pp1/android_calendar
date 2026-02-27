@@ -298,63 +298,72 @@ public class Week
         resultsHandler.ProcessResults(results, resultsParam, false);
     }
 
+    private static class DayRange
+    {
+        public int mFirst;
+        public int mLast;
+
+        public DayRange(int first, int last)
+        {
+            mFirst = first;
+            mLast = last;
+        }
+        public void Add(int index)
+        {
+            mFirst = Math.min(mFirst, index);
+            mLast = Math.max(mLast, index);
+        }
+    }
+
     private void FillRows()
     {
-        class UnscopedEvent
-        {
-            int firstDay, lastDay;
-        };
-
         // build hashmap
-        HashMap<Long, UnscopedEvent> unscopedEventHashMap = new HashMap<>();
+        HashMap<Long, DayRange> eventIDToDayRange = new HashMap<>();
 
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
             Results results = mDayResults[dayIndex];
             for(DayEvent event : results.dayEvents)
             {
-                if (!unscopedEventHashMap.containsKey(event.id))
+                if (!eventIDToDayRange.containsKey(event.id))
                 {
-                    UnscopedEvent unscopedEvent = new UnscopedEvent();
-                    unscopedEvent.firstDay = dayIndex;
-                    unscopedEvent.lastDay = dayIndex;
-                    unscopedEventHashMap.put(event.id, unscopedEvent);
+                    DayRange range = new DayRange(dayIndex, dayIndex);
+                    eventIDToDayRange.put(event.id, range);
                 }
                 else
                 {
-                    UnscopedEvent unscopedEvent = unscopedEventHashMap.get(event.id);
-                    unscopedEvent.firstDay = Math.min(unscopedEvent.firstDay, dayIndex);
-                    unscopedEvent.lastDay = Math.max(unscopedEvent.lastDay, dayIndex);
+                    DayRange range = eventIDToDayRange.get(event.id);
+                    range.Add(dayIndex);
                 }
             }
         }
 
         // iterate hashmap, populating mDays[].mRows[]
         // since this is a hashmap, the iteration order is a little odd
-        for(HashMap.Entry<Long, UnscopedEvent> entry : unscopedEventHashMap.entrySet())
+        for(HashMap.Entry<Long, DayRange> entry : eventIDToDayRange.entrySet())
         {
             long eventID = entry.getKey();
-            UnscopedEvent unscopedEvent = entry.getValue();
-            int firstDay = unscopedEvent.firstDay;
-            int lastDay = unscopedEvent.lastDay;
+            DayRange dayRange = entry.getValue();
 
-            int rowIndex = FindRowForEvent(firstDay, lastDay);
-
+            int rowIndex = FindRowForEvent(dayRange);
             if (rowIndex != -1)
-                SetRowData(firstDay, lastDay, rowIndex, eventID);
+                SetRowData(dayRange, rowIndex, eventID);
         }
     }
 
-    private int FindRowForEvent(int firstDay, int lastDay)
+    private int FindRowForEvent(DayRange range)
     {
         for(int row = 0; row < Day.NumRows; ++row)
         {
             boolean ok = true;
 
-            for(int day = firstDay; day <= lastDay; ++day)
+            for(int day = range.mFirst; day <= range.mLast; ++day)
             {
                 if (mDays[day].mRows[row] != null)
+                {
                     ok = false;
+                    break;
+                }
             }
 
             if (ok)
@@ -364,9 +373,9 @@ public class Week
         return -1;
     }
 
-    private void SetRowData(int firstDay, int lastDay, int row, long eventID)
+    private void SetRowData(DayRange range, int row, long eventID)
     {
-        for(int day = firstDay; day <= lastDay; ++day)
+        for(int day = range.mFirst; day <= range.mLast; ++day)
         {
             DayEvent event = null;
 
