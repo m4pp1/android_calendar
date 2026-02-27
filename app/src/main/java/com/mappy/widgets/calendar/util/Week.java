@@ -345,32 +345,26 @@ public class Week
             long eventID = entry.getKey();
             DayRange dayRange = entry.getValue();
 
-            int rowIndex = FindRowForEvent(dayRange);
+            int rowIndex = FindFreeRowForEvent(dayRange);
             if (rowIndex != -1)
                 SetRowData(dayRange, rowIndex, eventID);
         }
     }
 
-    private int FindRowForEvent(DayRange range)
+    private int FindFreeRowForEvent(DayRange range)
     {
         for(int row = 0; row < Day.NumRows; ++row)
-        {
-            boolean ok = true;
-
-            for(int day = range.mFirst; day <= range.mLast; ++day)
-            {
-                if (mDays[day].mRows[row] != null)
-                {
-                    ok = false;
-                    break;
-                }
-            }
-
-            if (ok)
+            if (IsRowFreeForRange(row, range))
                 return row;
-        }
-
         return -1;
+    }
+
+    private boolean IsRowFreeForRange(int row, DayRange range)
+    {
+        for(int day = range.mFirst; day <= range.mLast; ++day)
+            if (mDays[day].mRows[row] != null)
+                return false;
+        return true;
     }
 
     private void SetRowData(DayRange range, int row, long eventID)
