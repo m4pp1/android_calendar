@@ -1,6 +1,7 @@
 package com.mappy.widgets.calendar.util;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -36,7 +37,7 @@ public class Week
 
     public interface Handler
     {
-        public void Process(Day[] days, boolean valid);
+        void Process(Day[] days, boolean valid);
     }
 
     public static final int NumDays = 7;
@@ -228,12 +229,11 @@ public class Week
     {
         FLogger.Log(TAG, "resu done @ " + resultsParam);
 
-        // set mDayResults[dayIndex]
         int dayIndex = resultsParam;
         assert(dayIndex < NumDays);
 
-        assert(mDayResults[dayIndex] == null);
-        mDayResults[dayIndex] = results;
+        assert(mDays[dayIndex].mEvents == null);
+        mDays[dayIndex].mEvents = results.mDayEvents;
 
         // any invalid data clears the flag
         if (!valid)
@@ -241,8 +241,8 @@ public class Week
 
         // received all data?
         boolean done = true;
-        for(Query.Results iterResult : mDayResults)
-            if (iterResult == null)
+        for(Day day : mDays)
+            if (day.mEvents == null)
                 done = false;
 
         // pass data back to handler
@@ -261,7 +261,6 @@ public class Week
     //
 
     private Day[] mDays = new Day[NumDays];
-    private Query.Results[] mDayResults = new Query.Results[NumDays];
     int mNumCalendars = 0;
     boolean mHasPermissions;
 
@@ -322,8 +321,8 @@ public class Week
 
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
-            Query.Results results = mDayResults[dayIndex];
-            for(DayEvent event : results.mDayEvents)
+            ArrayList<DayEvent> dayEvents = mDays[dayIndex].mEvents;
+            for(DayEvent event : dayEvents)
             {
                 if (!eventIDToDayRange.containsKey(event.mID))
                 {
@@ -373,8 +372,8 @@ public class Week
         {
             DayEvent event = null;
 
-            Query.Results dayResults = mDayResults[day];
-            for (DayEvent dayEvent : dayResults.mDayEvents)
+            ArrayList<DayEvent> dayEvents = mDays[day].mEvents;
+            for (DayEvent dayEvent : dayEvents)
                 if (dayEvent.mID == eventID)
                     event = dayEvent;
 
