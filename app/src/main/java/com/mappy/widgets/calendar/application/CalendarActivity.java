@@ -286,25 +286,10 @@ public class CalendarActivity
     public void Process(Day[] days, boolean valid)
     {
         // cruft to workaround existing use of static lists
-        ArrayList<ActivityDay> activityDays = new ArrayList<>();
-        for(int dayIndex = 0; dayIndex < 7; ++dayIndex)
+        ArrayList<Day> activityDays = new ArrayList<>(Arrays.asList(days));
+        for(Day day : activityDays)
         {
-            Day dayIn = days[dayIndex];
-            ActivityDay dayOut = new ActivityDay();
-            dayOut.mStart = dayIn.mStart;
-            dayOut.mEnd = dayIn.mEnd;
-            dayOut.mDOW = dayIn.mDOW;
-            dayOut.mDOWString = dayIn.mDOWString;
-            dayOut.mDOMString = Integer.toString(dayIn.mDOM);
-
-            for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
-            {
-                DayEvent dayEvent = dayIn.mRows[rowIndex];
-                if (dayEvent != null)
-                    dayOut.mEvents.add(dayEvent);
-            }
-
-            Collections.sort(dayOut.mEvents, (DayEvent a, DayEvent b) ->
+            Collections.sort(day.mEvents, (DayEvent a, DayEvent b) ->
                 {
                     if (a.mStart < b.mStart)
                         return -1;
@@ -314,8 +299,6 @@ public class CalendarActivity
                         return 0;
                 }
             );
-
-            activityDays.add(dayOut);
         }
 
         // set list adapter
@@ -328,16 +311,7 @@ public class CalendarActivity
         Resurrector.ResurrectWidgets(this);
     }
 
-    static class ActivityDay
-    {
-        int mDOW;
-        long mStart, mEnd;
-        String mDOWString;
-        String mDOMString;
-        ArrayList<DayEvent> mEvents = new ArrayList<>();
-    };
-
-    static int ColorIDs[] =
+    static int[] ColorIDs =
     {
         R.color.colorDow0,
         R.color.colorDow1,
@@ -348,9 +322,9 @@ public class CalendarActivity
         R.color.colorDow6,
     };
 
-    class WeekAdapter extends ArrayAdapter<ActivityDay>
+    class WeekAdapter extends ArrayAdapter<Day>
     {
-        public WeekAdapter(@NonNull Context context, int resource, ListView listView, ArrayList<ActivityDay> days)
+        public WeekAdapter(@NonNull Context context, int resource, ListView listView, ArrayList<Day> days)
         {
             super(context, resource, days);
             mDayListView = listView;
@@ -360,7 +334,7 @@ public class CalendarActivity
         public View getView(int position, View view, ViewGroup parent)
         {
             View dayView = getLayoutInflater().inflate(R.layout.act_week_day, parent, false);
-            ActivityDay day = getItem(position);
+            Day day = getItem(position);
 
             ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), ColorIDs[day.mDOW]);
             LinearLayout bubble = dayView.findViewById(R.id.act_day_bubble);
@@ -370,7 +344,8 @@ public class CalendarActivity
             dowText.setText(day.mDOWString);
 
             TextView domText = dayView.findViewById(R.id.act_day_dom);
-            domText.setText(day.mDOMString);
+            String domString = Integer.toString(day.mDOM);
+            domText.setText(domString);
 
             ListView eventsList = dayView.findViewById(R.id.act_day_events);
             eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, eventsList, day, colorStateList));
@@ -466,7 +441,7 @@ public class CalendarActivity
 
     class DayAdapter extends ArrayAdapter<DayEvent> implements AdapterView.OnItemClickListener
     {
-        public DayAdapter(@NonNull Context context, int resource, ListView listView, ActivityDay day, ColorStateList colorStateList)
+        public DayAdapter(@NonNull Context context, int resource, ListView listView, Day day, ColorStateList colorStateList)
         {
             super(context, resource, day.mEvents);
             mDay = day;
@@ -533,7 +508,7 @@ public class CalendarActivity
             startActivityForResult(intent, ACTIVITY_RESULT_CLICK_EVENT);
         }
 
-        ActivityDay mDay;
+        Day mDay;
     }
 
     private void LaunchCalendar()

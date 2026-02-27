@@ -18,7 +18,7 @@ public class Day
     public int mDOM;
 
     // set as as Querys complete
-    ArrayList<DayEvent> mEvents = null;
+    public ArrayList<DayEvent> mEvents = null;
 
     // set once we have a full Week
     public DayEvent[] mRows;
