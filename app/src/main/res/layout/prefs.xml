@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".calendar.application.PreferencesActivity">
+    tools:context=".application.PreferencesActivity">
 
     <!-- TODO: Update blank fragment layout -->
 
@@ -47,7 +47,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_widget_click_action_descr"
-                android:textSize="@dimen/prefs_descr_textsize" />
+                android:textSize="@dimen/prefs_descr_textsize"
+                android:textStyle="italic" />
 
             <Space
                 android:layout_width="match_parent"
@@ -93,7 +94,7 @@
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_descr_margin" />
+                android:layout_height="@dimen/prefs_section_margin" />
         </LinearLayout>
 
         <LinearLayout
@@ -114,7 +115,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_calendars_descr"
-                android:textSize="@dimen/prefs_descr_textsize" />
+                android:textSize="@dimen/prefs_descr_textsize"
+                android:textStyle="italic" />
 
             <Space
                 android:layout_width="match_parent"
