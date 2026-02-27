@@ -236,27 +236,33 @@ public class Week
         else if (mNumCalendars == 0)
             error = NoCalendarsStrings[resultsParam];
         else
-        {
-            // will call back this.ProcessResults
-            new EventQuery(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
-            return;
-        }
+            error = null;
 
-        // if we've got here, likely we're a widget and the permissions haven't
-        // been accepted through the main app (where it's much simpler to do so,
-        // because it has an activity)
-        // create a garbage event so we have something to show
-        EventQuery.Results results = new EventQuery.Results();
-        long dayLength = 24 * 60 * 60 * 1000;
+        if (error != null)
         {
-            Event event = new Event();
-            event.mStart = start.getTimeInMillis();
-            event.mEnd = start.getTimeInMillis() + dayLength;
-            event.mID = resultsParam;
-            event.mTitle = error;
-            results.mEvents.add(event);
+            // if we've got here, likely we're a widget and the permissions haven't
+            // been accepted through the main app (where it's much simpler to do so,
+            // because it has an activity)
+            // create a garbage event so we have something to show
+            EventQuery.Results results = new EventQuery.Results();
+            long dayLength = 24 * 60 * 60 * 1000;
+            {
+                Event event = new Event();
+                event.mStart = start.getTimeInMillis();
+                event.mEnd = start.getTimeInMillis() + dayLength;
+                event.mID = resultsParam;
+                event.mTitle = error;
+                results.mEvents.add(event);
+            }
+
+            // call ProcessResults() directly
+            ProcessResults(results, resultsParam, false);
         }
-        ProcessResults(results, resultsParam, false);
+        else
+        {
+            // calls ProcessResults() when complete
+            new EventQuery(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
+        }
     }
 
     // Query.ResultsHandler callback
@@ -278,7 +284,10 @@ public class Week
         boolean done = true;
         for(Day day : mDays)
             if (day.mEvents == null)
+            {
                 done = false;
+                break;
+            }
 
         // pass data back to handler
         if (done)
