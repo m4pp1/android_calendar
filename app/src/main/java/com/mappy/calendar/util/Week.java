@@ -106,6 +106,7 @@ public class Week
         mCursorLoader.startLoading();
     }
 
+    // Loader.OnLoadCompleteListener<Cursor> callback
     public void onLoadComplete(Loader<Cursor> loader, Cursor data)
     {
         FLogger.Log(TAG, "iter done. data " + ((data != null) ? "ok" : "null"));
