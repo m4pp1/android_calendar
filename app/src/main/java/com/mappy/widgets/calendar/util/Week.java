@@ -24,7 +24,7 @@ import com.mappy.loglib.FLogger;
  */
 
 public class Week
-    implements Query.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
+    implements EventQuery.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
 {
     private String _TAG = "Cal.Week";
     private String mLogContext;
@@ -225,7 +225,7 @@ public class Week
     }
 
     // Query.ResultsHandler callback
-    public void ProcessResults(Query.Results results, int resultsParam, boolean valid)
+    public void ProcessResults(EventQuery.Results results, int resultsParam, boolean valid)
     {
         FLogger.Log(TAG, "resu done @ " + resultsParam);
 
@@ -267,7 +267,7 @@ public class Week
     String[] NoPermissionsStrings = { "no", "perms", "config", "the", "widget", "to", "fix" };
     String[] NoCalendarsStrings =   { "no", "cals",  "add",    "some", "with",  "google", "calendar" };
 
-    private void CreateQuery(Calendar start, Calendar end, Query.ResultsHandler resultsHandler, int resultsParam)
+    private void CreateQuery(Calendar start, Calendar end, EventQuery.ResultsHandler resultsHandler, int resultsParam)
     {
         String error;
         if (!mHasPermissions)
@@ -276,7 +276,7 @@ public class Week
             error = NoCalendarsStrings[resultsParam];
         else
         {
-            new Query(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
+            new EventQuery(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
             return;
         }
 
@@ -284,7 +284,7 @@ public class Week
         // been accepted through the main app (where it's much simpler to do so,
         // because it has an activity)
         // create a garbage event so we have something to show
-        Query.Results results = new Query.Results();
+        EventQuery.Results results = new EventQuery.Results();
         long dayLength = 24 * 60 * 60 * 1000;
         {
             Event event = new Event();

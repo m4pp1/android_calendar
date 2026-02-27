@@ -30,7 +30,7 @@ import java.util.List;
  * and calls back your supplied ResultsHandler with the results
  */
 
-class Query
+class EventQuery
     implements Loader.OnLoadCompleteListener<Cursor>
 {
     private String _TAG = "Cal.Query";
@@ -54,7 +54,7 @@ class Query
         void ProcessResults(Results results, int param, boolean valid);
     }
 
-    public Query(Context context, String logContext, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
+    public EventQuery(Context context, String logContext, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
     {
         SetTag(logContext);
 
