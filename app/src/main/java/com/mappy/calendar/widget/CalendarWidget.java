@@ -1,5 +1,6 @@
 package com.mappy.calendar.widget;
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -32,7 +33,6 @@ public class CalendarWidget
     extends AppWidgetProvider
 {
     private static final String TAG = "Calendar.Widget";
-    //private static Alarm.Config AlarmConfig = new Alarm.Config(CalendarWidget.class, "REFRESH_WIDGET", 60);
     public static int Layout = R.layout.widget_week;
 
     // data to keep per id
@@ -44,17 +44,14 @@ public class CalendarWidget
         private String TAG;
         private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
 
-        Context mContext;
-        RemoteViews mMainView;
-        RemoteViews mDayViews[] = new RemoteViews[Week.NumDays];
+        final Context mContext;
+        final RemoteViews mMainView;
+        final RemoteViews[] mDayViews = new RemoteViews[Week.NumDays];
+
         AppWidgetManager mAppWidgetManager;
         int mAppWidgetId;
         boolean mBusy;
         boolean mHasValidData = false;
-
-        // hack: we seem to need this first time,
-        // but multiple calls cause the ui to get re-added (seemingly without a ctor call)
-        boolean mFirstUpdate = true;
 
         WidgetData(Context context, String logContext)
         {
@@ -141,10 +138,8 @@ public class CalendarWidget
                     RemoteViews dayView = mDayViews[dayIndex];
                     Day day = days[dayIndex];
 
-                    // only android 12 actually does the masking
-                    //if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
                     {
-                        int dowIDs[] =
+                        int[] dowIDs =
                         {
                             R.drawable.day_border_top_dow0,
                             R.drawable.day_border_top_dow1,
@@ -161,7 +156,7 @@ public class CalendarWidget
                     dayView.setTextViewText(R.id.dow, day.mDOWString);
                     dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
 
-                    int eventIDs[] =
+                    int[] eventIDs =
                     {
                         R.id.event1,
                         R.id.event2,
@@ -173,25 +168,17 @@ public class CalendarWidget
                     {
                         Event event =  day.mRows[rowIndex];
                         String text = (event != null) ? event.mTitle : "";
-                        int visiblity = (event != null) ? View.VISIBLE : View.INVISIBLE;
+                        int visibility = (event != null) ? View.VISIBLE : View.INVISIBLE;
 
                         dayView.setTextViewText(eventIDs[rowIndex], text);
-                        dayView.setViewVisibility(eventIDs[rowIndex], visiblity);
+                        dayView.setViewVisibility(eventIDs[rowIndex], visibility);
                     }
                 }
             }
 
             // Instruct the widget manager to update the widget
-            //if (mFirstUpdate) << this initially appeared to avoid duplicate adds
-            {
-                FLogger.Log(TAG, "Calling updateAppWidget (mFirstUpdate=" + mFirstUpdate + ")");
-                mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
-                mFirstUpdate = false;
-            }
-
-            // Primarily for debugging: ensure timer is set up
-            // (ideally we'd have done this on reconfigure, but we'd need to queue until after update)
-            //Alarm.set(mContext, AlarmConfig, null, true);
+            FLogger.Log(TAG, "Calling updateAppWidget");
+            mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
 
             mBusy = false;
         }
@@ -228,8 +215,9 @@ public class CalendarWidget
     }
 
     // lookup map
-    static HashMap<Integer, WidgetData> mWidgetData = new HashMap<Integer, WidgetData>();
+    static HashMap<Integer, WidgetData> mWidgetData = new HashMap<>();
 
+    @SuppressLint("DefaultLocale")
     private static String MakeWidgetTag(int appWidgetId){
         return "W" + String.format("%02d", appWidgetId);
     }
@@ -253,14 +241,13 @@ public class CalendarWidget
         */
 
         // setup data, if it's not done already
-        WidgetData data = mWidgetData.get(Integer.valueOf(appWidgetId));
+        WidgetData data = mWidgetData.get(appWidgetId);
         if (data == null)
         {
             FLogger.Log(WIDGET_TAG, "no cached data for " + appWidgetId + ": creating");
 
-
             data = new WidgetData(context, WIDGET_TAG);
-            mWidgetData.put(Integer.valueOf(appWidgetId), data);
+            mWidgetData.put(appWidgetId, data);
         }
         else
         {
@@ -295,7 +282,6 @@ public class CalendarWidget
     {
         // Enter relevant functionality for when the first widget is created
         FLogger.Log(TAG, "onEnabled");
-        //Alarm.set(context, AlarmConfig, null, false);
     }
 
     @Override
@@ -303,7 +289,6 @@ public class CalendarWidget
     {
         // Enter relevant functionality for when the last widget is disabled
         FLogger.Log(TAG, "onDisabled");
-        //Alarm.cancel(context, AlarmConfig);
     }
 
     @Override
@@ -328,9 +313,6 @@ public class CalendarWidget
                 update = true;
                 break;
         }
-
-        //if (action.equals(AlarmConfig.mActionName))
-        //    update = true;
 
         if (update)
         {
