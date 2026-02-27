@@ -108,7 +108,6 @@ class EventQuery
                 CalendarContract.Instances.EVENT_ID,
                 CalendarContract.Instances.TITLE,
                 CalendarContract.Instances.EVENT_COLOR,
-                // DEBUG
                 CalendarContract.Instances.BEGIN,
                 CalendarContract.Instances.END,
         };
