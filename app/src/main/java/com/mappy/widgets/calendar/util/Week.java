@@ -289,11 +289,11 @@ public class Week
         long dayLength = 24 * 60 * 60 * 1000;
         {
             DayEvent event = new DayEvent();
-            event.start = start.getTimeInMillis();
-            event.end = start.getTimeInMillis() + dayLength;
-            event.id = resultsParam;
-            event.title = error;
-            results.dayEvents.add(event);
+            event.mStart = start.getTimeInMillis();
+            event.mEnd = start.getTimeInMillis() + dayLength;
+            event.mID = resultsParam;
+            event.mTitle = error;
+            results.mDayEvents.add(event);
         }
         resultsHandler.ProcessResults(results, resultsParam, false);
     }
@@ -323,16 +323,16 @@ public class Week
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
             Results results = mDayResults[dayIndex];
-            for(DayEvent event : results.dayEvents)
+            for(DayEvent event : results.mDayEvents)
             {
-                if (!eventIDToDayRange.containsKey(event.id))
+                if (!eventIDToDayRange.containsKey(event.mID))
                 {
                     DayRange range = new DayRange(dayIndex, dayIndex);
-                    eventIDToDayRange.put(event.id, range);
+                    eventIDToDayRange.put(event.mID, range);
                 }
                 else
                 {
-                    DayRange range = eventIDToDayRange.get(event.id);
+                    DayRange range = eventIDToDayRange.get(event.mID);
                     range.Add(dayIndex);
                 }
             }
@@ -374,8 +374,8 @@ public class Week
             DayEvent event = null;
 
             Results dayResults = mDayResults[day];
-            for (DayEvent dayEvent : dayResults.dayEvents)
-                if (dayEvent.id == eventID)
+            for (DayEvent dayEvent : dayResults.mDayEvents)
+                if (dayEvent.mID == eventID)
                     event = dayEvent;
 
             mDays[day].mRows[row] = event;

@@ -2,10 +2,10 @@ package com.mappy.widgets.calendar.util;
 
 public class DayEvent
 {
-    public long    start;
-    public long    end;
-    public long    id;
-    public String  title;
-    public int     color;
-    public boolean allDay;
+    public long    mStart;
+    public long    mEnd;
+    public long    mID;
+    public String  mTitle;
+    public int     mColor;
+    public boolean mAllDay;
 }

@@ -8,5 +8,5 @@ import java.util.ArrayList;
 
 class Results
 {
-    ArrayList<DayEvent> dayEvents = new ArrayList<>();
+    public ArrayList<DayEvent> mDayEvents = new ArrayList<>();
 }

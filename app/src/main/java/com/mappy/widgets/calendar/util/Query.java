@@ -202,17 +202,17 @@ class Query
 
                 // Do something with the values...
                 DayEvent event = new DayEvent();
-                event.id = eventId;
-                event.start = Long.parseLong(startString);
-                event.end = Long.parseLong(endString);
-                event.title = title;
-                event.color = eventColor;
-                event.allDay = (event.start <= mStart && event.end >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
+                event.mID = eventId;
+                event.mStart = Long.parseLong(startString);
+                event.mEnd = Long.parseLong(endString);
+                event.mTitle = title;
+                event.mColor = eventColor;
+                event.mAllDay = (event.mStart <= mStart && event.mEnd >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
 
                 if (QueryDebug)
-                    Log.d(TAG, "- " + dateify(event.start) + ".." + dateify(event.end) + " " + title + " color:" + eventColor + " allDay:" + event.allDay);
+                    Log.d(TAG, "- " + dateify(event.mStart) + ".." + dateify(event.mEnd) + " " + title + " color:" + eventColor + " allDay:" + event.mAllDay);
 
-                results.dayEvents.add(event);
+                results.mDayEvents.add(event);
             }
         }
 

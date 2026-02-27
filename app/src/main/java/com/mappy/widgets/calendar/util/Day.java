@@ -1,7 +1,5 @@
 package com.mappy.widgets.calendar.util;
 
-import java.sql.Time;
-
 /**
  * Created by mappy on 08/12/2016.
  */

@@ -173,7 +173,7 @@ public class CalendarWidget
                     for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
                     {
                         DayEvent event =  day.mRows[rowIndex];
-                        String text = (event != null) ? event.title : "";
+                        String text = (event != null) ? event.mTitle : "";
                         int visiblity = (event != null) ? View.VISIBLE : View.INVISIBLE;
 
                         dayView.setTextViewText(eventIDs[rowIndex], text);

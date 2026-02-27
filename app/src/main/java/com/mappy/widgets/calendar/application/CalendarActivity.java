@@ -306,9 +306,9 @@ public class CalendarActivity
 
             Collections.sort(dayOut.mEvents, (DayEvent a, DayEvent b) ->
                 {
-                    if (a.start < b.start)
+                    if (a.mStart < b.mStart)
                         return -1;
-                    else if (a.start > b.start)
+                    else if (a.mStart > b.mStart)
                         return 1;
                     else
                         return 0;
@@ -484,13 +484,13 @@ public class CalendarActivity
             container.setBackgroundTintList(mColorStateList);
 
             TextView timeText = eventView.findViewById(R.id.act_event_time);
-            if (event.allDay)
+            if (event.mAllDay)
                 timeText.setText(R.string.act_all_day);
             else
             {
                 // to debug the below issue you can add 'dd ' to the start of the format string
                 SimpleDateFormat format = new SimpleDateFormat("HH:mm");
-                long start = event.start;
+                long start = event.mStart;
 
                 // if the event starts before the start of our day,
                 // since we only show the start time,
@@ -505,7 +505,7 @@ public class CalendarActivity
 
             TextView rowText = eventView.findViewById(R.id.act_event_title);
             rowText.setHint("");
-            rowText.setText(event.title);
+            rowText.setText(event.mTitle);
 
             // clunky mechanism of setting width to theoretical 'worst case'
             String text = getResources().getString(R.string.act_all_day);
@@ -524,10 +524,10 @@ public class CalendarActivity
         public void onItemClick(AdapterView<?> adapterView, View view, int position, long id)
         {
             DayEvent event = getItem(position);
-            Log.d(TAG, "click: " + event.title);
+            Log.d(TAG, "click: " + event.mTitle);
 
             // https://developer.android.com/identity/providers/calendar-provider#intent-view
-            Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.id);
+            Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.mID);
             Intent intent = new Intent(Intent.ACTION_VIEW)
                     .setData(uri);
             startActivityForResult(intent, ACTIVITY_RESULT_CLICK_EVENT);
