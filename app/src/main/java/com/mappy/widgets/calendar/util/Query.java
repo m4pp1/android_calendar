@@ -18,6 +18,7 @@ import com.mappy.loglib.FLogger;
 
 import java.security.InvalidParameterException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -43,9 +44,14 @@ class Query
 
     public static final boolean QueryDebug = false;
 
+    public static class Results
+    {
+        public ArrayList<DayEvent> mDayEvents = new ArrayList<>();
+    }
+
     public interface ResultsHandler
     {
-        public void ProcessResults(Results results, int param, boolean valid);
+        void ProcessResults(Results results, int param, boolean valid);
     }
 
     public Query(Context context, String logContext, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)

@@ -224,7 +224,7 @@ public class Week
     }
 
     // Query.ResultsHandler callback
-    public void ProcessResults(Results results, int resultsParam, boolean valid)
+    public void ProcessResults(Query.Results results, int resultsParam, boolean valid)
     {
         FLogger.Log(TAG, "resu done @ " + resultsParam);
 
@@ -241,7 +241,7 @@ public class Week
 
         // received all data?
         boolean done = true;
-        for(Results iterResult : mDayResults)
+        for(Query.Results iterResult : mDayResults)
             if (iterResult == null)
                 done = false;
 
@@ -261,7 +261,7 @@ public class Week
     //
 
     private Day[] mDays = new Day[NumDays];
-    private Results[] mDayResults = new Results[NumDays];
+    private Query.Results[] mDayResults = new Query.Results[NumDays];
     int mNumCalendars = 0;
     boolean mHasPermissions;
 
@@ -285,7 +285,7 @@ public class Week
         // been accepted through the main app (where it's much simpler to do so,
         // because it has an activity)
         // create a garbage event so we have something to show
-        Results results = new Results();
+        Query.Results results = new Query.Results();
         long dayLength = 24 * 60 * 60 * 1000;
         {
             DayEvent event = new DayEvent();
@@ -322,7 +322,7 @@ public class Week
 
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
-            Results results = mDayResults[dayIndex];
+            Query.Results results = mDayResults[dayIndex];
             for(DayEvent event : results.mDayEvents)
             {
                 if (!eventIDToDayRange.containsKey(event.mID))
@@ -373,7 +373,7 @@ public class Week
         {
             DayEvent event = null;
 
-            Results dayResults = mDayResults[day];
+            Query.Results dayResults = mDayResults[day];
             for (DayEvent dayEvent : dayResults.mDayEvents)
                 if (dayEvent.mID == eventID)
                     event = dayEvent;
