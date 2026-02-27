@@ -1,10 +1,10 @@
-package com.mappy.widgets.common;
+package com.mappy.calendar.common;
 
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 
-import com.mappy.widgets.calendar.widget.CalendarWidget;
+import com.mappy.calendar.widget.CalendarWidget;
 
 public class Resurrector
 {

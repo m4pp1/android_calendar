@@ -1,4 +1,4 @@
-package com.mappy.widgets.calendar.application;
+package com.mappy.calendar.application;
 
 import android.Manifest;
 import android.content.ContentUris;
@@ -35,15 +35,15 @@ import java.util.Date;
 import java.util.List;
 
 import com.mappy.loglib.FLogger;
-import com.mappy.widgets.R;
-import com.mappy.widgets.calendar.util.CalendarChangedHook;
-import com.mappy.widgets.calendar.util.Event;
-import com.mappy.widgets.calendar.util.Refresh;
-import com.mappy.widgets.common.PermissionsRequiringActivity;
-import com.mappy.widgets.calendar.util.Day;
-import com.mappy.widgets.calendar.util.Week;
-import com.mappy.widgets.common.Preferences;
-import com.mappy.widgets.common.Resurrector;
+import com.mappy.calendar.R;
+import com.mappy.calendar.util.CalendarChangedHook;
+import com.mappy.calendar.util.Event;
+import com.mappy.calendar.util.Refresh;
+import com.mappy.calendar.common.PermissionsRequiringActivity;
+import com.mappy.calendar.util.Day;
+import com.mappy.calendar.util.Week;
+import com.mappy.calendar.common.Preferences;
+import com.mappy.calendar.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity

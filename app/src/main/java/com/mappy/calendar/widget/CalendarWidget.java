@@ -1,4 +1,4 @@
-package com.mappy.widgets.calendar.widget;
+package com.mappy.calendar.widget;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -13,14 +13,13 @@ import android.provider.CalendarContract;
 import android.view.View;
 import android.widget.RemoteViews;
 
-import com.mappy.widgets.calendar.application.CalendarActivity;
-import com.mappy.widgets.calendar.util.Day;
-import com.mappy.widgets.calendar.util.Event;
-import com.mappy.widgets.calendar.util.Week;
-import com.mappy.widgets.R;
-//import com.mappy.widgets.common.Alarm; // TODO: remove all this once we're happy it's still working
+import com.mappy.calendar.application.CalendarActivity;
+import com.mappy.calendar.util.Day;
+import com.mappy.calendar.util.Event;
+import com.mappy.calendar.util.Week;
+import com.mappy.calendar.R;
 import com.mappy.loglib.FLogger;
-import com.mappy.widgets.common.Preferences;
+import com.mappy.calendar.common.Preferences;
 
 import java.util.Calendar;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package com.mappy.widgets.config;
+package com.mappy.calendar.widget;
 
 import android.Manifest;
 import android.app.Activity;
@@ -9,8 +9,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
-import com.mappy.widgets.calendar.widget.CalendarWidget;    // bad
-import com.mappy.widgets.common.PermissionsRequiringActivity;
+import com.mappy.calendar.widget.CalendarWidget;    // bad
+import com.mappy.calendar.common.PermissionsRequiringActivity;
 
 // thanks: https://developer.android.com/develop/ui/views/appwidgets/configuration#java
 public class ConfigureActivity

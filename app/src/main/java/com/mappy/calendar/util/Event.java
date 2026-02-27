@@ -1,4 +1,4 @@
-package com.mappy.widgets.calendar.util;
+package com.mappy.calendar.util;
 
 // note that an Event has a Start end End
 // so when an event spans multiple days, each Day has a unique Event

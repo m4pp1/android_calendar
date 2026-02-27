@@ -1,6 +1,6 @@
-package com.mappy.widgets.calendar.application;
+package com.mappy.calendar.application;
 
-import static com.mappy.widgets.calendar.widget.CalendarWidget.updateAppWidget;
+import static com.mappy.calendar.widget.CalendarWidget.updateAppWidget;
 
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -20,27 +20,18 @@ import android.provider.CalendarContract;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.CompoundButton;
 import android.widget.ListView;
 import android.widget.Spinner;
-import android.widget.TextView;
 
 import com.mappy.loglib.LogViewActivity;
-import com.mappy.widgets.R;
-import com.mappy.widgets.calendar.widget.CalendarWidget;
-import com.mappy.widgets.common.Preferences;
-
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.mappy.calendar.R;
+import com.mappy.calendar.widget.CalendarWidget;
+import com.mappy.calendar.common.Preferences;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 
 public class PreferencesActivity

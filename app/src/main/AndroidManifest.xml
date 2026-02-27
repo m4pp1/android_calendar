@@ -20,7 +20,7 @@
         android:theme="@style/AppTheme">
 
         <!-- this can be removed to simplify widget debugging -->
-        <activity android:name=".calendar.application.CalendarActivity" android:exported="true">
+        <activity android:name=".application.CalendarActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 
@@ -29,16 +29,16 @@
         </activity>
 
         <!-- we'll use a common config for now, even though that's not a great idea -->
-        <activity android:name=".config.ConfigureActivity" android:exported="true">
+        <activity android:name=".widget.ConfigureActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
 
-        <activity android:name=".calendar.application.PreferencesActivity">
+        <activity android:name=".application.PreferencesActivity">
         </activity>
 
-        <receiver android:name=".calendar.util.CalendarChangedHook" android:exported="true">
+        <receiver android:name=".util.CalendarChangedHook" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.PROVIDER_CHANGED" />
                 <data android:scheme="content" />
@@ -46,7 +46,7 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".calendar.widget.CalendarWidget" android:label="Calendar widget" android:exported="true">
+        <receiver android:name=".widget.CalendarWidget" android:label="Calendar widget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_ENABLED"/>
                 <action android:name="android.appwidget.action.APPWIDGET_DISABLED"/>
