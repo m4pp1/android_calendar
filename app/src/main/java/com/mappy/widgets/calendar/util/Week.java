@@ -303,7 +303,6 @@ public class Week
         class UnscopedEvent
         {
             int firstDay, lastDay;
-            DayEvent event;
         };
 
         // build hashmap
@@ -319,7 +318,6 @@ public class Week
                     UnscopedEvent unscopedEvent = new UnscopedEvent();
                     unscopedEvent.firstDay = dayIndex;
                     unscopedEvent.lastDay = dayIndex;
-                    unscopedEvent.event = event;
                     unscopedEventHashMap.put(event.id, unscopedEvent);
                 }
                 else
@@ -335,6 +333,7 @@ public class Week
         // since this is a hashmap, the iteration order is a little odd
         for(HashMap.Entry<Long, UnscopedEvent> entry : unscopedEventHashMap.entrySet())
         {
+            long eventID = entry.getKey();
             UnscopedEvent unscopedEvent = entry.getValue();
             int firstDay = unscopedEvent.firstDay;
             int lastDay = unscopedEvent.lastDay;
@@ -342,7 +341,7 @@ public class Week
             int rowIndex = FindRowForEvent(firstDay, lastDay);
 
             if (rowIndex != -1)
-                SetRowData(firstDay, lastDay, rowIndex, unscopedEvent.event);
+                SetRowData(firstDay, lastDay, rowIndex, eventID);
         }
     }
 
@@ -365,10 +364,17 @@ public class Week
         return -1;
     }
 
-    private void SetRowData(int firstDay, int lastDay, int row, DayEvent event)
+    private void SetRowData(int firstDay, int lastDay, int row, long eventID)
     {
         for(int day = firstDay; day <= lastDay; ++day)
         {
+            DayEvent event = null;
+
+            Results dayResults = mDayResults[day];
+            for (DayEvent dayEvent : dayResults.dayEvents)
+                if (dayEvent.id == eventID)
+                    event = dayEvent;
+
             mDays[day].mRows[row] = event;
         }
     }
