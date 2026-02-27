@@ -29,7 +29,6 @@
     <!-- preferences -->
 
     <string name="prefs_widget_click_action_heading">Widget click action</string>
-    <string name="prefs_widget_click_action_descr">Action when user clicks on widget</string>
     <string-array name="prefs_widget_click_action_entries">
         <item>Application week view</item>
         <item>Google Calendar</item>
@@ -38,11 +37,10 @@
     <string name="prefs_refresh_heading">Refresh</string>
     <string name="prefs_refresh_ask">Refresh asks for account each time</string>
 
-    <string name="prefs_calendars_heading">Calendars</string>
-    <string name="prefs_calendars_descr">Calendars to use take from</string>
+    <string name="prefs_calendars_heading">Enabled calendars</string>
 
     <string name="prefs_debug_heading">Debug</string>
-    <string name="prefs_debug_descr">Open log viewer</string>
+    <string name="prefs_debug_open_viewer">Open log viewer</string>
 
     <string name="prefs_save">Save</string>
 

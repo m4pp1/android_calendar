@@ -42,18 +42,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/prefs_heading_margin" />
 
-            <TextView
-                android:id="@+id/prefs_detail_widget_click"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_widget_click_action_descr"
-                android:textSize="@dimen/prefs_descr_textsize"
-                android:textStyle="italic" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_descr_margin" />
-
             <Spinner
                 android:id="@+id/prefs_widget_action_spinner"
                 android:layout_width="match_parent"
@@ -110,18 +98,6 @@
                 android:textSize="@dimen/prefs_heading_textsize"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/prefs_detail_calendars"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_calendars_descr"
-                android:textSize="@dimen/prefs_descr_textsize"
-                android:textStyle="italic" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_descr_margin" />
-
             <ListView
                 android:id="@+id/prefs_calendars_list"
                 android:layout_width="match_parent"
@@ -157,7 +133,7 @@
                 android:id="@+id/prefs_button_show_logs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/prefs_debug_descr" />
+                android:text="@string/prefs_debug_open_viewer" />
 
             <Space
                 android:layout_width="match_parent"

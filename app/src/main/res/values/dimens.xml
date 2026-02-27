@@ -35,8 +35,6 @@ http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
 
     <dimen name="prefs_heading_textsize">20sp</dimen>
     <dimen name="prefs_heading_margin">4dp</dimen>
-    <dimen name="prefs_descr_textsize">14sp</dimen>
-    <dimen name="prefs_descr_margin">4dp</dimen>
     <dimen name="prefs_section_margin">10dp</dimen>
 
 </resources>
