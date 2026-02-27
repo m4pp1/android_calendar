@@ -3,6 +3,7 @@ package com.mappy.calendar.util;
 import android.content.ContentUris;
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
@@ -83,10 +84,10 @@ class EventQuery
     // private data
     private long mStart;
     private long mEnd;
-    private Context mContext;
-    private List<String> mDisabledCalendars;
-    private ResultsHandler mResultsHandler;
-    private int mResultsParam;
+    private final Context mContext;
+    private final List<String> mDisabledCalendars;
+    private final ResultsHandler mResultsHandler;
+    private final int mResultsParam;
     CursorLoader mCursorLoader;
 
     private static int GetOffsetMS(Calendar calendar)
@@ -136,6 +137,7 @@ class EventQuery
         // https://github.com/wmcmahan/react-native-calendar-events/commit/b537bec3f132b2609f80f412cc9bf49723cbda32#diff-b395991ef749315b3a7c6c7d25f5933858480d4764cac0d9869fff3c75a4ba54R164
         Uri.Builder uriBuilder;
         boolean QueryByDay = true;
+        //noinspection ConstantConditions
         if (QueryByDay)
         {
             // START_DAY/END_DAY need julian days (BEGIN/END use ms)
@@ -180,7 +182,7 @@ class EventQuery
         mCursorLoader.startLoading();
     }
 
-    public void onLoadComplete(Loader<Cursor> loader, Cursor data)
+    public void onLoadComplete(@NonNull Loader<Cursor> loader, Cursor data)
     {
         FLogger.Log(TAG, "done. data " + ((data != null) ? "ok" : "null") + " @ " + mResultsParam);
 

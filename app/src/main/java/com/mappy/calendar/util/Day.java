@@ -11,11 +11,11 @@ public class Day
     public static final int NumRows = 4;
 
     // set during creation
-    public long mStart;
-    public long mEnd;
-    public String mDOWString;
-    public int mDOW;
-    public int mDOM;
+    public final long mStart;
+    public final long mEnd;
+    public final String mDOWString;
+    public final int mDOW;
+    public final int mDOM;
 
     // set as as Querys complete
     public ArrayList<Event> mEvents = null;
