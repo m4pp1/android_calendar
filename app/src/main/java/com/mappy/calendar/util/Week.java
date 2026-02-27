@@ -31,10 +31,6 @@ public class Week
     private String TAG;
     private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
 
-    //
-    // public interface
-    //
-
     public interface Handler
     {
         void Process(Day[] days, boolean valid);
@@ -59,10 +55,14 @@ public class Week
         return startTime;
     }
 
-    private Context mContext;
-    private Calendar mStart;
-    private List<String> mDisabledCalendars;
-    private Handler mHandler;
+    private final Context mContext;
+    private final Calendar mStart;
+    private final List<String> mDisabledCalendars;
+    private final Handler mHandler;
+    private final Day[] mDays = new Day[NumDays];
+    private final boolean mHasPermissions;
+
+    private int mNumCalendars = 0;
     private boolean mAllValid = true;
 
     public Week(Context context, String logContext, Calendar start, List<String> disabledCalendars, Handler handler)
@@ -225,6 +225,39 @@ public class Week
         }
     }
 
+    private void CreateQuery(Calendar start, Calendar end, EventQuery.ResultsHandler resultsHandler, int resultsParam)
+    {
+        String[] NoPermissionsStrings = { "no", "perms", "config", "the", "widget", "to", "fix" };
+        String[] NoCalendarsStrings =   { "no", "cals",  "add",    "some", "with",  "google", "calendar" };
+
+        String error;
+        if (!mHasPermissions)
+            error = NoPermissionsStrings[resultsParam];
+        else if (mNumCalendars == 0)
+            error = NoCalendarsStrings[resultsParam];
+        else
+        {
+            new EventQuery(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
+            return;
+        }
+
+        // if we've got here, likely we're a widget and the permissions haven't
+        // been accepted through the main app (where it's much simpler to do so,
+        // because it has an activity)
+        // create a garbage event so we have something to show
+        EventQuery.Results results = new EventQuery.Results();
+        long dayLength = 24 * 60 * 60 * 1000;
+        {
+            Event event = new Event();
+            event.mStart = start.getTimeInMillis();
+            event.mEnd = start.getTimeInMillis() + dayLength;
+            event.mID = resultsParam;
+            event.mTitle = error;
+            results.mEvents.add(event);
+        }
+        resultsHandler.ProcessResults(results, resultsParam, false);
+    }
+
     // Query.ResultsHandler callback
     public void ProcessResults(EventQuery.Results results, int resultsParam, boolean valid)
     {
@@ -258,45 +291,8 @@ public class Week
     }
 
     //
-    // private interface
+    // rows population
     //
-
-    private Day[] mDays = new Day[NumDays];
-    int mNumCalendars = 0;
-    boolean mHasPermissions;
-
-    String[] NoPermissionsStrings = { "no", "perms", "config", "the", "widget", "to", "fix" };
-    String[] NoCalendarsStrings =   { "no", "cals",  "add",    "some", "with",  "google", "calendar" };
-
-    private void CreateQuery(Calendar start, Calendar end, EventQuery.ResultsHandler resultsHandler, int resultsParam)
-    {
-        String error;
-        if (!mHasPermissions)
-            error = NoPermissionsStrings[resultsParam];
-        else if (mNumCalendars == 0)
-            error = NoCalendarsStrings[resultsParam];
-        else
-        {
-            new EventQuery(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
-            return;
-        }
-
-        // if we've got here, likely we're a widget and the permissions haven't
-        // been accepted through the main app (where it's much simpler to do so,
-        // because it has an activity)
-        // create a garbage event so we have something to show
-        EventQuery.Results results = new EventQuery.Results();
-        long dayLength = 24 * 60 * 60 * 1000;
-        {
-            Event event = new Event();
-            event.mStart = start.getTimeInMillis();
-            event.mEnd = start.getTimeInMillis() + dayLength;
-            event.mID = resultsParam;
-            event.mTitle = error;
-            results.mEvents.add(event);
-        }
-        resultsHandler.ProcessResults(results, resultsParam, false);
-    }
 
     private static class DayRange
     {
