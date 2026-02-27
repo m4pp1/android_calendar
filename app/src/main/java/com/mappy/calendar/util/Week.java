@@ -217,7 +217,7 @@ public class Week
                 start.get(Calendar.DAY_OF_MONTH));
             mDays[dayIndex] = day;
 
-            CreateQuery(start, end, this, dayIndex);
+            CreateQuery(start, end, dayIndex);
 
             // see comment by end.add() at the start of the function
             start.add(Calendar.DATE, 1);
@@ -225,7 +225,7 @@ public class Week
         }
     }
 
-    private void CreateQuery(Calendar start, Calendar end, EventQuery.ResultsHandler resultsHandler, int resultsParam)
+    private void CreateQuery(Calendar start, Calendar end, int resultsParam)
     {
         String[] NoPermissionsStrings = { "no", "perms", "config", "the", "widget", "to", "fix" };
         String[] NoCalendarsStrings =   { "no", "cals",  "add",    "some", "with",  "google", "calendar" };
@@ -237,6 +237,7 @@ public class Week
             error = NoCalendarsStrings[resultsParam];
         else
         {
+            // will call back this.ProcessResults
             new EventQuery(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
             return;
         }
@@ -255,7 +256,7 @@ public class Week
             event.mTitle = error;
             results.mEvents.add(event);
         }
-        resultsHandler.ProcessResults(results, resultsParam, false);
+        ProcessResults(results, resultsParam, false);
     }
 
     // Query.ResultsHandler callback
