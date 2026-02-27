@@ -18,10 +18,10 @@ public class Day
     public int mDOM;
 
     // set as as Querys complete
-    public ArrayList<DayEvent> mEvents = null;
+    public ArrayList<Event> mEvents = null;
 
     // set once we have a full Week
-    public DayEvent[] mRows;
+    public Event[] mRows;
 
     Day(long start, long end, String dowString, int dow, int dom)
     {
@@ -35,6 +35,6 @@ public class Day
 
     void ClearRows()
     {
-        mRows = new DayEvent[NumRows];
+        mRows = new Event[NumRows];
     }
 }

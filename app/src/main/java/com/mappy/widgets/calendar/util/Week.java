@@ -233,7 +233,7 @@ public class Week
         assert(dayIndex < NumDays);
 
         assert(mDays[dayIndex].mEvents == null);
-        mDays[dayIndex].mEvents = results.mDayEvents;
+        mDays[dayIndex].mEvents = results.mEvents;
 
         // any invalid data clears the flag
         if (!valid)
@@ -287,12 +287,12 @@ public class Week
         Query.Results results = new Query.Results();
         long dayLength = 24 * 60 * 60 * 1000;
         {
-            DayEvent event = new DayEvent();
+            Event event = new Event();
             event.mStart = start.getTimeInMillis();
             event.mEnd = start.getTimeInMillis() + dayLength;
             event.mID = resultsParam;
             event.mTitle = error;
-            results.mDayEvents.add(event);
+            results.mEvents.add(event);
         }
         resultsHandler.ProcessResults(results, resultsParam, false);
     }
@@ -321,8 +321,8 @@ public class Week
 
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
-            ArrayList<DayEvent> dayEvents = mDays[dayIndex].mEvents;
-            for(DayEvent event : dayEvents)
+            ArrayList<Event> events = mDays[dayIndex].mEvents;
+            for(Event event : events)
             {
                 if (!eventIDToDayRange.containsKey(event.mID))
                 {
@@ -370,10 +370,10 @@ public class Week
     {
         for(int day = range.mFirst; day <= range.mLast; ++day)
         {
-            DayEvent event = null;
+            Event event = null;
 
-            ArrayList<DayEvent> dayEvents = mDays[day].mEvents;
-            for (DayEvent dayEvent : dayEvents)
+            ArrayList<Event> events = mDays[day].mEvents;
+            for (Event dayEvent : events)
                 if (dayEvent.mID == eventID)
                     event = dayEvent;
 

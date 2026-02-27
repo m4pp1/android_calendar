@@ -46,7 +46,7 @@ class Query
 
     public static class Results
     {
-        public ArrayList<DayEvent> mDayEvents = new ArrayList<>();
+        public ArrayList<Event> mEvents = new ArrayList<>();
     }
 
     public interface ResultsHandler
@@ -207,7 +207,7 @@ class Query
                 String endString = data.getString(4); // beware 'inclusive' end dates
 
                 // Do something with the values...
-                DayEvent event = new DayEvent();
+                Event event = new Event();
                 event.mID = eventId;
                 event.mStart = Long.parseLong(startString);
                 event.mEnd = Long.parseLong(endString);
@@ -218,7 +218,7 @@ class Query
                 if (QueryDebug)
                     Log.d(TAG, "- " + dateify(event.mStart) + ".." + dateify(event.mEnd) + " " + title + " color:" + eventColor + " allDay:" + event.mAllDay);
 
-                results.mDayEvents.add(event);
+                results.mEvents.add(event);
             }
         }
 

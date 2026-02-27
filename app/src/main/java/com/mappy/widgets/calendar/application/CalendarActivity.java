@@ -37,7 +37,7 @@ import java.util.List;
 import com.mappy.loglib.FLogger;
 import com.mappy.widgets.R;
 import com.mappy.widgets.calendar.util.CalendarChangedHook;
-import com.mappy.widgets.calendar.util.DayEvent;
+import com.mappy.widgets.calendar.util.Event;
 import com.mappy.widgets.calendar.util.Refresh;
 import com.mappy.widgets.common.PermissionsRequiringActivity;
 import com.mappy.widgets.calendar.util.Day;
@@ -289,7 +289,7 @@ public class CalendarActivity
         ArrayList<Day> activityDays = new ArrayList<>(Arrays.asList(days));
         for(Day day : activityDays)
         {
-            Collections.sort(day.mEvents, (DayEvent a, DayEvent b) ->
+            Collections.sort(day.mEvents, (Event a, Event b) ->
                 {
                     if (a.mStart < b.mStart)
                         return -1;
@@ -439,7 +439,7 @@ public class CalendarActivity
         CachedDay[] mCachedDays = new CachedDay[7];
     }
 
-    class DayAdapter extends ArrayAdapter<DayEvent> implements AdapterView.OnItemClickListener
+    class DayAdapter extends ArrayAdapter<Event> implements AdapterView.OnItemClickListener
     {
         public DayAdapter(@NonNull Context context, int resource, ListView listView, Day day, ColorStateList colorStateList)
         {
@@ -453,7 +453,7 @@ public class CalendarActivity
         public View getView(int position, View view, ViewGroup parent)
         {
             View eventView = getLayoutInflater().inflate(R.layout.act_week_day_event, parent, false);
-            DayEvent event = getItem(position);
+            Event event = getItem(position);
 
             LinearLayout container = eventView.findViewById(R.id.act_event_container);
             container.setBackgroundTintList(mColorStateList);
@@ -498,7 +498,7 @@ public class CalendarActivity
         @Override
         public void onItemClick(AdapterView<?> adapterView, View view, int position, long id)
         {
-            DayEvent event = getItem(position);
+            Event event = getItem(position);
             Log.d(TAG, "click: " + event.mTitle);
 
             // https://developer.android.com/identity/providers/calendar-provider#intent-view

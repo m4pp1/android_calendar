@@ -15,7 +15,7 @@ import android.widget.RemoteViews;
 
 import com.mappy.widgets.calendar.application.CalendarActivity;
 import com.mappy.widgets.calendar.util.Day;
-import com.mappy.widgets.calendar.util.DayEvent;
+import com.mappy.widgets.calendar.util.Event;
 import com.mappy.widgets.calendar.util.Week;
 import com.mappy.widgets.R;
 //import com.mappy.widgets.common.Alarm; // TODO: remove all this once we're happy it's still working
@@ -172,7 +172,7 @@ public class CalendarWidget
 
                     for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
                     {
-                        DayEvent event =  day.mRows[rowIndex];
+                        Event event =  day.mRows[rowIndex];
                         String text = (event != null) ? event.mTitle : "";
                         int visiblity = (event != null) ? View.VISIBLE : View.INVISIBLE;
 
