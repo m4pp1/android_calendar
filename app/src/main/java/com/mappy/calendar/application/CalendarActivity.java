@@ -10,6 +10,7 @@ import android.provider.CalendarContract;
 import android.os.Bundle;
 
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -45,9 +46,14 @@ import com.mappy.calendar.util.Week;
 import com.mappy.calendar.common.Preferences;
 import com.mappy.calendar.common.Resurrector;
 
+interface EventClickedHandler
+{
+    void OnEventClicked(Event event);
+}
+
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback
+    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, EventClickedHandler
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -300,7 +306,7 @@ public class CalendarActivity
 
         // set list adapter
         ListView daysList = findViewById(R.id.act_week_days);
-        daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, daysList, activityDays));
+        daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
 
         // force a widget update, for cases where we've manually refreshed in the activity,
         // got results, and we'd like to see that reflected on the widget immediately
@@ -319,35 +325,63 @@ public class CalendarActivity
         R.color.colorDow6,
     };
 
-    class WeekAdapter extends ArrayAdapter<Day>
+    static class WeekAdapter extends ArrayAdapter<Day>
     {
-        public WeekAdapter(@NonNull Context context, int resource, ListView listView, ArrayList<Day> days)
+        static class ViewHolder
+        {
+            ViewHolder(View parent)
+            {
+                mBubble = parent.findViewById(R.id.act_day_bubble);
+                mDowText = parent.findViewById(R.id.act_day_dow);
+                mDomText = parent.findViewById(R.id.act_day_dom);
+                mEventsList = parent.findViewById(R.id.act_day_events);
+            }
+
+            public LinearLayout mBubble;
+            public TextView     mDowText;
+            public TextView     mDomText;
+            public ListView     mEventsList;
+        }
+
+        public WeekAdapter(@NonNull Context context, int resource, EventClickedHandler eventClickedHandler, LayoutInflater inflater, ListView listView, ArrayList<Day> days)
         {
             super(context, resource, days);
+            mEventClickedHandler = eventClickedHandler;
+            mLayoutInflater = inflater;
             mDayListView = listView;
         }
 
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            View dayView = getLayoutInflater().inflate(R.layout.act_week_day, parent, false);
             Day day = getItem(position);
 
-            ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), ColorIDs[day.mDOW]);
-            LinearLayout bubble = dayView.findViewById(R.id.act_day_bubble);
-            bubble.setBackgroundTintList(colorStateList);
+            ViewHolder holder;
+            if (view == null)
+            {
+                view = mLayoutInflater.inflate(R.layout.act_week_day, parent, false);
 
-            TextView dowText = dayView.findViewById(R.id.act_day_dow);
-            dowText.setText(day.mDOWString);
+                holder = new ViewHolder(view);
+                view.setTag(holder);
 
-            TextView domText = dayView.findViewById(R.id.act_day_dom);
+                ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), ColorIDs[day.mDOW]);
+                holder.mBubble.setBackgroundTintList(colorStateList);
+                holder.mEventsList.setAdapter(new DayAdapter(
+                        getContext(),
+                        R.layout.act_week_day_event,
+                        mEventClickedHandler, mLayoutInflater,
+                        holder.mEventsList, day, colorStateList));
+            }
+            else
+                holder = (ViewHolder)view.getTag();
+
+            holder.mDowText.setText(day.mDOWString);
+
             String domString = Integer.toString(day.mDOM);
-            domText.setText(domString);
-
-            ListView eventsList = dayView.findViewById(R.id.act_day_events);
-            eventsList.setAdapter(new DayAdapter(getContext(), R.layout.act_week_day_event, eventsList, day, colorStateList));
+            holder.mDomText.setText(domString);
 
             // queue for when we have children
+            ListView eventsList = holder.mEventsList;
             eventsList.post(new Runnable()
             {
                 @Override
@@ -365,9 +399,9 @@ public class CalendarActivity
 
                     // store it
                     CachedDay cachedDay = new CachedDay();
-                    cachedDay.mBubble = bubble;
+                    cachedDay.mBubble = holder.mBubble;
                     cachedDay.mEventsListView = eventsList;
-                    cachedDay.mHeight = Math.max(bubble.getHeight(), totalHeight);
+                    cachedDay.mHeight = Math.max(holder.mBubble.getHeight(), totalHeight);
                     mCachedDays[position] = cachedDay;
 
                     // call main class
@@ -375,7 +409,7 @@ public class CalendarActivity
                 }
             });
 
-            return dayView;
+            return view;
         }
 
         void Resize()
@@ -426,7 +460,7 @@ public class CalendarActivity
             }
         }
 
-        class CachedDay
+        static class CachedDay
         {
             int mHeight;
             LinearLayout mBubble;
@@ -435,15 +469,21 @@ public class CalendarActivity
             boolean mExpand;
         };
 
-        ListView mDayListView;
+        final LayoutInflater mLayoutInflater;
+        final EventClickedHandler mEventClickedHandler;
+        final ListView mDayListView;
         CachedDay[] mCachedDays = new CachedDay[7];
     }
 
-    class DayAdapter extends ArrayAdapter<Event> implements AdapterView.OnItemClickListener
+    static class DayAdapter extends ArrayAdapter<Event> implements AdapterView.OnItemClickListener
     {
-        public DayAdapter(@NonNull Context context, int resource, ListView listView, Day day, ColorStateList colorStateList)
+        public DayAdapter(@NonNull Context context, int resource, EventClickedHandler eventClickedHandler, LayoutInflater inflater, ListView listView, Day day, ColorStateList colorStateList)
         {
             super(context, resource, day.mEvents);
+
+            mEventClickedHandler = eventClickedHandler;
+            mLayoutInflater = inflater;
+
             mDay = day;
             mColorStateList = colorStateList;
             listView.setOnItemClickListener(this);
@@ -452,7 +492,7 @@ public class CalendarActivity
         @Override
         public View getView(int position, View view, ViewGroup parent)
         {
-            View eventView = getLayoutInflater().inflate(R.layout.act_week_day_event, parent, false);
+            View eventView = mLayoutInflater.inflate(R.layout.act_week_day_event, parent, false);
             Event event = getItem(position);
 
             LinearLayout container = eventView.findViewById(R.id.act_event_container);
@@ -483,11 +523,11 @@ public class CalendarActivity
             rowText.setText(event.mTitle);
 
             // clunky mechanism of setting width to theoretical 'worst case'
-            String text = getResources().getString(R.string.act_all_day);
+            String text = getContext().getResources().getString(R.string.act_all_day);
             android.graphics.Paint paint = timeText.getPaint();
             int widthPixels = Math.round(paint.measureText(text));
             ViewGroup.LayoutParams layoutParams = timeText.getLayoutParams();
-            layoutParams.width = (int) (widthPixels);
+            layoutParams.width = (int)(widthPixels);
             timeText.setLayoutParams(layoutParams);
 
             return eventView;
@@ -499,16 +539,12 @@ public class CalendarActivity
         public void onItemClick(AdapterView<?> adapterView, View view, int position, long id)
         {
             Event event = getItem(position);
-            Log.d(TAG, "click: " + event.mTitle);
-
-            // https://developer.android.com/identity/providers/calendar-provider#intent-view
-            Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.mID);
-            Intent intent = new Intent(Intent.ACTION_VIEW)
-                    .setData(uri);
-            startActivityForResult(intent, ACTIVITY_RESULT_CLICK_EVENT);
+            mEventClickedHandler.OnEventClicked(event);
         }
 
-        Day mDay;
+        final LayoutInflater mLayoutInflater;
+        final EventClickedHandler mEventClickedHandler;
+        final Day mDay;
     }
 
     private void LaunchCalendar()
@@ -524,6 +560,18 @@ public class CalendarActivity
         Intent intent = new Intent(Intent.ACTION_VIEW)
                 .setData(builder.build());
         startActivityForResult(intent, ACTIVITY_RESULT_OPEN_CALENDAR);
+    }
+
+    @Override
+    public void OnEventClicked(Event event)
+    {
+        Log.d(TAG, "click: " + event.mTitle);
+
+        // https://developer.android.com/identity/providers/calendar-provider#intent-view
+        Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.mID);
+        Intent intent = new Intent(Intent.ACTION_VIEW)
+                .setData(uri);
+        startActivityForResult(intent, ACTIVITY_RESULT_CLICK_EVENT);
     }
 
     @Override
