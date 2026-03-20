@@ -380,56 +380,59 @@ public class CalendarActivity
 
         void Resize()
         {
+            // have we visited all items (and they were all visible)
+            for(CachedDay cachedDay : mCachedDays)
+                if (cachedDay == null)
+                    return;
+
+            // calculate available area (ie. discarding space used by dividers)
             int windowHeight = mDayListView.getHeight();
             windowHeight -= mDayListView.getDividerHeight() * (mDayListView.getChildCount() - 1);
 
+            // boost threshold
             int minBoostHeight = windowHeight / mDayListView.getChildCount();
-
-            // have we visited all items (and they were all visible)
-            boolean canExpand = true;
-            for(CachedDay cachedDay : mCachedDays)
-                if (cachedDay == null)
-                    canExpand = false;
 
             // how many need expanding, how much area is off-limits
             int numToExpand = 0;
             int unboostableArea = 0;
             for(CachedDay cachedDay : mCachedDays)
-                if (cachedDay != null)
-                    if (cachedDay.mHeight < minBoostHeight)
-                        numToExpand++;
-                    else
-                        unboostableArea += cachedDay.mHeight;
+            {
+                cachedDay.mExpand = (cachedDay.mHeight < minBoostHeight);
+                if (cachedDay.mExpand)
+                    numToExpand++;
+                else
+                    unboostableArea += cachedDay.mHeight;
+            }
 
             // calculate a size for any items which should be boosted
+            boolean willExpand = (numToExpand > 0);
             int totalBoostableArea = windowHeight - unboostableArea;
-            int boostedHeight = 0;
-            if (numToExpand > 0)
-                boostedHeight = totalBoostableArea / numToExpand;
+            int boostedHeight = totalBoostableArea / numToExpand;
 
             // apply boost
             for(CachedDay cachedDay : mCachedDays)
             {
-                if (cachedDay != null)
-                {
-                    ListView eventsList = cachedDay.mEventsListView;
-                    int totalHeight = cachedDay.mHeight;
-                    if (boostedHeight > 0 && cachedDay.mHeight < minBoostHeight)
-                        totalHeight = boostedHeight;
+                ListView eventsList = cachedDay.mEventsListView;
+                int totalHeight;
+                if (willExpand && cachedDay.mExpand)
+                    totalHeight = boostedHeight;
+                else
+                    totalHeight = cachedDay.mHeight;
 
-                    ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
-                    layoutParams.height = totalHeight;
-                    //Log.d(TAG, "count:" + eventsList.getChildCount() + " totalHeight:" + totalHeight + " bubbleHeight:" + bubble.getHeight() + " -> " + layoutParams.height);
-                    eventsList.setLayoutParams(layoutParams);
-                }
+                //Log.d(TAG, "count:" + eventsList.getChildCount() + " bubbleHeight:" + cachedDay.mBubble.getHeight() + " -> " + totalHeight);
+                ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
+                layoutParams.height = totalHeight;
+                eventsList.setLayoutParams(layoutParams);
             }
         }
 
         class CachedDay
         {
-            int mHeight = 0;
+            int mHeight;
             LinearLayout mBubble;
             ListView mEventsListView;
+
+            boolean mExpand;
         };
 
         ListView mDayListView;
