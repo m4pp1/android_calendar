@@ -408,6 +408,7 @@ public class CalendarActivity
 
             // calculate minimum usable dayHeight[]
             int[] dayHeight = new int[MaxHolders];
+            int allDaysHeight = 0;
             for(int i = 0; i < MaxHolders; ++i)
             {
                 ViewHolder holder = mHolders[i];
@@ -424,37 +425,48 @@ public class CalendarActivity
                     // when text is wrapped onto other lines
                     View child = eventsList.getChildAt(0);
                     totalHeight = eventsList.getCount() * child.getHeight();
-                    totalHeight += + (eventsList.getCount() - 1) * dividerHeight;
+                    totalHeight += (eventsList.getCount() - 1) * dividerHeight;
                 }
 
                 // store it
                 dayHeight[i] = Math.max(holder.mBubble.getHeight(), totalHeight);
+
+                allDaysHeight += dayHeight[i];
             }
+            allDaysHeight += (MaxHolders - 1) * mDayListView.getDividerHeight();
+
+            boolean[] canExpand = new boolean[MaxHolders];
+            boolean willExpand = false;
+            int boostedHeight = 0;
 
             // calculate available area (ie. discarding space used by dividers)
             int windowHeight = mDayListView.getHeight();
             windowHeight -= mDayListView.getDividerHeight() * (mDayListView.getChildCount() - 1);
 
-            // calculate boost threshold
-            int minBoostHeight = windowHeight / mDayListView.getChildCount();
-
-            // how many need expanding, how much area is off-limits
-            boolean[] canExpand = new boolean[MaxHolders];
-            int numToExpand = 0;
-            int unboostableArea = 0;
-            for(int i = 0; i < MaxHolders; ++i)
+            if (allDaysHeight <= windowHeight)
             {
-                canExpand[i] = (dayHeight[i] < minBoostHeight);
-                if (canExpand[i])
-                    numToExpand++;
-                else
-                    unboostableArea += dayHeight[i];
-            }
+                // calculate boost threshold
+                int minBoostHeight = windowHeight / mDayListView.getChildCount();
 
-            // calculate a size for any items which should be boosted
-            boolean willExpand = (numToExpand > 0);
-            int totalBoostableArea = windowHeight - unboostableArea;
-            int boostedHeight = totalBoostableArea / numToExpand;
+                // how many need expanding, how much area is off-limits
+                canExpand = new boolean[MaxHolders];
+
+                int numToExpand = 0;
+                int unboostableArea = 0;
+                for (int i = 0; i < MaxHolders; ++i) {
+                    canExpand[i] = (dayHeight[i] < minBoostHeight);
+                    if (canExpand[i])
+                        numToExpand++;
+                    else
+                        unboostableArea += dayHeight[i];
+                }
+
+                // calculate a size for any items which should be boosted
+                willExpand = (numToExpand > 0);
+
+                int totalBoostableArea = windowHeight - unboostableArea;
+                boostedHeight = totalBoostableArea / numToExpand;
+            }
 
             // apply boost
             for(int i = 0; i < MaxHolders; ++i)
