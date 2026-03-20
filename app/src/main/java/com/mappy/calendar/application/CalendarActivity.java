@@ -387,24 +387,8 @@ public class CalendarActivity
                 @Override
                 public void run()
                 {
-                    // calculate height of all events for this day
-                    int dividerHeight = eventsList.getDividerHeight();
-                    int totalHeight = 0;
-                    if (eventsList.getChildCount() > 0)
-                    {
-                        View child = eventsList.getChildAt(0);
-                        totalHeight = eventsList.getCount() * child.getHeight();
-                        totalHeight += + (eventsList.getCount() - 1) * dividerHeight;
-                    }
+                    mHolders[position] = holder;
 
-                    // store it
-                    CachedDay cachedDay = new CachedDay();
-                    cachedDay.mBubble = holder.mBubble;
-                    cachedDay.mEventsListView = eventsList;
-                    cachedDay.mHeight = Math.max(holder.mBubble.getHeight(), totalHeight);
-                    mCachedDays[position] = cachedDay;
-
-                    // call main class
                     Resize();
                 }
             });
@@ -412,30 +396,55 @@ public class CalendarActivity
             return view;
         }
 
+        // the fitting algorithm here isn't perfect by any means, but it's acceptable.
+        // i'd prefer something like this https://www.youtube.com/watch?v=by9lQvpvMIc&t=1602s
+        // but i have a feeling android's constraint layout should do this and i'm missing something
         void Resize()
         {
             // have we visited all items (and they were all visible)
-            for(CachedDay cachedDay : mCachedDays)
-                if (cachedDay == null)
+            for(ViewHolder holder : mHolders)
+                if (holder == null)
                     return;
+
+            // calculate minimum usable dayHeight[]
+            int[] dayHeight = new int[MaxHolders];
+            for(int i = 0; i < MaxHolders; ++i)
+            {
+                ViewHolder holder = mHolders[i];
+
+                // calculate height of all events for this day
+                ListView eventsList = holder.mEventsList;
+                int dividerHeight = eventsList.getDividerHeight();
+                int totalHeight = 0;
+                if (eventsList.getChildCount() > 0)
+                {
+                    View child = eventsList.getChildAt(0);
+                    totalHeight = eventsList.getCount() * child.getHeight();
+                    totalHeight += + (eventsList.getCount() - 1) * dividerHeight;
+                }
+
+                // store it
+                dayHeight[i] = Math.max(holder.mBubble.getHeight(), totalHeight);
+            }
 
             // calculate available area (ie. discarding space used by dividers)
             int windowHeight = mDayListView.getHeight();
             windowHeight -= mDayListView.getDividerHeight() * (mDayListView.getChildCount() - 1);
 
-            // boost threshold
+            // calculate boost threshold
             int minBoostHeight = windowHeight / mDayListView.getChildCount();
 
             // how many need expanding, how much area is off-limits
+            boolean[] canExpand = new boolean[MaxHolders];
             int numToExpand = 0;
             int unboostableArea = 0;
-            for(CachedDay cachedDay : mCachedDays)
+            for(int i = 0; i < MaxHolders; ++i)
             {
-                cachedDay.mExpand = (cachedDay.mHeight < minBoostHeight);
-                if (cachedDay.mExpand)
+                canExpand[i] = (dayHeight[i] < minBoostHeight);
+                if (canExpand[i])
                     numToExpand++;
                 else
-                    unboostableArea += cachedDay.mHeight;
+                    unboostableArea += dayHeight[i];
             }
 
             // calculate a size for any items which should be boosted
@@ -444,14 +453,16 @@ public class CalendarActivity
             int boostedHeight = totalBoostableArea / numToExpand;
 
             // apply boost
-            for(CachedDay cachedDay : mCachedDays)
+            for(int i = 0; i < MaxHolders; ++i)
             {
-                ListView eventsList = cachedDay.mEventsListView;
+                ViewHolder holder = mHolders[i];
+
+                ListView eventsList = holder.mEventsList;
                 int totalHeight;
-                if (willExpand && cachedDay.mExpand)
+                if (willExpand && canExpand[i])
                     totalHeight = boostedHeight;
                 else
-                    totalHeight = cachedDay.mHeight;
+                    totalHeight = dayHeight[i];
 
                 //Log.d(TAG, "count:" + eventsList.getChildCount() + " bubbleHeight:" + cachedDay.mBubble.getHeight() + " -> " + totalHeight);
                 ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
@@ -460,19 +471,12 @@ public class CalendarActivity
             }
         }
 
-        static class CachedDay
-        {
-            int mHeight;
-            LinearLayout mBubble;
-            ListView mEventsListView;
-
-            boolean mExpand;
-        };
-
         final LayoutInflater mLayoutInflater;
         final EventClickedHandler mEventClickedHandler;
         final ListView mDayListView;
-        CachedDay[] mCachedDays = new CachedDay[7];
+
+        final int MaxHolders = 7;
+        ViewHolder[] mHolders = new ViewHolder[MaxHolders];
     }
 
     static class DayAdapter extends ArrayAdapter<Event> implements AdapterView.OnItemClickListener
@@ -533,8 +537,6 @@ public class CalendarActivity
             return eventView;
         }
 
-        ColorStateList mColorStateList;
-
         @Override
         public void onItemClick(AdapterView<?> adapterView, View view, int position, long id)
         {
@@ -545,6 +547,7 @@ public class CalendarActivity
         final LayoutInflater mLayoutInflater;
         final EventClickedHandler mEventClickedHandler;
         final Day mDay;
+        final ColorStateList mColorStateList;
     }
 
     private void LaunchCalendar()
