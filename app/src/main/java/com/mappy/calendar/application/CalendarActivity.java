@@ -287,16 +287,13 @@ public class CalendarActivity
     {
         // cruft to workaround existing use of static lists
         ArrayList<Day> activityDays = new ArrayList<>(Arrays.asList(days));
+
+        // sort each day's events by start time
         for(Day day : activityDays)
         {
             Collections.sort(day.mEvents, (Event a, Event b) ->
                 {
-                    if (a.mStart < b.mStart)
-                        return -1;
-                    else if (a.mStart > b.mStart)
-                        return 1;
-                    else
-                        return 0;
+                    return Long.compare(a.mStart, b.mStart);
                 }
             );
         }
