@@ -3,6 +3,8 @@ package com.mappy.calendar.util;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -321,6 +323,7 @@ public class Week
         }
     }
 
+    @SuppressWarnings("ConstantConditions")
     private void FillRows()
     {
         // build hashmap
@@ -344,12 +347,23 @@ public class Week
             }
         }
 
+        // hashmap was convenient for collecting data, but is unsorted
+        // so move it back into something ordered
+        ArrayList<Long> orderedKeys = new ArrayList<>(eventIDToDayRange.keySet());
+        Collections.sort(orderedKeys, new Comparator<Long>() {
+            @Override
+            public int compare(Long lhs, Long rhs)
+            {
+                return Long.compare(
+                    eventIDToDayRange.get(lhs).mFirst,
+                    eventIDToDayRange.get(rhs).mFirst);
+            }
+        });
+
         // iterate hashmap, populating mDays[].mRows[]
-        // since this is a hashmap, the iteration order is a little odd
-        for(HashMap.Entry<Long, DayRange> entry : eventIDToDayRange.entrySet())
+        for(Long eventID : orderedKeys)
         {
-            long eventID = entry.getKey();
-            DayRange dayRange = entry.getValue();
+            DayRange dayRange = eventIDToDayRange.get(eventID);
 
             int rowIndex = FindFreeRowForEvent(dayRange);
             if (rowIndex != -1)
