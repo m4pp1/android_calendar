@@ -418,6 +418,10 @@ public class CalendarActivity
                 int totalHeight = 0;
                 if (eventsList.getChildCount() > 0)
                 {
+                    // read the height of the first line and multiply, as the first very likely to be valid.
+                    // subsequent lines may be cropped, so we can't guarantee we can read their height.
+                    // note i've set android:maxLines=1 on our TextView as otherwise the maths would break
+                    // when text is wrapped onto other lines
                     View child = eventsList.getChildAt(0);
                     totalHeight = eventsList.getCount() * child.getHeight();
                     totalHeight += + (eventsList.getCount() - 1) * dividerHeight;

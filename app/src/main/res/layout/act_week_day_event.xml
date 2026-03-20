@@ -26,6 +26,7 @@
         android:id="@+id/act_event_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:maxLines="1"
         android:text="dummy event"
         android:textSize="@dimen/act_text_size" />
 </LinearLayout>
