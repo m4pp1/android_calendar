@@ -36,4 +36,4 @@ google-services.json
 *.hprof
 
 # mappy
-*.bat
+#*.bat
