@@ -3,6 +3,7 @@ mappy's calendar widget
 status
 * really just made for my own use as a hobby project
 * code is messy. support not guaranteed
+* i haven't decided on a licensing model, so uh.. be cool (mail me)
 
 intent
 * simple calendar widget: show the coming week and its events in a minimal space
