@@ -199,12 +199,12 @@ public class CalendarActivity
     // PermissionsRequiringActivity.Callback
     public void OnResult(String[] permissions, boolean success)
     {
-        if (permissions == readCalendarPermissions)
+        if (Arrays.equals(permissions, readCalendarPermissions))
         {
             // note: ignore 'success' and just run anyway
             LetsGo();
         }
-        else if (permissions[0].equals(readAccountsPermissions[0])) // comparing the array didn't work, this does FOR NOW
+        else if (Arrays.equals(permissions, readAccountsPermissions))
         {
             if (success)
                 ReadAccountsPermissionAcquired();

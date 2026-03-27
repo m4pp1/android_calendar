@@ -140,6 +140,19 @@ public class Week
         StartWeekQuery();
     }
 
+    class QueueDay
+    {
+        QueueDay(Calendar start, Calendar end, int dayIndex)
+        {
+            mStart = (Calendar)start.clone();
+            mEnd = (Calendar)end.clone();
+            mDayIndex = dayIndex;
+        }
+        Calendar mStart;
+        Calendar mEnd;
+        int mDayIndex;
+    };
+
     void StartWeekQuery()
     {
         FLogger.Log(TAG, "resu init");
@@ -161,6 +174,8 @@ public class Week
         Calendar end = (Calendar)start.clone();
         end.add(Calendar.DATE, 1);
         //end.add(Calendar.MILLISECOND, -1);
+
+        ArrayList<QueueDay> queueDays = new ArrayList<>();
 
         for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
         {
@@ -217,14 +232,19 @@ public class Week
                 dayFormat.format(start.getTime()),
                 dow,
                 start.get(Calendar.DAY_OF_MONTH));
-            mDays[dayIndex] = day;
 
-            CreateQuery(start, end, dayIndex);
+            mDays[dayIndex] = day;
+            queueDays.add(new QueueDay(start, end, dayIndex));
 
             // see comment by end.add() at the start of the function
             start.add(Calendar.DATE, 1);
             end.add(Calendar.DATE, 1);
         }
+
+        // defer CreateQuery() call until all mDays[] have been populated.
+        // if it fails, it calls ProcessQuery() which would deref uninitialized entries
+        for (QueueDay queueDay : queueDays)
+            CreateQuery(queueDay.mStart, queueDay.mEnd, queueDay.mDayIndex);
     }
 
     private void CreateQuery(Calendar start, Calendar end, int resultsParam)
