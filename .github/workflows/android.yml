@@ -38,16 +38,15 @@ jobs:
     # i've removed sdk.dir as it didn't seem necessary
     # i'm also hardcoding keystore name rather than storing it in a secret, to try and make debugging the 'not found' error simpler
     # writing keystore to a specific directory from: https://proandroiddev.com/how-to-securely-build-and-sign-your-android-app-with-github-actions-ad5323452ce
-    - name: Decode Keystore
+    - name: Decode Keystore and create keystore.properties
       run: |
+        # decode to a known path
         TMP_KEYSTORE_FILE_PATH="${RUNNER_TEMP}"/keystore
         mkdir ${TMP_KEYSTORE_FILE_PATH}
         echo "${{ secrets.BASE64_KEYSTORE }}" | base64 --decode > "${TMP_KEYSTORE_FILE_PATH}"/keystore.jks
         # debug:
         hexdump -C "${TMP_KEYSTORE_FILE_PATH}"/keystore.jks
-
-    - name: Create local.properties
-      run: |
+        # create
         echo "storeFile=${TMP_KEYSTORE_FILE_PATH}/keystore.jks" >> keystore.properties
         echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> keystore.properties
         echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> keystore.properties
