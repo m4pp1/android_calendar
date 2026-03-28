@@ -15,7 +15,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     # moved if from create release up to here
-    if: startsWith(github.ref, 'refs/tags/')
+    #if: startsWith(github.ref, 'refs/tags/') # crazy test: remove the filter, what will the release be called
 
     # https://stackoverflow.com/questions/65077036/how-to-checkout-submodule-in-github-action
     # checkout main module using stock rule
