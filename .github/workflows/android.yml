@@ -12,10 +12,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: checkout submodules
+    - name: checkout this
       uses: actions/checkout@v4
+    
+    - name: checkout loglib
+      uses: actions/checkout@v3
       with:
-        submodules: recursive
+        repository: m4pp1/loglib
+        path: loglib
         token: ${{ secrets.LOGLIB_PAT }}
 
     - name: set up JDK 11
