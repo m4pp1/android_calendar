@@ -1,17 +1,9 @@
 name: Android CI
 
 on:
-  # trigger: build every commit
-  #push:
-  #  branches: [ "master" ]
-  #pull_request:
-  #  branches: [ "master" ]
-  
-  # trigger: build on version tag added, see https://notes.kodekloud.com/docs/GitHub-Actions-Certification/Custom-Actions/Create-GitHub-release-using-GitHub-Actions/page
   push:
     tags:
-      #- "v*.*.*"
-      - "*"
+      - '*'
 
 # releases needs this
 permissions:
@@ -19,7 +11,6 @@ permissions:
   
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     # https://stackoverflow.com/questions/65077036/how-to-checkout-submodule-in-github-action
@@ -75,13 +66,6 @@ jobs:
     # log & publish whatever we built
     - name: Debug - List build outputs
       run: find app -name "*.apk" -type f
-
-    # deploy: to just create artifacts
-    #- name: Upload APK artifact
-    #  uses: actions/upload-artifact@v4.6.2
-    #  with:
-    #    name: calendar-apk
-    #    path: app/build/outputs/apk/**/*.apk
 
     # deploy: create a release using tag
     - name: Create GitHub Release
