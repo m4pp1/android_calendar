@@ -55,7 +55,7 @@ jobs:
       run: chmod +x gradlew
 
     - name: Build with Gradle
-      run: ./gradlew assembleDebug # previous param: build
+      run: ./gradlew assemble # previous param: build
 
     # https://medium.com/@anangpambudi101/build-apk-automatically-with-github-action-49373c25d9d0
     # log & publish whatever we built
@@ -65,5 +65,5 @@ jobs:
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4.6.2
       with:
-        name: calendar-debug-apk
+        name: calendar-apk
         path: app/build/outputs/apk/**/*.apk
