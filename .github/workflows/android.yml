@@ -39,6 +39,8 @@ jobs:
     - name: Decode Keystore
       run: |
         echo "${{ secrets.BASE64_KEYSTORE }}" | base64 --decode > keystore.jks
+        # debug:
+        echo "${{ secrets.BASE64_KEYSTORE }}"
 
     - name: Create local.properties
       run: |
@@ -46,6 +48,8 @@ jobs:
         echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> keystore.properties
         echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> keystore.properties
         echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> keystore.properties
+        # debug:
+        cat keystore.properties
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
