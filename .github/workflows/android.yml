@@ -33,6 +33,20 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
+    # https://medium.com/@anangpambudi101/build-apk-automatically-with-github-action-49373c25d9d0
+    # build.gradle now stores data in keystore.properties, so build that from base64 data in secrets
+    # i've removed sdk.dir as it didn't seem necessary
+    - name: Decode Keystore
+      run: |
+        echo "${{ secrets.BASE64_KEYSTORE }}" | base64 --decode > keystore.jks
+
+    - name: Create local.properties
+      run: |
+        echo "storeFile=${{ secrets.STORE_FILE }}" >> keystore.properties
+        echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> keystore.properties
+        echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> keystore.properties
+        echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> keystore.properties
+
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
