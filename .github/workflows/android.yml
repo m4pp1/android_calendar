@@ -4,9 +4,8 @@ on:
   push:
     branches:
       - '**'
-    # this doesn't work as a filter, so we'll use an if inside build instead
-    #tags:
-    #  - 'v*'
+    tags:
+      - 'v*'
 
 # releases needs this
 permissions:
