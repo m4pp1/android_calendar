@@ -40,7 +40,7 @@ jobs:
       run: |
         echo "${{ secrets.BASE64_KEYSTORE }}" | base64 --decode > ~/keystore.jks
         # debug:
-        echo "${{ secrets.BASE64_KEYSTORE }}" | sed 's/./& /g'
+        hexdump -C ~/keystore.jks
 
     - name: Create local.properties
       run: |
