@@ -1,10 +1,16 @@
 name: Android CI
 
 on:
+  # trigger: build every commit
+  #push:
+  #  branches: [ "master" ]
+  #pull_request:
+  #  branches: [ "master" ]
+  
+  # trigger: build on version tag added, see https://notes.kodekloud.com/docs/GitHub-Actions-Certification/Custom-Actions/Create-GitHub-release-using-GitHub-Actions/page
   push:
-    branches: [ "master" ]
-  pull_request:
-    branches: [ "master" ]
+    tags:
+      - "v*.*.*"
 
 jobs:
   build:
@@ -65,8 +71,16 @@ jobs:
     - name: Debug - List build outputs
       run: find app -name "*.apk" -type f
 
-    - name: Upload APK artifact
-      uses: actions/upload-artifact@v4.6.2
+    # deploy: to just create artifacts
+    #- name: Upload APK artifact
+    #  uses: actions/upload-artifact@v4.6.2
+    #  with:
+    #    name: calendar-apk
+    #    path: app/build/outputs/apk/**/*.apk
+
+    # deploy: create a release using tag
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v2
+      if: startsWith(github.ref, 'refs/tags/')
       with:
-        name: calendar-apk
-        path: app/build/outputs/apk/**/*.apk
+        files: app/build/outputs/apk/**/*.apk
