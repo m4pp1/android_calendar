@@ -10,8 +10,13 @@ on:
   # trigger: build on version tag added, see https://notes.kodekloud.com/docs/GitHub-Actions-Certification/Custom-Actions/Create-GitHub-release-using-GitHub-Actions/page
   push:
     tags:
-      - "v*.*.*"
+      #- "v*.*.*"
+      - "*"
 
+# releases needs this
+permissions:
+  contents: write
+  
 jobs:
   build:
 
