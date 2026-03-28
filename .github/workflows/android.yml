@@ -4,8 +4,9 @@ on:
   push:
     branches:
       - '**'
-    tags:
-      - 'v*'
+    # this doesn't work as a filter, so we'll use an if inside build instead
+    #tags:
+    #  - 'v*'
 
 # releases needs this
 permissions:
@@ -15,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     # moved if from create release up to here
-    #if: startsWith(github.ref, 'refs/tags/') # crazy test: remove the filter, what will the release be called
+    if: startsWith(github.ref, 'refs/tags/')
 
     # https://stackoverflow.com/questions/65077036/how-to-checkout-submodule-in-github-action
     # checkout main module using stock rule
