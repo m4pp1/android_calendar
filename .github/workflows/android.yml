@@ -38,7 +38,7 @@ jobs:
     # i've removed sdk.dir as it didn't seem necessary
     - name: Decode Keystore
       run: |
-        echo "${{ secrets.BASE64_KEYSTORE }}" | base64 --decode > keystore.jks
+        echo "${{ secrets.BASE64_KEYSTORE }}" | base64 --decode > ~/keystore.jks
         # debug:
         echo "${{ secrets.BASE64_KEYSTORE }}"
 
