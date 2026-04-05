@@ -84,6 +84,7 @@ public class CalendarWidget
                     mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));*/
             }
 
+            // this is fairly redundant, as we'll call it again in CreateWeek() very soon
             SetClickIntent(context, 0);
         }
 

@@ -21,17 +21,15 @@
 
         <!-- this can be removed to simplify widget debugging -->
         <activity android:name=".application.CalendarActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
         </activity>
 
         <!-- we'll use a common config for now, even though that's not a great idea -->
         <activity android:name=".widget.ConfigureActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
 

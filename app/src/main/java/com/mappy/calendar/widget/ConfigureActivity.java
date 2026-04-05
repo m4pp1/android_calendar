@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
+import com.mappy.calendar.common.Resurrector;
 import com.mappy.calendar.widget.CalendarWidget;    // bad
 import com.mappy.calendar.common.PermissionsRequiringActivity;
 
@@ -81,6 +82,27 @@ public class ConfigureActivity
 
     private void UpdateWidget()
     {
+        // >> workaround: i've changed the action.MAIN activity in the manifest
+        //    from CalendarActivity to ConfigureActivity.
+        //    this is to address a bug:
+        //    - launch creates a CalendarActivity. back calls onPause
+        //    - clicking the widget opens what we create via SetClickIntent,
+        //      which is also CalendarActivity
+        //    - when we press back from that, it resumes the launch CalendarActivity
+        //      so we end up having to press back again to get to the home screen
+        //    - for what it's worth: each widget click causes that second CalendarActivity
+        //      to onCreate, it doesn't get resumed
+        //    change:
+        //    - the resurrector code is actually very similar to the below code path,
+        //      but avoids de-referencing the (null) result of getAppWidgetInfo()
+        if (mWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID)
+        {
+            Resurrector.ResurrectWidgets(this);
+
+            return;
+        }
+        // <<
+
         // deviate from the sample
         Context context = getApplicationContext();
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
