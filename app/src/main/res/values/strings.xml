@@ -39,6 +39,12 @@
 
     <string name="prefs_calendars_heading">Enabled calendars</string>
 
+    <string name="prefs_colors_heading">Colours</string>
+    <string-array name="prefs_colors_entries">
+        <item>Rainbows!</item>
+        <item>Graham Linehan mode</item>
+    </string-array>
+
     <string name="prefs_debug_heading">Debug</string>
     <string name="prefs_debug_open_viewer">Open log viewer</string>
 

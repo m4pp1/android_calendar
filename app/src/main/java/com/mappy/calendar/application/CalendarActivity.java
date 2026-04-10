@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
@@ -35,6 +36,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import com.mappy.calendar.util.Colors;
 import com.mappy.loglib.FLogger;
 import com.mappy.calendar.R;
 import com.mappy.calendar.util.CalendarChangedHook;
@@ -59,6 +61,7 @@ public class CalendarActivity
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
     private static final int ACTIVITY_RESULT_OPEN_CALENDAR = 3000;
     private static final int ACTIVITY_RESULT_CHOSEN_ACCOUNT = 4000;
+    private static final int ACTIVITY_RESULT_PREFERENCES = 5000;
 
     // see "option"s in Refresh.java
     public enum EEnumAccountsMethod {
@@ -189,7 +192,7 @@ public class CalendarActivity
                 return true;
             case R.id.action_preferences:
                 Intent intent = new Intent(this, PreferencesActivity.class);
-                startActivity(intent);
+                startActivityForResult(intent,  ACTIVITY_RESULT_PREFERENCES);
                 return true;
         }
 
@@ -314,17 +317,6 @@ public class CalendarActivity
         Resurrector.ResurrectWidgets(this);
     }
 
-    static int[] ColorIDs =
-    {
-        R.color.colorDow0,
-        R.color.colorDow1,
-        R.color.colorDow2,
-        R.color.colorDow3,
-        R.color.colorDow4,
-        R.color.colorDow5,
-        R.color.colorDow6,
-    };
-
     static class WeekAdapter extends ArrayAdapter<Day>
     {
         static class ViewHolder
@@ -364,16 +356,21 @@ public class CalendarActivity
                 holder = new ViewHolder(view);
                 view.setTag(holder);
 
-                ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), ColorIDs[day.mDOW]);
-                holder.mBubble.setBackgroundTintList(colorStateList);
                 holder.mEventsList.setAdapter(new DayAdapter(
                         getContext(),
                         R.layout.act_week_day_event,
                         mEventClickedHandler, mLayoutInflater,
-                        holder.mEventsList, day, colorStateList));
+                        holder.mEventsList, day));
             }
             else
                 holder = (ViewHolder)view.getTag();
+
+            @ColorRes int color = Colors.GetDOWColor(getContext(), day.mDOW);
+            ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), color);
+            holder.mBubble.setBackgroundTintList(colorStateList);
+            DayAdapter dayAdapter = (DayAdapter)holder.mEventsList.getAdapter();
+            dayAdapter.SetColorStateList(colorStateList);
+            dayAdapter.notifyDataSetChanged();
 
             holder.mDowText.setText(day.mDOWString);
 
@@ -497,7 +494,7 @@ public class CalendarActivity
 
     static class DayAdapter extends ArrayAdapter<Event> implements AdapterView.OnItemClickListener
     {
-        public DayAdapter(@NonNull Context context, int resource, EventClickedHandler eventClickedHandler, LayoutInflater inflater, ListView listView, Day day, ColorStateList colorStateList)
+        public DayAdapter(@NonNull Context context, int resource, EventClickedHandler eventClickedHandler, LayoutInflater inflater, ListView listView, Day day)
         {
             super(context, resource, day.mEvents);
 
@@ -505,8 +502,12 @@ public class CalendarActivity
             mLayoutInflater = inflater;
 
             mDay = day;
-            mColorStateList = colorStateList;
             listView.setOnItemClickListener(this);
+        }
+
+        void SetColorStateList(ColorStateList colorStateList)
+        {
+            mColorStateList = colorStateList;
         }
 
         @Override
@@ -563,7 +564,7 @@ public class CalendarActivity
         final LayoutInflater mLayoutInflater;
         final EventClickedHandler mEventClickedHandler;
         final Day mDay;
-        final ColorStateList mColorStateList;
+        ColorStateList mColorStateList;
     }
 
     private void LaunchCalendar()
@@ -614,6 +615,11 @@ public class CalendarActivity
                 break;
             case ACTIVITY_RESULT_CHOSEN_ACCOUNT:
                 calendarChosen( (data != null) ? data.getExtras() : null);
+                break;
+            case ACTIVITY_RESULT_PREFERENCES:
+                ListView daysList = findViewById(R.id.act_week_days);
+                WeekAdapter adapter = (WeekAdapter)daysList.getAdapter();
+                adapter.notifyDataSetChanged();
                 break;
         }
     }

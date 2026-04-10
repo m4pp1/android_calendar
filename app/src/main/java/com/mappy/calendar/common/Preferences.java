@@ -101,4 +101,12 @@ public class Preferences
         editor.putStringSet(Preferences.KEY_DISABLED_CALENDARS, new HashSet<>(disabledCalendars));
         editor.apply();
     }
+
+    private static final String KEY_COLORS_MODE = "COLORS_MODE";
+    public static int GetColorsMode(Context context) {
+        return GetInt(context, KEY_COLORS_MODE, 0);
+    }
+    public static void SetColorsMode(Context context, int mode) {
+        SetInt(context, KEY_COLORS_MODE, mode);
+    }
 }

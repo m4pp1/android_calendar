@@ -75,6 +75,9 @@ public class PreferencesActivity
         mCalendarsListView = findViewById(R.id.prefs_calendars_list);
         LoadCalendars();
 
+        mColorsSpinner = findViewById(R.id.prefs_colors_spinner);
+        mColorsSpinner.setSelection(Preferences.GetColorsMode(this));
+
         Button showLogsButton = findViewById(R.id.prefs_button_show_logs);
         showLogsButton.setOnClickListener(v ->
         {
@@ -111,6 +114,10 @@ public class PreferencesActivity
                 disabledCalendars.add(calendarDef.mName);
         Preferences.SetDisabledCalendars(this, disabledCalendars);
 
+        // colors
+        int colorsMode = mColorsSpinner.getSelectedItemPosition();
+        Preferences.SetColorsMode(this, colorsMode);
+
         // refresh widget to update click intent
         // (this is probably avoidable if we give the widget a proxy intent instead)
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(this);
@@ -124,6 +131,7 @@ public class PreferencesActivity
     Spinner mWidgetClickActionSpinner;
     ListView mCalendarsListView;
     CheckBox mAlwaysChooseAccountCheckbox;
+    Spinner mColorsSpinner;
 
     //
     // calendar iteration

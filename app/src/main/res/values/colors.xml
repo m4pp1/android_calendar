@@ -9,6 +9,7 @@
     <color name="colorBorder">#808080</color>
     <color name="colorMyText">#ffffff</color>
 
+    <color name="colorDowX">#c0303030</color>
     <color name="colorDow0">#c0800000</color>
     <color name="colorDow1">#c0804000</color>
     <color name="colorDow2">#c0808000</color>

@@ -14,7 +14,10 @@ import android.provider.CalendarContract;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import androidx.annotation.DrawableRes;
+
 import com.mappy.calendar.application.CalendarActivity;
+import com.mappy.calendar.util.Colors;
 import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Event;
 import com.mappy.calendar.util.Week;
@@ -139,21 +142,8 @@ public class CalendarWidget
                     RemoteViews dayView = mDayViews[dayIndex];
                     Day day = days[dayIndex];
 
-                    {
-                        int[] dowIDs =
-                        {
-                            R.drawable.day_border_top_dow0,
-                            R.drawable.day_border_top_dow1,
-                            R.drawable.day_border_top_dow2,
-                            R.drawable.day_border_top_dow3,
-                            R.drawable.day_border_top_dow4,
-                            R.drawable.day_border_top_dow5,
-                            R.drawable.day_border_top_dow6,
-                        };
-
-                        dayView.setInt(R.id.header, "setBackgroundResource", dowIDs[day.mDOW]);
-                    }
-
+                    @DrawableRes int dowDrawable = Colors.GetDOWDrawable(mContext, day.mDOW);
+                    dayView.setInt(R.id.header, "setBackgroundResource", dowDrawable);
                     dayView.setTextViewText(R.id.dow, day.mDOWString);
                     dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
 

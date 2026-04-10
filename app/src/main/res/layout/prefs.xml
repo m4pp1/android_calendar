@@ -28,7 +28,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/prefs_section_margin">
 
             <TextView
                 android:id="@+id/prefs_heading_widget_click"
@@ -47,10 +48,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:entries="@array/prefs_widget_click_action_entries" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_section_margin" />
         </LinearLayout>
 
         <!-- only show if ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP -->
@@ -58,7 +55,8 @@
             android:id="@+id/prefs_refresh_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/prefs_section_margin">
 
             <TextView
                 android:id="@+id/prefs_refresh_heading"
@@ -79,16 +77,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prefs_refresh_ask" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_section_margin" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/prefs_section_margin">
 
             <TextView
                 android:id="@+id/prefs_heading_calendars"
@@ -104,12 +99,29 @@
                 android:layout_height="wrap_content"
                 android:divider="@null"
                 android:dividerHeight="@dimen/act_margin"
-                tools:listitem="@layout/prefs_calendar_row" />
+                tools:listitem="@layout/prefs_calendar_row"
+                tools:layout_height="70dp"/>
+        </LinearLayout>
 
-            <Space
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/prefs_section_margin">
+
+            <TextView
+                android:id="@+id/prefs_heading_colors"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/prefs_colors_heading"
+                android:textSize="@dimen/prefs_heading_textsize"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/prefs_colors_spinner"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_section_margin" />
-
+                android:layout_height="48dp"
+                android:entries="@array/prefs_colors_entries" />
         </LinearLayout>
 
         <LinearLayout
