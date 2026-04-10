@@ -17,13 +17,13 @@ import android.widget.RemoteViews;
 import androidx.annotation.DrawableRes;
 
 import com.mappy.calendar.application.CalendarActivity;
+import com.mappy.calendar.util.CalendarPreferences;
 import com.mappy.calendar.util.Colors;
 import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Event;
 import com.mappy.calendar.util.Week;
 import com.mappy.calendar.R;
 import com.mappy.loglib.FLogger;
-import com.mappy.calendar.common.Preferences;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -106,7 +106,7 @@ public class CalendarWidget
             mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
 
-            List<String> disabledCalendars = Preferences.GetDisabledCalendars(context);
+            List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(context);
             new Week(context, mLogContext, Week.GetTodayStart(), disabledCalendars, this);
 
             // update the click intent from the current time
@@ -176,8 +176,8 @@ public class CalendarWidget
 
         void SetClickIntent(Context context, int flags)
         {
-            int action = Preferences.GetInt(context, Preferences.KEY_WIDGET_CLICK_ACTION, 0);
-            switch(Preferences.WidgetClickAction.values()[action])
+            int action = CalendarPreferences.GetWidgetClickAction(context);
+            switch(CalendarPreferences.WidgetClickAction.values()[action])
             {
                 case ApplicationWeekView:
                 {

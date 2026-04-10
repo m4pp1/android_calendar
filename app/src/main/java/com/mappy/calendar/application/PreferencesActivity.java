@@ -26,10 +26,10 @@ import android.widget.CheckBox;
 import android.widget.ListView;
 import android.widget.Spinner;
 
+import com.mappy.calendar.util.CalendarPreferences;
 import com.mappy.loglib.LogViewActivity;
 import com.mappy.calendar.R;
 import com.mappy.calendar.widget.CalendarWidget;
-import com.mappy.calendar.common.Preferences;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,13 +53,13 @@ public class PreferencesActivity
         Button saveButton = findViewById(R.id.prefs_save_button);
         saveButton.setOnClickListener(view -> SaveSettings());
 
-        int action = Preferences.GetInt(this, Preferences.KEY_WIDGET_CLICK_ACTION, 0);
+        int action = CalendarPreferences.GetWidgetClickAction(this);
         mWidgetClickActionSpinner = findViewById(R.id.prefs_widget_action_spinner);
         mWidgetClickActionSpinner.setSelection(action);
 
         if (CalendarActivity.EnumAccountsMethod == CalendarActivity.EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP)
         {
-            boolean alwaysChoose = Preferences.GetAlwaysChooseAccountsDefault(this);
+            boolean alwaysChoose = CalendarPreferences.GetAlwaysChooseAccountsDefault(this);
 
             mAlwaysChooseAccountCheckbox = findViewById(R.id.prefs_refresh_checkbox);
             mAlwaysChooseAccountCheckbox.setChecked(alwaysChoose);
@@ -76,7 +76,7 @@ public class PreferencesActivity
         LoadCalendars();
 
         mColorsSpinner = findViewById(R.id.prefs_colors_spinner);
-        mColorsSpinner.setSelection(Preferences.GetColorsMode(this));
+        mColorsSpinner.setSelection(CalendarPreferences.GetColorsMode(this));
 
         Button showLogsButton = findViewById(R.id.prefs_button_show_logs);
         showLogsButton.setOnClickListener(v ->
@@ -98,13 +98,13 @@ public class PreferencesActivity
     {
         // widget option
         int widgetOption = mWidgetClickActionSpinner.getSelectedItemPosition();
-        Preferences.SetInt(this, Preferences.KEY_WIDGET_CLICK_ACTION, widgetOption);
+        CalendarPreferences.SetWidgetClickAction(this, widgetOption);
 
         // refresh option
         if (mAlwaysChooseAccountCheckbox != null)
         {
             boolean alwaysChoose = mAlwaysChooseAccountCheckbox.isChecked();
-            Preferences.SetAlwaysChooseAccountsDefault(this, alwaysChoose);
+            CalendarPreferences.SetAlwaysChooseAccountsDefault(this, alwaysChoose);
         }
 
         // enabled calendars
@@ -112,11 +112,11 @@ public class PreferencesActivity
         for(CalendarDef calendarDef : mCalendars)
             if (!calendarDef.mEnabled)
                 disabledCalendars.add(calendarDef.mName);
-        Preferences.SetDisabledCalendars(this, disabledCalendars);
+        CalendarPreferences.SetDisabledCalendars(this, disabledCalendars);
 
         // colors
         int colorsMode = mColorsSpinner.getSelectedItemPosition();
-        Preferences.SetColorsMode(this, colorsMode);
+        CalendarPreferences.SetColorsMode(this, colorsMode);
 
         // refresh widget to update click intent
         // (this is probably avoidable if we give the widget a proxy intent instead)
@@ -157,7 +157,7 @@ public class PreferencesActivity
     @Override
     public void onLoadComplete(@NonNull Loader<Cursor> loader, Cursor data)
     {
-        List<String> disabledCalendars = Preferences.GetDisabledCalendars(this);
+        List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
 
         Log.d(TAG, "Dumping calendars");
         mCalendars.clear();

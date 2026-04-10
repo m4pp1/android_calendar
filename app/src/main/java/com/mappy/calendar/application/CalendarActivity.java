@@ -36,6 +36,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import com.mappy.calendar.util.CalendarPreferences;
 import com.mappy.calendar.util.Colors;
 import com.mappy.loglib.FLogger;
 import com.mappy.calendar.R;
@@ -45,7 +46,6 @@ import com.mappy.calendar.util.Refresh;
 import com.mappy.calendar.common.PermissionsRequiringActivity;
 import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Week;
-import com.mappy.calendar.common.Preferences;
 import com.mappy.calendar.common.Resurrector;
 
 interface EventClickedHandler
@@ -223,7 +223,7 @@ public class CalendarActivity
     // >> refresh
     private void ChooseCalendar()
     {
-        boolean alwaysChoose = Preferences.GetAlwaysChooseAccountsDefault(this);
+        boolean alwaysChoose = CalendarPreferences.GetAlwaysChooseAccountsDefault(this);
         Intent chooseCalendarIntent = Refresh.CreateIntent(this, alwaysChoose);
         startActivityForResult(chooseCalendarIntent,  ACTIVITY_RESULT_CHOSEN_ACCOUNT);
     }
@@ -276,7 +276,7 @@ public class CalendarActivity
         FLogger.Log(TAG, "LetsGo");
 
         // create week (and start its query)
-        List<String> disabledCalendars = Preferences.GetDisabledCalendars(this);
+        List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
         Week week = new Week(getApplicationContext(), "ACT", Week.GetTodayStart(), disabledCalendars, this);
 
         // install click handler

@@ -6,12 +6,11 @@ import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 
 import com.mappy.calendar.R;
-import com.mappy.calendar.common.Preferences;
 
 public class Colors {
     public static @ColorRes int GetDOWColor(Context context, int index)
     {
-        if (Preferences.GetColorsMode(context) == 0)
+        if (CalendarPreferences.GetColorsMode(context) == 0)
             return mDOWColors[index];
         else
             return R.color.colorDowX;
@@ -19,7 +18,7 @@ public class Colors {
 
     public static @DrawableRes int GetDOWDrawable(Context context, int index)
     {
-        if (Preferences.GetColorsMode(context) == 0)
+        if (CalendarPreferences.GetColorsMode(context) == 0)
             return mDOWDrawables[index];
         else
             return R.drawable.day_border_top_dowx;
