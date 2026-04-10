@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -49,6 +50,16 @@ public class PreferencesActivity
         Toolbar toolbar = findViewById(R.id.prefs_toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        try
+        {
+            PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            toolbar.setTitle(
+                getResources().getString(R.string.act_menu_preferences) + " (v" + packageInfo.versionName + ")");
+        }
+        catch (Exception ignored)
+        {
+        }
 
         Button saveButton = findViewById(R.id.prefs_save_button);
         saveButton.setOnClickListener(view -> SaveSettings());
