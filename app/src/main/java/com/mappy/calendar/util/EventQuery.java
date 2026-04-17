@@ -88,7 +88,6 @@ class EventQuery
     private final List<String> mDisabledCalendars;
     private final ResultsHandler mResultsHandler;
     private final int mResultsParam;
-    CursorLoader mCursorLoader;
 
     private static int GetOffsetMS(Calendar calendar)
     {
@@ -169,16 +168,16 @@ class EventQuery
 
         Uri uri = uriBuilder.build();
 
-        mCursorLoader = new CursorLoader(
+        CursorLoader cursorLoader = new CursorLoader(
                 mContext,
                 uri,
                 EVENT_PROJECTION,
                 selection,
                 null,
                 /*CalendarContract.Instances.BEGIN + " ASC"*/null);
-        mCursorLoader.registerListener(MY_LOADER_ID, this);
+        cursorLoader.registerListener(MY_LOADER_ID, this);
         // also registerOnLoadCanceledListener?
-        mCursorLoader.startLoading();
+        cursorLoader.startLoading();
     }
 
     public void onLoadComplete(@NonNull Loader<Cursor> loader, Cursor data)
@@ -226,10 +225,10 @@ class EventQuery
         // Fix: A resource failed to call close
         // Identified the source with: https://stackoverflow.com/questions/56911580/w-system-a-resource-failed-to-call-release
         // Fixed with: https://stackoverflow.com/questions/8696146/can-you-use-a-loadermanager-from-a-service
-        mCursorLoader.unregisterListener(this);
-        mCursorLoader.cancelLoad();
-        mCursorLoader.stopLoading();
-        mCursorLoader.reset();
+        loader.unregisterListener(this);
+        loader.cancelLoad();
+        loader.stopLoading();
+        loader.reset();
 
         if (QueryDebug)
             Log.d(TAG, "Q Done");

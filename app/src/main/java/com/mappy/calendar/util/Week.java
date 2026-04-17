@@ -97,15 +97,15 @@ public class Week
             CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
         };
 
-        CursorLoader mCursorLoader = new CursorLoader(
+        CursorLoader cursorLoader = new CursorLoader(
                 mContext,
                 CalendarContract.CalendarEntity.CONTENT_URI,
                 EVENT_PROJECTION,
                 null,
                 null,
                 null);
-        mCursorLoader.registerListener(0, this);
-        mCursorLoader.startLoading();
+        cursorLoader.registerListener(0, this);
+        cursorLoader.startLoading();
     }
 
     // Loader.OnLoadCompleteListener<Cursor> callback
@@ -131,7 +131,7 @@ public class Week
             }
         }
 
-        // see Week.onLoadComplete()
+        // see EventQuery.onLoadComplete()
         loader.unregisterListener(this);
         loader.cancelLoad();
         loader.stopLoading();

@@ -148,8 +148,6 @@ public class PreferencesActivity
     // calendar iteration
     //
 
-    CursorLoader mCursorLoader;
-
     void LoadCalendars()
     {
         String[] EVENT_PROJECTION = new String[]
@@ -159,9 +157,9 @@ public class PreferencesActivity
                 };
         Uri.Builder uriBuilder = CalendarContract.Calendars.CONTENT_URI.buildUpon();
         Uri uri = uriBuilder.build();
-        mCursorLoader = new CursorLoader(this, uri, EVENT_PROJECTION, null, null, null);
-        mCursorLoader.registerListener(0, this);
-        mCursorLoader.startLoading();
+        CursorLoader cursorLoader = new CursorLoader(this, uri, EVENT_PROJECTION, null, null, null);
+        cursorLoader.registerListener(0, this);
+        cursorLoader.startLoading();
     }
 
     // Loader.OnLoadCompleteListener<Cursor>
@@ -186,10 +184,10 @@ public class PreferencesActivity
             mCalendars.add(calendarDef);
         }
 
-        mCursorLoader.unregisterListener(this);
-        mCursorLoader.cancelLoad();
-        mCursorLoader.stopLoading();
-        mCursorLoader.reset();
+        loader.unregisterListener(this);
+        loader.cancelLoad();
+        loader.stopLoading();
+        loader.reset();
 
         mCalendarsListView.setAdapter(new CalendarAdapter(this, R.layout.prefs_calendar_row, mCalendars));
     }

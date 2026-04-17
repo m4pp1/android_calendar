@@ -10,6 +10,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.StrictMode;
 import android.provider.CalendarContract;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -36,7 +37,8 @@ public class CalendarWidget
     extends AppWidgetProvider
 {
     private static final String TAG = "Calendar.Widget";
-    public static int Layout = R.layout.widget_week;
+    public static final int Layout = R.layout.widget_week;
+    private static final boolean DebugClose = false; // see EventQuery.onLoadComplete()
 
     // data to keep per id
     private static class WidgetData
@@ -224,12 +226,13 @@ public class CalendarWidget
         FLogger.Init(context); // TODO: move me to some common activity
         FLogger.Log(WIDGET_TAG, "main updateAppWidget");
 
-        /* see Week.onLoadComplete()
-        StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
-                .detectLeakedClosableObjects()
-                .penaltyLog()
-                .build());
-        */
+        if (DebugClose)
+        {
+            StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
+                    .detectLeakedClosableObjects()
+                    .penaltyLog()
+                    .build());
+        }
 
         // setup data, if it's not done already
         WidgetData data = mWidgetData.get(appWidgetId);
