@@ -290,7 +290,8 @@ public class Week
     // Query.ResultsHandler callback
     public void ProcessResults(EventQuery.Results results, int resultsParam, boolean valid)
     {
-        FLogger.Log(TAG, "resu done @ " + resultsParam);
+        if (EventQuery.VerboseQuery)
+            FLogger.Log(TAG, "resu done @ " + resultsParam);
 
         int dayIndex = resultsParam;
         assert(dayIndex < NumDays);
@@ -316,7 +317,7 @@ public class Week
         {
             FillRows();
 
-            FLogger.Log(TAG, "all done, firing callback");
+            FLogger.Log(TAG, "resu all done, firing callback");
 
             mHandler.Process(mDays, mAllValid);
         }

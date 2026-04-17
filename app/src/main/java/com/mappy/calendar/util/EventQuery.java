@@ -35,6 +35,7 @@ class EventQuery
     implements Loader.OnLoadCompleteListener<Cursor>
 {
     private String _TAG = "Cal.Query";
+    public static boolean VerboseQuery = false;
     private String mLogContext;
     private String TAG;
     private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
@@ -182,7 +183,8 @@ class EventQuery
 
     public void onLoadComplete(@NonNull Loader<Cursor> loader, Cursor data)
     {
-        FLogger.Log(TAG, "done. data " + ((data != null) ? "ok" : "null") + " @ " + mResultsParam);
+        if (VerboseQuery)
+            FLogger.Log(TAG, "done. data " + ((data != null) ? "ok" : "null") + " @ " + mResultsParam);
 
         if (QueryDebug)
             Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " results");
