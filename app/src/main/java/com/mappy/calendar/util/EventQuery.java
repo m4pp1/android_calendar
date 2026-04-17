@@ -36,9 +36,9 @@ class EventQuery
 {
     private String _TAG = "Cal.Query";
     public static boolean VerboseQuery = false;
-    private String mLogContext;
+    private String mLogPrefix;
     private String TAG;
-    private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
+    private void SetTag(String logPrefix) { mLogPrefix = logPrefix; TAG = logPrefix + " " + _TAG; }
 
     //
     // public interface

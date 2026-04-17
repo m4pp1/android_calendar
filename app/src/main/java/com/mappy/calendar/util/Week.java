@@ -15,6 +15,7 @@ import android.database.Cursor;
 import android.provider.CalendarContract;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
@@ -29,9 +30,9 @@ public class Week
     implements EventQuery.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
 {
     private String _TAG = "Cal.Week";
-    private String mLogContext;
+    private String mLogPrefix;
     private String TAG;
-    private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
+    private void SetTag(String logPrefix) { mLogPrefix = logPrefix; TAG = logPrefix + " " + _TAG; }
 
     public interface Handler
     {
@@ -109,7 +110,7 @@ public class Week
     }
 
     // Loader.OnLoadCompleteListener<Cursor> callback
-    public void onLoadComplete(Loader<Cursor> loader, Cursor data)
+    public void onLoadComplete(@NonNull Loader<Cursor> loader, Cursor data)
     {
         FLogger.Log(TAG, "iter done. data " + ((data != null) ? "ok" : "null"));
 
@@ -140,7 +141,7 @@ public class Week
         StartWeekQuery();
     }
 
-    class QueueDay
+    static class QueueDay
     {
         QueueDay(Calendar start, Calendar end, int dayIndex)
         {
@@ -151,7 +152,7 @@ public class Week
         Calendar mStart;
         Calendar mEnd;
         int mDayIndex;
-    };
+    }
 
     void StartWeekQuery()
     {
@@ -283,7 +284,7 @@ public class Week
         else
         {
             // calls ProcessResults() when complete
-            new EventQuery(mContext, mLogContext, start, end, mDisabledCalendars, this, resultsParam);
+            new EventQuery(mContext, mLogPrefix, start, end, mDisabledCalendars, this, resultsParam);
         }
     }
 
