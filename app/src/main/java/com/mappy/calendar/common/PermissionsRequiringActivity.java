@@ -33,7 +33,7 @@ public class PermissionsRequiringActivity
     // Manifest.permission.READ_CALENDAR
     public void StartRequestingPermissions(String[] permissions, Callback callback)
     {
-        Log.d(TAG, "StartRequestingPermissions");
+        Log.d(TAG, "StartRequestingPermissions: " + PermissionsToString(permissions));
 
         mCallback = callback;
 
@@ -71,10 +71,15 @@ public class PermissionsRequiringActivity
             case RC_ALL:
             {
                 // If request is cancelled, the result arrays are empty.
-                if (grantResults.length > 0 && grantResults[0] != PackageManager.PERMISSION_GRANTED)
-                    ShowPermissionsFailedMessage(permissions);
-                else
+                ArrayList<String> failedPermissions = new ArrayList<>();
+                for(int i = 0; i < grantResults.length; ++i)
+                    if (grantResults[i] != PackageManager.PERMISSION_GRANTED)
+                        failedPermissions.add(permissions[i]);
+
+                if (failedPermissions.isEmpty())
                     success = true;
+                else
+                    ShowPermissionsFailedMessage(permissions, failedPermissions);
             }
         }
 
@@ -86,17 +91,26 @@ public class PermissionsRequiringActivity
         }
     }
 
-    private void ShowPermissionsFailedMessage(@NonNull String[] permissions)
+    private void ShowPermissionsFailedMessage(@NonNull String[] allPermissions, @NonNull ArrayList<String> failedPermissions)
     {
-        Log.d(TAG, "ShowPermissionsMessage");
+        Log.d(TAG, "ShowPermissionsMessage"
+                + " allPermissions:" + PermissionsToString(allPermissions)
+                + " failedPermissions:" + PermissionsToString(failedPermissions.toArray(new String[failedPermissions.size()])));
 
         if (Retry)
         {
+            String message = "Failed to acquire permissions:";
+            for(String perm : failedPermissions)
+            {
+                message += "\n";
+                message += perm;
+            }
+
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setMessage("Failed to acquire permissions");
-            builder.setPositiveButton("Settings", (dialog, which) -> { dialog.dismiss(); PermissionsFailed_OpenSettings(permissions); });
-            builder.setNegativeButton("Cancel",   (dialog, which) -> { dialog.dismiss(); PermissionsFailed_Cancel(permissions); } );
-            builder.setOnCancelListener(dialog ->                        { dialog.dismiss(); PermissionsFailed_Cancel(permissions); } );
+            builder.setMessage(message);
+            builder.setPositiveButton("Settings", (dialog, which) -> { dialog.dismiss(); PermissionsFailed_OpenSettings(allPermissions); });
+            builder.setNegativeButton("Cancel",   (dialog, which) -> { dialog.dismiss(); PermissionsFailed_Cancel(allPermissions); } );
+            builder.setOnCancelListener(dialog ->                        { dialog.dismiss(); PermissionsFailed_Cancel(allPermissions); } );
             builder.create().show();
         }
         else
@@ -110,7 +124,7 @@ public class PermissionsRequiringActivity
 
     private void PermissionsFailed_OpenSettings(@NonNull String[] permissions)
     {
-        Log.d(TAG, "Opening settings");
+        Log.d(TAG, "Opening settings: " + PermissionsToString(permissions));
 
         mSettingsPermissions = permissions;
 
@@ -127,9 +141,21 @@ public class PermissionsRequiringActivity
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == ACTIVITY_RESULT_SETTINGS)
         {
-            Log.d(TAG, "Settings result - retry");
-
-            StartRequestingPermissions(mSettingsPermissions, mCallback);
+            if (mSettingsPermissions != null)
+            {
+                Log.d(TAG, "Settings result - retry: " + PermissionsToString(mSettingsPermissions));
+                StartRequestingPermissions(mSettingsPermissions, mCallback);
+            }
+            else
+            {
+                // - activity was killed during the permissions dialog and android has called onCreate.
+                //   this actually happens reasonably often, clicking 'deny all' is pretty much 100%.
+                // - since mSettingsPermissions is now null, we definitely can't go round to
+                //   StartRequestingPermissions() again because we'd dereference that null
+                // - also as the activity has been killed, it's pointless trying to raise a callback
+                //   as our derived class would have forgotten about it anyway
+                Log.d(TAG, "Settings result - activity killed, giving up");
+            }
         }
     }
 
@@ -141,5 +167,20 @@ public class PermissionsRequiringActivity
 
             mCallback.OnResult(permissions, false);
         }
+    }
+
+    private String PermissionsToString(String[] permissions)
+    {
+        if (permissions == null)
+            return "null";
+
+        StringBuilder builder = new StringBuilder();
+        for(String permission : permissions)
+        {
+            if (builder.length() > 0)
+                builder.append("+");
+            builder.append(permission);
+        }
+        return builder.toString();
     }
 }
