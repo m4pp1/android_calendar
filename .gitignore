@@ -42,3 +42,6 @@ push.bat
 
 # keystore, see https://developer.android.com/studio/publish/app-signing#secure-shared-keystore
 keystore.properties
+
+# incver.py writes this
+changes.txt
