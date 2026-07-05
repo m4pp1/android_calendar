@@ -191,6 +191,10 @@ public class CalendarActivity
             if (view == null)
                 view = mInflater.inflate(mResource, parent, false);
 
+            ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
+            layoutParams.height = parent.getHeight();
+            view.setLayoutParams(layoutParams);
+
             @DrawableRes int background = Colors.GetDOWDrawable(mContext, position);
             view.setBackgroundResource(background);
 

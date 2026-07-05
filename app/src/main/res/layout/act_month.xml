@@ -9,23 +9,28 @@
         android:id="@+id/month_dow"
         android:layout_width="match_parent"
         android:layout_height="30dp"
-        android:layout_marginBottom="2dp"
-        android:horizontalSpacing="2dp"
+        android:horizontalSpacing="@dimen/month_gap"
         android:numColumns="7"
         android:stretchMode="columnWidth"
         android:visibility="visible"
         tools:itemCount="7"
-        tools:listitem="@layout/act_month_listitem_dow" />
+        tools:listitem="@layout/act_month_listitem_dow" >
+
+    </GridView>
+
+    <Space
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/month_gap" />
 
     <GridView
         android:id="@+id/month_days"
         android:layout_width="match_parent"
         android:layout_height="fill_parent"
         android:background="@color/colorBorder"
-        android:horizontalSpacing="2dp"
+        android:horizontalSpacing="@dimen/month_gap"
         android:numColumns="7"
         android:stretchMode="columnWidth"
-        android:verticalSpacing="2dp"
+        android:verticalSpacing="@dimen/month_gap"
         tools:itemCount="14"
         tools:listitem="@layout/act_month_listitem_day" />
 </LinearLayout>
