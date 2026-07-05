@@ -1,10 +1,14 @@
 package com.mappy.calendar.application;
 
 import android.Manifest;
+import android.app.Activity;
+import android.app.Dialog;
 import android.content.ContentUris;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
@@ -18,16 +22,20 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 
+import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -55,7 +63,7 @@ interface EventClickedHandler
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, EventClickedHandler
+    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, EventClickedHandler, DialogInterface.OnDismissListener
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -77,16 +85,12 @@ public class CalendarActivity
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.act_week);
 
         //
         FLogger.Init(this);
         FLogger.Log(TAG, "onCreate");
 
-        // toolbar
-        Toolbar toolbar = findViewById(R.id.act_week_toolbar);
-        setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        SetOrientation(getResources().getConfiguration().orientation);
 
         // since this is the launch activity, we can resurrect our widgets here too
         // as they get stomped each time we run the debugger
@@ -105,6 +109,213 @@ public class CalendarActivity
         CalendarChangedHook.Unsubscribe(this);
         CancelAnyRefresh();
     }
+
+    // >> month view
+    boolean mLandscape;
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfiguration)
+    {
+        super.onConfigurationChanged(newConfiguration);
+
+        SetOrientation(newConfiguration.orientation);
+    }
+
+    void SetOrientation(int orientation)
+    {
+        mLandscape = (orientation == Configuration.ORIENTATION_LANDSCAPE);
+        if (mLandscape)
+        {
+            setContentView(R.layout.act_month);
+
+            String[] shortWeekdays = new DateFormatSymbols().getShortWeekdays();
+            ArrayList<String> dayNames = new ArrayList<>();
+            for(int i = 0; i < 7; ++i)
+                dayNames.add(shortWeekdays[ ((i + 1) % 7) + 1].toUpperCase()); // de-americanise indices
+
+            GridView dows = findViewById(R.id.month_dow);
+            dows.setAdapter(new MonthDowAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
+
+            GridView days = findViewById(R.id.month_days);
+            days.setAdapter(new MonthDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days));
+            CalendarActivity thisActivity = this;
+            days.setOnItemClickListener(new AdapterView.OnItemClickListener()
+            {
+                @Override
+                public void onItemClick(AdapterView<?> parent, View view, int position, long id)
+                {
+                    CloseDayDialog();
+                    mDayDialog = new DayDialog(thisActivity);
+                    mDayDialog.setOnDismissListener(thisActivity);
+                    mDayDialog.show();
+                }
+            });
+        }
+        else
+        {
+            setContentView(R.layout.act_week);
+
+            // toolbar
+            Toolbar toolbar = findViewById(R.id.act_week_toolbar);
+            setSupportActionBar(toolbar);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+    }
+
+    static class MonthDowAdapter extends ArrayAdapter<String>
+    {
+        final Context mContext;
+        final LayoutInflater mInflater;
+        final @LayoutRes int mResource;
+
+        public MonthDowAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, ArrayList<String> days)
+        {
+            super(context, resource, days);
+            mContext = context;
+            mInflater = inflater;
+            mResource = resource;
+        }
+
+        @Override
+        public int getCount()
+        {
+            return 7;
+        }
+
+        @NonNull
+        @Override
+        public View getView(int position, View view, @NonNull ViewGroup parent)
+        {
+            String name = getItem(position);
+
+            if (view == null)
+                view = mInflater.inflate(mResource, parent, false);
+
+            @DrawableRes int background = Colors.GetDOWDrawable(mContext, position);
+            view.setBackgroundResource(background);
+
+            TextView textView = view.findViewById(R.id.dow);
+            textView.setText(name);
+
+            return view;
+        }
+    };
+
+    static class MonthDayAdapter extends ArrayAdapter<String>
+    {
+        final LayoutInflater mInflater;
+        final @LayoutRes int mResource;
+        final GridView mGridView;
+
+        public MonthDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView)
+        {
+            super(context, resource);
+            mInflater = inflater;
+            mResource = resource;
+            mGridView = gridView;
+        }
+
+        final int NumRows = 5;
+
+        @Override
+        public int getCount()
+        {
+            return NumRows * 7;
+        }
+
+        @NonNull
+        @Override
+        public View getView(int position, View view, @NonNull ViewGroup parent)
+        {
+            //Day day = getItem(position);
+            if (view == null)
+                view = mInflater.inflate(mResource, parent, false);
+
+            int parentHeight = parent.getHeight();
+            parentHeight -= (NumRows - 1) / mGridView.getVerticalSpacing();
+
+            ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
+            layoutParams.height = parentHeight / NumRows;
+            view.setLayoutParams(layoutParams);
+
+            TextView ev1 = view.findViewById(R.id.event1);
+            ev1.setText("poo");
+            TextView ev2 = view.findViewById(R.id.event2);
+            ev2.setText("wab");
+
+            return view;
+        }
+    };
+
+    static class DayDialog extends Dialog
+    {
+        DayDialog(Activity activity)
+        {
+            super(activity);
+        }
+
+        @Override protected void onCreate(Bundle savedInstance)
+        {
+            super.onCreate(savedInstance);
+            setContentView(R.layout.act_month_day_popup);
+
+            Toolbar toolbar = findViewById(R.id.toolbar);
+            toolbar.setTitle("MON");
+
+            ArrayList<String> events = new ArrayList<>();
+            events.add("poo");
+            events.add("wab");
+
+            ListView listView = findViewById(R.id.listview);
+            listView.setAdapter(new EventAdapter(getContext(), R.layout.widget_week_day_event, events, getLayoutInflater()));
+        }
+
+        static class EventAdapter extends ArrayAdapter<String>
+        {
+            final LayoutInflater mInflater;
+            final @LayoutRes int mResource;
+
+            public EventAdapter(@NonNull Context context, @LayoutRes int resource, @NonNull List<String> objects, LayoutInflater inflater)
+            {
+                super(context, resource, objects);
+                mInflater = inflater;
+                mResource = resource;
+            }
+
+            @NonNull
+            @Override
+            public View getView(int position, View view, @NonNull ViewGroup parent)
+            {
+                String event = getItem(position);
+
+                if (view == null)
+                    view = mInflater.inflate(mResource, parent, false);
+
+                TextView textView = view.findViewById(R.id.event);
+                textView.setText(event);
+
+                return view;
+            }
+        }
+    }
+
+    DayDialog mDayDialog = null;
+
+    void CloseDayDialog()
+    {
+        if (mDayDialog != null)
+        {
+            mDayDialog.dismiss();
+            mDayDialog = null;
+        }
+    }
+
+    @Override
+    public void onDismiss(DialogInterface dialog)
+    {
+        mDayDialog = null;
+    }
+    // << month view
 
     // CalendarChangedHook.Callback
     @Override
@@ -280,15 +491,21 @@ public class CalendarActivity
         Week week = new Week(getApplicationContext(), "ACT", Week.GetTodayStart(), disabledCalendars, this);
 
         // install click handler
-        Button root = findViewById(R.id.act_week_launch);
-        root.setOnClickListener(new View.OnClickListener()
+        if (mLandscape)
         {
-            @Override
-            public void onClick(View view)
+        }
+        else
+        {
+            Button root = findViewById(R.id.act_week_launch);
+            root.setOnClickListener(new View.OnClickListener()
             {
-                LaunchCalendar();
-            }
-        });
+                @Override
+                public void onClick(View view)
+                {
+                    LaunchCalendar();
+                }
+            });
+        }
     }
 
     // Week.Handler
@@ -307,9 +524,15 @@ public class CalendarActivity
             );
         }
 
-        // set list adapter
-        ListView daysList = findViewById(R.id.act_week_days);
-        daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
+        if (mLandscape)
+        {
+        }
+        else
+        {
+            // set list adapter
+            ListView daysList = findViewById(R.id.act_week_days);
+            daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
+        }
 
         // force a widget update, for cases where we've manually refreshed in the activity,
         // got results, and we'd like to see that reflected on the widget immediately

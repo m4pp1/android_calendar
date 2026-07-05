@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:background="@drawable/filled_rounded"
+    >
+
+    <!-- copied from widget_week_day -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent"
+        android:orientation="vertical"
+        android:clipChildren="true"
+        >
+
+        <TextView
+            android:id="@+id/dow"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:gravity="center"
+            android:text="@string/dow_hint_text"
+            android:textAlignment="center"
+            android:textSize="13dp" />
+
+        <!--
+        <TextView
+            android:id="@+id/dom"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:text="@string/dom_hint_text"
+            android:textAlignment="center"
+            android:textSize="17dp" />
+        -->
+    </LinearLayout>
+
+</LinearLayout>

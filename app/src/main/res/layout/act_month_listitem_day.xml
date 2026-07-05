@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- copied from act_week_day -->
+    <!--
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/filled_rounded"
+        android:padding="2dp">
+    -->
+
+        <LinearLayout
+            android:id="@+id/event_wrapper"
+            android:layout_width="fill_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/day_border_bottom"
+            android:clipChildren="true"
+            android:orientation="vertical"
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp">
+
+            <include
+                android:id="@+id/event1"
+                layout="@layout/widget_week_day_event" />
+
+            <include
+                android:id="@+id/event2"
+                layout="@layout/widget_week_day_event" />
+
+            <include
+                android:id="@+id/event3"
+                layout="@layout/widget_week_day_event" />
+
+            <!--
+            <include
+                android:id="@+id/event4"
+                layout="@layout/widget_week_day_event" />
+                -->
+        </LinearLayout>
+    <!--
+    </FrameLayout>
+    -->
+
+</LinearLayout>

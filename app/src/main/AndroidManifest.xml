@@ -20,7 +20,9 @@
         android:theme="@style/AppTheme">
 
         <!-- this can be removed to simplify widget debugging -->
-        <activity android:name=".application.CalendarActivity" android:exported="true">
+        <activity android:name=".application.CalendarActivity"
+            android:exported="true"
+            android:configChanges="orientation">
         </activity>
 
         <!-- we'll use a common config for now, even though that's not a great idea -->
