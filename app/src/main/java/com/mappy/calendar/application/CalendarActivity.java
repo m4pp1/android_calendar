@@ -238,10 +238,16 @@ public class CalendarActivity
             layoutParams.height = parentHeight / NumRows;
             view.setLayoutParams(layoutParams);
 
+            TextView dom = view.findViewById(R.id.dom);
+            dom.setText(String.valueOf(position));
+
+            boolean fill = (position % 3 == 0);
             TextView ev1 = view.findViewById(R.id.event1);
-            ev1.setText("poo");
+            ev1.setText(fill ? "poo" : "");
             TextView ev2 = view.findViewById(R.id.event2);
-            ev2.setText("wab");
+            ev2.setText(fill ? "wab" : "");
+            TextView ev3 = view.findViewById(R.id.event3);
+            ev3.setText(fill ? "yay" : "");
 
             return view;
         }
