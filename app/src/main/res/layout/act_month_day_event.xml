@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- layout with a single TextView: https://developer.android.com/training/contacts-provider/retrieve-names.html -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/event"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:text="@string/event_hint_text"
+    android:textSize="24dp" />

@@ -231,7 +231,7 @@ public class CalendarActivity
             if (view == null)
                 view = mInflater.inflate(mResource, parent, false);
 
-            int parentHeight = parent.getHeight();
+            int parentHeight = mGridView.getHeight();
             parentHeight -= (NumRows - 1) / mGridView.getVerticalSpacing();
 
             ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
@@ -267,7 +267,7 @@ public class CalendarActivity
             events.add("wab");
 
             ListView listView = findViewById(R.id.listview);
-            listView.setAdapter(new EventAdapter(getContext(), R.layout.widget_week_day_event, events, getLayoutInflater()));
+            listView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater()));
         }
 
         static class EventAdapter extends ArrayAdapter<String>
