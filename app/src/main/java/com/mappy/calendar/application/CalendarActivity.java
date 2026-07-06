@@ -111,6 +111,7 @@ public class CalendarActivity
     }
 
     // >> month view
+    MonthDayAdapter mMonthDayAdapter = null;
     boolean mLandscape;
 
     @Override
@@ -128,6 +129,14 @@ public class CalendarActivity
         {
             setContentView(R.layout.act_month);
 
+            Calendar startDate = Week.GetTodayStart();
+            int todayMonth = startDate.get(Calendar.MONTH);
+            startDate.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            while (startDate.get(Calendar.DAY_OF_MONTH) > 1 && todayMonth == startDate.get(Calendar.MONTH))
+            {
+                startDate.add(Calendar.DAY_OF_MONTH, -7);
+            }
+
             String[] shortWeekdays = new DateFormatSymbols().getShortWeekdays();
             ArrayList<String> dayNames = new ArrayList<>();
             for(int i = 0; i < 7; ++i)
@@ -137,7 +146,7 @@ public class CalendarActivity
             dows.setAdapter(new MonthDowAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
-            days.setAdapter(new MonthDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days));
+            days.setAdapter(mMonthDayAdapter = new MonthDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
             CalendarActivity thisActivity = this;
             days.setOnItemClickListener(new AdapterView.OnItemClickListener()
             {
@@ -210,13 +219,22 @@ public class CalendarActivity
         final LayoutInflater mInflater;
         final @LayoutRes int mResource;
         final GridView mGridView;
+        final Calendar mStartDate;
+        ArrayList<Day> mDays = null;
 
-        public MonthDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView)
+        public MonthDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView, Calendar startDate)
         {
             super(context, resource);
             mInflater = inflater;
             mResource = resource;
             mGridView = gridView;
+            mStartDate = startDate;
+        }
+
+        void setDays(ArrayList<Day> days)
+        {
+            mDays = days;
+            notifyDataSetInvalidated();
         }
 
         final int NumRows = 5;
@@ -242,16 +260,40 @@ public class CalendarActivity
             layoutParams.height = parentHeight / NumRows;
             view.setLayoutParams(layoutParams);
 
-            TextView dom = view.findViewById(R.id.dom);
-            dom.setText(String.valueOf(position));
+            Calendar date = (Calendar)mStartDate.clone();
+            date.add(Calendar.DAY_OF_MONTH, position);
+            int domIndex = date.get(Calendar.DAY_OF_MONTH);
+            long dayMS = date.getTimeInMillis();
 
-            boolean fill = (position % 3 == 0);
+            Day day = null;
+            if (mDays != null)
+                for(Day iterDay : mDays)
+                    if (iterDay.mStart == dayMS)
+                        day = iterDay;
+
+            TextView dom = view.findViewById(R.id.dom);
+            dom.setText(String.valueOf(/*position*/domIndex));
+
+            String text1 = "", text2 = "", text3 = "";
+            if (day != null)
+            {
+                if (day.mRows[0] != null) text1 = day.mRows[0].mTitle;
+                if (day.mRows[1] != null) text2 = day.mRows[1].mTitle;
+                if (day.mRows[2] != null) text3 = day.mRows[2].mTitle;
+            }
+            else if (position % 3 == 0)
+            {
+                text1 = "poo";
+                text2 = "wab";
+                text3 = "yay";
+            }
+
             TextView ev1 = view.findViewById(R.id.event1);
-            ev1.setText(fill ? "poo" : "");
+            ev1.setText(text1);
             TextView ev2 = view.findViewById(R.id.event2);
-            ev2.setText(fill ? "wab" : "");
+            ev2.setText(text2);
             TextView ev3 = view.findViewById(R.id.event3);
-            ev3.setText(fill ? "yay" : "");
+            ev3.setText(text3);
 
             return view;
         }
@@ -536,6 +578,7 @@ public class CalendarActivity
 
         if (mLandscape)
         {
+            mMonthDayAdapter.setDays(activityDays);
         }
         else
         {
