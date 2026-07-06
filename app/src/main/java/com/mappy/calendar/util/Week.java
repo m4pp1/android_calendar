@@ -24,6 +24,7 @@ import com.mappy.loglib.FLogger;
 
 /**
  * Created by mappy on 08/12/2016.
+ * - TODO: >7 days is not a week ;)
  */
 
 public class Week
@@ -39,7 +40,7 @@ public class Week
         void Process(Day[] days, boolean valid);
     }
 
-    public static final int NumDays = 7;
+    public static final int DefaultNumDays = 7;
 
     public static Calendar GetTodayStart()
     {
@@ -62,13 +63,14 @@ public class Week
     private final Calendar mStart;
     private final List<String> mDisabledCalendars;
     private final Handler mHandler;
-    private final Day[] mDays = new Day[NumDays];
+    private final Day[] mDays;
+    private final int mNumDays;
     private final boolean mHasPermissions;
 
     private int mNumCalendars = 0;
     private boolean mAllValid = true;
 
-    public Week(Context context, String logContext, Calendar start, List<String> disabledCalendars, Handler handler)
+    public Week(Context context, String logContext, Calendar start, int numDays, List<String> disabledCalendars, Handler handler)
     {
         SetTag(logContext);
         FLogger.Log(TAG, "ctor");
@@ -77,6 +79,8 @@ public class Week
         mStart = start;
         mDisabledCalendars = disabledCalendars;
         mHandler = handler;
+        mDays = new Day[numDays];
+        mNumDays = numDays;
 
         int permissions = ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CALENDAR);
         mHasPermissions = (permissions == PackageManager.PERMISSION_GRANTED);
@@ -178,7 +182,7 @@ public class Week
 
         ArrayList<QueueDay> queueDays = new ArrayList<>();
 
-        for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
+        for(int dayIndex = 0; dayIndex < mNumDays; ++dayIndex)
         {
             SimpleDateFormat dayFormat = new SimpleDateFormat("E");
             int dow = 0;
@@ -295,7 +299,7 @@ public class Week
             FLogger.Log(TAG, "resu done @ " + resultsParam);
 
         int dayIndex = resultsParam;
-        assert(dayIndex < NumDays);
+        assert(dayIndex < mNumDays);
 
         assert(mDays[dayIndex].mEvents == null);
         mDays[dayIndex].mEvents = results.mEvents;
@@ -351,7 +355,7 @@ public class Week
         // build hashmap
         HashMap<Long, DayRange> eventIDToDayRange = new HashMap<>();
 
-        for(int dayIndex = 0; dayIndex < NumDays; ++dayIndex)
+        for(int dayIndex = 0; dayIndex < mNumDays; ++dayIndex)
         {
             ArrayList<Event> events = mDays[dayIndex].mEvents;
             for(Event event : events)

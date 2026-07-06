@@ -111,6 +111,7 @@ public class CalendarActivity
     }
 
     // >> month view
+    Calendar mCalendarStart;
     MonthDayAdapter mMonthDayAdapter = null;
     boolean mLandscape;
 
@@ -124,18 +125,17 @@ public class CalendarActivity
 
     void SetOrientation(int orientation)
     {
+        Calendar startDate = Week.GetTodayStart();
+        int todayMonth = startDate.get(Calendar.MONTH);
+        startDate.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        while (startDate.get(Calendar.DAY_OF_MONTH) > 1 && todayMonth == startDate.get(Calendar.MONTH))
+            startDate.add(Calendar.DAY_OF_MONTH, -7);
+        mCalendarStart = startDate;
+
         mLandscape = (orientation == Configuration.ORIENTATION_LANDSCAPE);
         if (mLandscape)
         {
             setContentView(R.layout.act_month);
-
-            Calendar startDate = Week.GetTodayStart();
-            int todayMonth = startDate.get(Calendar.MONTH);
-            startDate.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            while (startDate.get(Calendar.DAY_OF_MONTH) > 1 && todayMonth == startDate.get(Calendar.MONTH))
-            {
-                startDate.add(Calendar.DAY_OF_MONTH, -7);
-            }
 
             String[] shortWeekdays = new DateFormatSymbols().getShortWeekdays();
             ArrayList<String> dayNames = new ArrayList<>();
@@ -237,12 +237,17 @@ public class CalendarActivity
             notifyDataSetInvalidated();
         }
 
-        final int NumRows = 5;
+        final static int NumRows = 5;
+
+        public static int GetNumDays()
+        {
+            return NumRows * 7;
+        }
 
         @Override
         public int getCount()
         {
-            return NumRows * 7;
+            return GetNumDays();
         }
 
         @NonNull
@@ -538,9 +543,16 @@ public class CalendarActivity
     {
         FLogger.Log(TAG, "LetsGo");
 
+        // legacy values
+        Calendar start = Week.GetTodayStart();
+        int numDays = Week.DefaultNumDays;
+        // since we don't refresh when the orientation changes, stomp the values with those needed by landscape
+        start = (Calendar)mCalendarStart.clone();
+        numDays = MonthDayAdapter.GetNumDays();
+
         // create week (and start its query)
         List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
-        Week week = new Week(getApplicationContext(), "ACT", Week.GetTodayStart(), disabledCalendars, this);
+        Week week = new Week(getApplicationContext(), "ACT", start, numDays, disabledCalendars, this);
 
         // install click handler
         if (mLandscape)
@@ -582,6 +594,14 @@ public class CalendarActivity
         }
         else
         {
+            // filter to the week
+            long weekStartMS = Week.GetTodayStart().getTimeInMillis();
+            int weekLength = Week.DefaultNumDays;
+            while (activityDays.size() > 0 && activityDays.get(0).mStart < weekStartMS)
+                activityDays.remove(0);
+            while (activityDays.size() > weekLength)
+                activityDays.remove(weekLength);
+
             // set list adapter
             ListView daysList = findViewById(R.id.act_week_days);
             daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
@@ -738,7 +758,8 @@ public class CalendarActivity
                 willExpand = (numToExpand > 0);
 
                 int totalBoostableArea = windowHeight - unboostableArea;
-                boostedHeight = totalBoostableArea / numToExpand;
+                if (numToExpand > 0)
+                    boostedHeight = totalBoostableArea / numToExpand;
             }
 
             // apply boost

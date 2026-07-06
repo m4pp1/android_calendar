@@ -51,7 +51,7 @@ public class CalendarWidget
 
         final Context mContext;
         final RemoteViews mMainView;
-        final RemoteViews[] mDayViews = new RemoteViews[Week.NumDays];
+        final RemoteViews[] mDayViews = new RemoteViews[Week.DefaultNumDays];
 
         AppWidgetManager mAppWidgetManager;
         int mAppWidgetId;
@@ -72,7 +72,7 @@ public class CalendarWidget
 
             int parentId = R.id.widget_layout;
 
-            for(int i = 0; i < Week.NumDays; i++)
+            for(int i = 0; i < Week.DefaultNumDays; i++)
             {
                 RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_week_day);
                 dayView.setTextViewText(R.id.dow, "Loading");
@@ -109,7 +109,7 @@ public class CalendarWidget
             mAppWidgetId = id;
 
             List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(context);
-            new Week(context, mLogContext, Week.GetTodayStart(), disabledCalendars, this);
+            new Week(context, mLogContext, Week.GetTodayStart(), Week.DefaultNumDays, disabledCalendars, this);
 
             // update the click intent from the current time
             SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT);
