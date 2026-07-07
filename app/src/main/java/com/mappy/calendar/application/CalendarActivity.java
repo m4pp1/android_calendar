@@ -154,7 +154,8 @@ public class CalendarActivity
                 public void onItemClick(AdapterView<?> parent, View view, int position, long id)
                 {
                     CloseDayDialog();
-                    mDayDialog = new DayDialog(thisActivity);
+                    Day day = mMonthDayAdapter.getDayForPosition(position);
+                    mDayDialog = new DayDialog(thisActivity, day);
                     mDayDialog.setOnDismissListener(thisActivity);
                     mDayDialog.show();
                 }
@@ -250,6 +251,21 @@ public class CalendarActivity
             return GetNumDays();
         }
 
+        public Day getDayForPosition(int position)
+        {
+            Calendar date = (Calendar)mStartDate.clone();
+            date.add(Calendar.DAY_OF_MONTH, position);
+            //int domIndex = date.get(Calendar.DAY_OF_MONTH); << no easy way to return this
+            long dayMS = date.getTimeInMillis();
+
+            if (mDays != null)
+                for(Day iterDay : mDays)
+                    if (iterDay.mStart == dayMS)
+                        return iterDay;
+
+            return null;
+        }
+
         @NonNull
         @Override
         public View getView(int position, View view, @NonNull ViewGroup parent)
@@ -265,16 +281,10 @@ public class CalendarActivity
             layoutParams.height = parentHeight / NumRows;
             view.setLayoutParams(layoutParams);
 
-            Calendar date = (Calendar)mStartDate.clone();
-            date.add(Calendar.DAY_OF_MONTH, position);
-            int domIndex = date.get(Calendar.DAY_OF_MONTH);
-            long dayMS = date.getTimeInMillis();
-
-            Day day = null;
-            if (mDays != null)
-                for(Day iterDay : mDays)
-                    if (iterDay.mStart == dayMS)
-                        day = iterDay;
+            int domIndex = 0;
+            Day day = getDayForPosition( position );
+            if (day != null)
+                domIndex = day.mDOM;
 
             TextView dom = view.findViewById(R.id.dom);
             dom.setText(String.valueOf(/*position*/domIndex));
@@ -312,9 +322,12 @@ public class CalendarActivity
 
     static class DayDialog extends Dialog
     {
-        DayDialog(Activity activity)
+        final Day mDay;
+
+        DayDialog(Activity activity, Day day)
         {
             super(activity);
+            mDay = day;
         }
 
         @Override protected void onCreate(Bundle savedInstance)
@@ -323,11 +336,21 @@ public class CalendarActivity
             setContentView(R.layout.act_month_day_popup);
 
             Toolbar toolbar = findViewById(R.id.toolbar);
-            toolbar.setTitle("MON");
-
             ArrayList<String> events = new ArrayList<>();
-            events.add("poo");
-            events.add("wab");
+
+            if (mDay != null)
+            {
+                toolbar.setTitle(mDay.mDOWString);
+                for(Event event : mDay.mEvents)
+                    events.add(event.mTitle);
+            }
+            else
+            {
+                // placeholder garbage
+                toolbar.setTitle("MON");
+                events.add("poo");
+                events.add("wab");
+            }
 
             ListView listView = findViewById(R.id.listview);
             listView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater()));
