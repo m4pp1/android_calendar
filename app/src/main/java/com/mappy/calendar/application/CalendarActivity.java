@@ -280,25 +280,31 @@ public class CalendarActivity
             dom.setText(String.valueOf(/*position*/domIndex));
 
             String text1 = "", text2 = "", text3 = "";
+            int color1 = 0, color2 = 0, color3 = 0; // i suspect 0 isn't opaque, which i think is ok
             if (day != null)
             {
-                if (day.mRows[0] != null) text1 = day.mRows[0].mTitle;
-                if (day.mRows[1] != null) text2 = day.mRows[1].mTitle;
-                if (day.mRows[2] != null) text3 = day.mRows[2].mTitle;
+                if (day.mRows[0] != null) { text1 = day.mRows[0].mTitle; color1 = day.mRows[0].mColor; }
+                if (day.mRows[1] != null) { text2 = day.mRows[1].mTitle; color2 = day.mRows[1].mColor; }
+                if (day.mRows[2] != null) { text3 = day.mRows[2].mTitle; color3 = day.mRows[2].mColor; }
             }
-            else if (position % 3 == 0)
+            /*else if (position % 3 == 0)
             {
                 text1 = "poo";
                 text2 = "wab";
                 text3 = "yay";
-            }
+            }*/
 
             TextView ev1 = view.findViewById(R.id.event1);
             ev1.setText(text1);
+            ev1.setBackgroundColor(color1);
+
             TextView ev2 = view.findViewById(R.id.event2);
             ev2.setText(text2);
+            ev2.setBackgroundColor(color2);
+
             TextView ev3 = view.findViewById(R.id.event3);
             ev3.setText(text3);
+            ev3.setBackgroundColor(color3);
 
             return view;
         }
