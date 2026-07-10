@@ -1,6 +1,12 @@
 package com.mappy.calendar.util;
 
+import android.content.Context;
+
+import com.mappy.calendar.R;
+
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 
 /**
  * Created by mappy on 08/12/2016.
@@ -36,5 +42,27 @@ public class Day
     void ClearRows()
     {
         mRows = new Event[NumRows];
+    }
+
+    public String DescribeEvent(Context context, Event event)
+    {
+        if (event.mAllDay)
+            return context.getString(R.string.act_all_day);
+        else
+        {
+            // to debug the below issue you can add 'dd ' to the start of the format string
+            SimpleDateFormat format = new SimpleDateFormat("HH:mm");
+            long start = event.mStart;
+
+            // if the event starts before the start of our day,
+            // since we only show the start time,
+            // it's confusing if we show the time it started on that previous day
+            // so just show the start of today
+            if (start < mStart)
+                start = mStart;
+
+            Date date = new Date(start);
+            return format.format(date);
+        }
     }
 }

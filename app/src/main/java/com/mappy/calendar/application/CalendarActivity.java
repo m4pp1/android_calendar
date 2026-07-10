@@ -372,7 +372,7 @@ public class CalendarActivity
 
                 toolbar.setText(format.format(date));
                 for(Event event : mDay.mEvents)
-                    events.add(event.mTitle);
+                    events.add(mDay.DescribeEvent(getContext(), event) + " " + event.mTitle);
             }
             /*else
             {
@@ -876,24 +876,7 @@ public class CalendarActivity
             container.setBackgroundTintList(mColorStateList);
 
             TextView timeText = eventView.findViewById(R.id.act_event_time);
-            if (event.mAllDay)
-                timeText.setText(R.string.act_all_day);
-            else
-            {
-                // to debug the below issue you can add 'dd ' to the start of the format string
-                SimpleDateFormat format = new SimpleDateFormat("HH:mm");
-                long start = event.mStart;
-
-                // if the event starts before the start of our day,
-                // since we only show the start time,
-                // it's confusing if we show the time it started on that previous day
-                // so just show the start of today
-                if (start < mDay.mStart)
-                    start = mDay.mStart;
-
-                Date date = new Date(start);
-                timeText.setText(format.format(date));
-            }
+            timeText.setText(mDay.DescribeEvent(mLayoutInflater.getContext(), event));
 
             TextView rowText = eventView.findViewById(R.id.act_event_title);
             rowText.setHint("");
