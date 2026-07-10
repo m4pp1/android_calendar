@@ -1,6 +1,8 @@
 package com.mappy.calendar.util;
 
 import android.content.Context;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.mappy.calendar.R;
 
@@ -64,5 +66,16 @@ public class Day
             Date date = new Date(start);
             return format.format(date);
         }
+    }
+
+    public static void PadTextViewTime(TextView textView)
+    {
+        // clunky mechanism of setting width to theoretical 'worst case'
+        String text = textView.getContext().getResources().getString(R.string.act_all_day);
+        android.graphics.Paint paint = textView.getPaint();
+        int widthPixels = Math.round(paint.measureText(text));
+        ViewGroup.LayoutParams layoutParams = textView.getLayoutParams();
+        layoutParams.width = (int)(widthPixels);
+        textView.setLayoutParams(layoutParams);
     }
 }

@@ -363,52 +363,50 @@ public class CalendarActivity
             setContentView(R.layout.act_month_day_popup);
 
             TextView toolbar = findViewById(R.id.toolbar_title);
-            ArrayList<String> events = new ArrayList<>();
+            ArrayList<Event> events = new ArrayList<>();
 
             if (mDay != null)
             {
                 Date date = new Date(mDay.mStart);
                 SimpleDateFormat format = new SimpleDateFormat("E d MMM y");
-
                 toolbar.setText(format.format(date));
-                for(Event event : mDay.mEvents)
-                    events.add(mDay.DescribeEvent(getContext(), event) + " " + event.mTitle);
+
+                events = mDay.mEvents;
             }
-            /*else
-            {
-                // placeholder garbage
-                toolbar.setText("MON");
-                events.add("poo");
-                events.add("wab");
-            }*/
 
             ListView listView = findViewById(R.id.listview);
-            listView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater()));
+            listView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater(), mDay));
         }
 
-        static class EventAdapter extends ArrayAdapter<String>
+        static class EventAdapter extends ArrayAdapter<Event>
         {
             final LayoutInflater mInflater;
             final @LayoutRes int mResource;
+            final Day mDay;
 
-            public EventAdapter(@NonNull Context context, @LayoutRes int resource, @NonNull List<String> objects, LayoutInflater inflater)
+            public EventAdapter(@NonNull Context context, @LayoutRes int resource, @NonNull List<Event> objects, LayoutInflater inflater, Day day)
             {
                 super(context, resource, objects);
                 mInflater = inflater;
                 mResource = resource;
+                mDay = day;
             }
 
             @NonNull
             @Override
             public View getView(int position, View view, @NonNull ViewGroup parent)
             {
-                String event = getItem(position);
+                Event event = getItem(position);
 
                 if (view == null)
                     view = mInflater.inflate(mResource, parent, false);
 
-                TextView textView = view.findViewById(R.id.event);
-                textView.setText(event);
+                TextView timeTextView = view.findViewById(R.id.act_event_time);
+                timeTextView.setText(mDay != null ? mDay.DescribeEvent(getContext(), event) : "");
+                Day.PadTextViewTime(timeTextView);
+
+                TextView titleTextView = view.findViewById(R.id.act_event_title);
+                titleTextView.setText(event.mTitle);
 
                 return view;
             }
@@ -877,18 +875,11 @@ public class CalendarActivity
 
             TextView timeText = eventView.findViewById(R.id.act_event_time);
             timeText.setText(mDay.DescribeEvent(mLayoutInflater.getContext(), event));
+            Day.PadTextViewTime(timeText);
 
             TextView rowText = eventView.findViewById(R.id.act_event_title);
             rowText.setHint("");
             rowText.setText(event.mTitle);
-
-            // clunky mechanism of setting width to theoretical 'worst case'
-            String text = getContext().getResources().getString(R.string.act_all_day);
-            android.graphics.Paint paint = timeText.getPaint();
-            int widthPixels = Math.round(paint.measureText(text));
-            ViewGroup.LayoutParams layoutParams = timeText.getLayoutParams();
-            layoutParams.width = (int)(widthPixels);
-            timeText.setLayoutParams(layoutParams);
 
             return eventView;
         }
