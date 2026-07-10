@@ -7,4 +7,4 @@
     android:ellipsize="end"
     android:maxLines="1"
     android:text="@string/event_hint_text"
-    android:textSize="24dp" />
+    android:textSize="@dimen/month_popup_event_textsize" />
