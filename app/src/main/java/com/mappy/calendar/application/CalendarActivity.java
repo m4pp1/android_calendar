@@ -362,22 +362,25 @@ public class CalendarActivity
             super.onCreate(savedInstance);
             setContentView(R.layout.act_month_day_popup);
 
-            Toolbar toolbar = findViewById(R.id.toolbar);
+            TextView toolbar = findViewById(R.id.toolbar_title);
             ArrayList<String> events = new ArrayList<>();
 
             if (mDay != null)
             {
-                toolbar.setTitle(mDay.mDOWString);
+                Date date = new Date(mDay.mStart);
+                SimpleDateFormat format = new SimpleDateFormat("E d MMM y");
+
+                toolbar.setText(format.format(date));
                 for(Event event : mDay.mEvents)
                     events.add(event.mTitle);
             }
-            else
+            /*else
             {
                 // placeholder garbage
-                toolbar.setTitle("MON");
+                toolbar.setText("MON");
                 events.add("poo");
                 events.add("wab");
-            }
+            }*/
 
             ListView listView = findViewById(R.id.listview);
             listView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater()));

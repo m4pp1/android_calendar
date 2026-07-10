@@ -7,14 +7,17 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
+    <TextView
+        android:id="@+id/toolbar_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorPrimary"
         android:minHeight="?attr/actionBarSize"
-        android:theme="?attr/actionBarTheme"
-        app:titleTextAppearance="@style/DayPopup.Toolbar.TitleText"/>
+        android:textSize="@dimen/month_popup_event_textsize"
+        android:text="today"
+        android:textAlignment="center"
+        android:gravity="center"
+        android:layout_gravity="center_horizontal" />
 
     <ListView
         android:id="@+id/listview"
