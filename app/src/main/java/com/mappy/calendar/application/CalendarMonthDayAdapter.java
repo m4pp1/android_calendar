@@ -1,0 +1,152 @@
+package com.mappy.calendar.application;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.GridView;
+import android.widget.TextView;
+
+import androidx.annotation.IdRes;
+import androidx.annotation.LayoutRes;
+import androidx.annotation.NonNull;
+
+import com.mappy.calendar.R;
+import com.mappy.calendar.util.Day;
+import com.mappy.calendar.util.Event;
+import com.mappy.calendar.util.Week;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+
+class CalendarMonthDayAdapter extends ArrayAdapter<String>
+{
+    final LayoutInflater mInflater;
+    final @LayoutRes int mResource;
+    final GridView mGridView;
+    final Calendar mStartDate;
+    ArrayList<Day> mDays = null;
+    Day mToday = null;
+
+    public CalendarMonthDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView, Calendar startDate)
+    {
+        super(context, resource);
+        mInflater = inflater;
+        mResource = resource;
+        mGridView = gridView;
+        mStartDate = startDate;
+    }
+
+    void setDays(ArrayList<Day> days)
+    {
+        mDays = days;
+
+        Calendar startOfDay = Week.GetTodayStart();
+        mToday = getDayForMS(startOfDay.getTimeInMillis());
+
+        notifyDataSetInvalidated();
+    }
+
+    final static int NumRows = 5;
+
+    public static int GetNumDays()
+    {
+        return NumRows * 7;
+    }
+
+    @Override
+    public int getCount()
+    {
+        return GetNumDays();
+    }
+
+    public Day getDayForPosition(int position)
+    {
+        Calendar date = (Calendar) mStartDate.clone();
+        date.add(Calendar.DAY_OF_MONTH, position);
+        //int domIndex = date.get(Calendar.DAY_OF_MONTH); << no easy way to return this
+        long dayMS = date.getTimeInMillis();
+        return getDayForMS(dayMS);
+    }
+
+    Day getDayForMS(long dayMS)
+    {
+        if (mDays != null)
+            for(Day iterDay : mDays)
+                if (iterDay.mStart == dayMS)
+                    return iterDay;
+
+        return null;
+    }
+
+    @NonNull
+    @Override
+    public View getView(int position, View view, @NonNull ViewGroup parent)
+    {
+        //Day day = getItem(position);
+        if (view == null)
+            view = mInflater.inflate(mResource, parent, false);
+
+        int parentHeight = mGridView.getHeight();
+        parentHeight -= (NumRows - 1) / mGridView.getVerticalSpacing();
+
+        ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
+        layoutParams.height = parentHeight / NumRows;
+        view.setLayoutParams(layoutParams);
+
+        int domIndex = 0;
+        Day day = getDayForPosition( position );
+        if (day != null)
+            domIndex = day.mDOM;
+
+        TextView dom = view.findViewById(R.id.dom);
+        boolean isToday = (day == mToday);
+        dom.setText(String.valueOf(/*position*/domIndex));
+        dom.setBackgroundResource(R.drawable.filled_rounded_thin);
+        dom.setTextColor(isToday ? Color.BLACK : Color.WHITE);
+        dom.setBackgroundColor(isToday ? Color.WHITE : 0);
+
+        @IdRes int[] resId = {
+                R.id.event1,
+                R.id.event2,
+                R.id.event3
+        };
+        for(int i = 0; i < 3; ++i)
+        {
+            String name = "";
+            int backgroundColor = 0; // i suspect 0 isn't opaque, which i think is ok
+            int textColor = Color.WHITE;
+
+                /*if (position % 3 == 0)
+                {
+                    text1 = "poo";
+                    text2 = "wab";
+                    text3 = "yay";
+                }*/
+
+            if (day != null)
+            {
+                Event event = day.mRows[i];
+                if (event != null)
+                {
+                    name = event.mTitle;
+                    backgroundColor = event.mColor;
+                }
+            }
+
+            float[] hsv = new float[3];
+            Color.colorToHSV(backgroundColor, hsv);
+            if (hsv[2] >= 0.5)
+                textColor = Color.BLACK;
+
+            TextView textView = view.findViewById(resId[i]);
+            textView.setText(name);
+            textView.setTextColor(textColor);
+            textView.setBackgroundColor(backgroundColor);
+        }
+
+        return view;
+    }
+};

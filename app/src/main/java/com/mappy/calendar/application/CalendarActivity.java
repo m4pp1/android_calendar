@@ -1,29 +1,22 @@
 package com.mappy.calendar.application;
 
 import android.Manifest;
-import android.app.Activity;
-import android.app.Dialog;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Color;
-import android.graphics.Point;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
 import android.util.Log;
-import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -33,21 +26,16 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
-import androidx.annotation.DrawableRes;
-import androidx.annotation.IdRes;
-import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 
 import java.text.DateFormatSymbols;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 
 import com.mappy.calendar.util.CalendarPreferences;
@@ -118,7 +106,7 @@ public class CalendarActivity
 
     // >> month view
     Calendar mCalendarStart;
-    MonthDayAdapter mMonthDayAdapter = null;
+    CalendarMonthDayAdapter mMonthDayAdapter = null;
     boolean mLandscape;
 
     @Override
@@ -149,10 +137,10 @@ public class CalendarActivity
                 dayNames.add(shortWeekdays[ ((i + 1) % 7) + 1].toUpperCase()); // de-americanise indices
 
             GridView dows = findViewById(R.id.month_dow);
-            dows.setAdapter(new MonthDowAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
+            dows.setAdapter(new CalendarMonthDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
-            days.setAdapter(mMonthDayAdapter = new MonthDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
+            days.setAdapter(mMonthDayAdapter = new CalendarMonthDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
             CalendarActivity thisActivity = this;
             days.setOnItemClickListener(new AdapterView.OnItemClickListener()
             {
@@ -161,7 +149,7 @@ public class CalendarActivity
                 {
                     CloseDayDialog();
                     Day day = mMonthDayAdapter.getDayForPosition(position);
-                    mDayDialog = new DayDialog(thisActivity, day);
+                    mDayDialog = new CalendarMonthPopup(thisActivity, day);
                     mDayDialog.setOnDismissListener(thisActivity);
                     mDayDialog.show();
                 }
@@ -178,261 +166,7 @@ public class CalendarActivity
         }
     }
 
-    static class MonthDowAdapter extends ArrayAdapter<String>
-    {
-        final Context mContext;
-        final LayoutInflater mInflater;
-        final @LayoutRes int mResource;
-
-        public MonthDowAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, ArrayList<String> days)
-        {
-            super(context, resource, days);
-            mContext = context;
-            mInflater = inflater;
-            mResource = resource;
-        }
-
-        @Override
-        public int getCount()
-        {
-            return 7;
-        }
-
-        @NonNull
-        @Override
-        public View getView(int position, View view, @NonNull ViewGroup parent)
-        {
-            String name = getItem(position);
-
-            if (view == null)
-                view = mInflater.inflate(mResource, parent, false);
-
-            ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
-            layoutParams.height = parent.getHeight();
-            view.setLayoutParams(layoutParams);
-
-            @DrawableRes int background = Colors.GetDOWDrawable(mContext, position);
-            view.setBackgroundResource(background);
-
-            TextView textView = view.findViewById(R.id.dow);
-            textView.setText(name);
-
-            return view;
-        }
-    };
-
-    static class MonthDayAdapter extends ArrayAdapter<String>
-    {
-        final LayoutInflater mInflater;
-        final @LayoutRes int mResource;
-        final GridView mGridView;
-        final Calendar mStartDate;
-        ArrayList<Day> mDays = null;
-        Day mToday = null;
-
-        public MonthDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView, Calendar startDate)
-        {
-            super(context, resource);
-            mInflater = inflater;
-            mResource = resource;
-            mGridView = gridView;
-            mStartDate = startDate;
-        }
-
-        void setDays(ArrayList<Day> days)
-        {
-            mDays = days;
-
-            Calendar startOfDay = Week.GetTodayStart();
-            mToday = getDayForMS(startOfDay.getTimeInMillis());
-
-            notifyDataSetInvalidated();
-        }
-
-        final static int NumRows = 5;
-
-        public static int GetNumDays()
-        {
-            return NumRows * 7;
-        }
-
-        @Override
-        public int getCount()
-        {
-            return GetNumDays();
-        }
-
-        public Day getDayForPosition(int position)
-        {
-            Calendar date = (Calendar) mStartDate.clone();
-            date.add(Calendar.DAY_OF_MONTH, position);
-            //int domIndex = date.get(Calendar.DAY_OF_MONTH); << no easy way to return this
-            long dayMS = date.getTimeInMillis();
-            return getDayForMS(dayMS);
-        }
-
-        Day getDayForMS(long dayMS)
-        {
-            if (mDays != null)
-                for(Day iterDay : mDays)
-                    if (iterDay.mStart == dayMS)
-                        return iterDay;
-
-            return null;
-        }
-
-        @NonNull
-        @Override
-        public View getView(int position, View view, @NonNull ViewGroup parent)
-        {
-            //Day day = getItem(position);
-            if (view == null)
-                view = mInflater.inflate(mResource, parent, false);
-
-            int parentHeight = mGridView.getHeight();
-            parentHeight -= (NumRows - 1) / mGridView.getVerticalSpacing();
-
-            ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
-            layoutParams.height = parentHeight / NumRows;
-            view.setLayoutParams(layoutParams);
-
-            int domIndex = 0;
-            Day day = getDayForPosition( position );
-            if (day != null)
-                domIndex = day.mDOM;
-
-            TextView dom = view.findViewById(R.id.dom);
-            boolean isToday = (day == mToday);
-            dom.setText(String.valueOf(/*position*/domIndex));
-            dom.setBackgroundResource(R.drawable.filled_rounded_thin);
-            dom.setTextColor(isToday ? Color.BLACK : Color.WHITE);
-            dom.setBackgroundColor(isToday ? Color.WHITE : 0);
-
-            @IdRes int[] resId = {
-                R.id.event1,
-                R.id.event2,
-                R.id.event3
-            };
-            for(int i = 0; i < 3; ++i)
-            {
-                String name = "";
-                int backgroundColor = 0; // i suspect 0 isn't opaque, which i think is ok
-                int textColor = Color.WHITE;
-
-                /*if (position % 3 == 0)
-                {
-                    text1 = "poo";
-                    text2 = "wab";
-                    text3 = "yay";
-                }*/
-
-                if (day != null)
-                {
-                    Event event = day.mRows[i];
-                    if (event != null)
-                    {
-                        name = event.mTitle;
-                        backgroundColor = event.mColor;
-                    }
-                }
-
-                float[] hsv = new float[3];
-                Color.colorToHSV(backgroundColor, hsv);
-                if (hsv[2] >= 0.5)
-                    textColor = Color.BLACK;
-
-                TextView textView = view.findViewById(resId[i]);
-                textView.setText(name);
-                textView.setTextColor(textColor);
-                textView.setBackgroundColor(backgroundColor);
-            }
-
-            return view;
-        }
-    };
-
-    static class DayDialog extends Dialog
-    {
-        final Day mDay;
-
-        DayDialog(Activity activity, Day day)
-        {
-            super(activity);
-            mDay = day;
-        }
-
-        @Override protected void onCreate(Bundle savedInstance)
-        {
-            super.onCreate(savedInstance);
-            setContentView(R.layout.act_month_day_popup);
-
-            // wider dialogs:
-            // failed, but felt right: https://stackoverflow.com/a/67087298
-            // - create a style in styles.xml deriving android:style/Theme.Dialog
-            //   and set this our LinearLayout as android:theme="@style/DayPopupStyle"
-            //   (this much does work, as other themes affect the colouring)
-            // - set android:windowMinWidthMajor (or windowFixedWidthMajor) to "90%"
-            //   note major means landscape
-            //   seems ignored
-            // feels hacky, but works: https://stackoverflow.com/a/57396286
-            Window window = getWindow();
-            Display display = window.getWindowManager().getDefaultDisplay();
-            Point size = new Point();
-            display.getSize(size);
-            window.setLayout( (int)(size.x * 0.80), WindowManager.LayoutParams.WRAP_CONTENT);
-
-            TextView toolbar = findViewById(R.id.toolbar_title);
-            ArrayList<Event> events = new ArrayList<>();
-
-            if (mDay != null)
-            {
-                Date date = new Date(mDay.mStart);
-                SimpleDateFormat format = new SimpleDateFormat("E d MMM y");
-                toolbar.setText(format.format(date));
-
-                events = mDay.mEvents;
-            }
-
-            ListView listView = findViewById(R.id.listview);
-            listView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater(), mDay));
-        }
-
-        static class EventAdapter extends ArrayAdapter<Event>
-        {
-            final LayoutInflater mInflater;
-            final @LayoutRes int mResource;
-            final Day mDay;
-
-            public EventAdapter(@NonNull Context context, @LayoutRes int resource, @NonNull List<Event> objects, LayoutInflater inflater, Day day)
-            {
-                super(context, resource, objects);
-                mInflater = inflater;
-                mResource = resource;
-                mDay = day;
-            }
-
-            @NonNull
-            @Override
-            public View getView(int position, View view, @NonNull ViewGroup parent)
-            {
-                Event event = getItem(position);
-
-                if (view == null)
-                    view = mInflater.inflate(mResource, parent, false);
-
-                TextView timeTextView = view.findViewById(R.id.act_event_time);
-                timeTextView.setText(mDay != null ? mDay.DescribeEvent(getContext(), event) : "");
-                Day.PadTextViewTime(timeTextView);
-
-                TextView titleTextView = view.findViewById(R.id.act_event_title);
-                titleTextView.setText(event.mTitle);
-
-                return view;
-            }
-        }
-    }
-
-    DayDialog mDayDialog = null;
+    CalendarMonthPopup mDayDialog = null;
 
     void CloseDayDialog()
     {
@@ -624,7 +358,7 @@ public class CalendarActivity
         int numDays = Week.DefaultNumDays;
         // since we don't refresh when the orientation changes, stomp the values with those needed by landscape
         start = (Calendar)mCalendarStart.clone();
-        numDays = MonthDayAdapter.GetNumDays();
+        numDays = CalendarMonthDayAdapter.GetNumDays();
 
         // create week (and start its query)
         List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
