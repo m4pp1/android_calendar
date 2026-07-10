@@ -224,6 +224,7 @@ public class CalendarActivity
         final GridView mGridView;
         final Calendar mStartDate;
         ArrayList<Day> mDays = null;
+        Day mToday = null;
 
         public MonthDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView, Calendar startDate)
         {
@@ -237,6 +238,10 @@ public class CalendarActivity
         void setDays(ArrayList<Day> days)
         {
             mDays = days;
+
+            Calendar startOfDay = Week.GetTodayStart();
+            mToday = getDayForMS(startOfDay.getTimeInMillis());
+
             notifyDataSetInvalidated();
         }
 
@@ -255,11 +260,15 @@ public class CalendarActivity
 
         public Day getDayForPosition(int position)
         {
-            Calendar date = (Calendar)mStartDate.clone();
+            Calendar date = (Calendar) mStartDate.clone();
             date.add(Calendar.DAY_OF_MONTH, position);
             //int domIndex = date.get(Calendar.DAY_OF_MONTH); << no easy way to return this
             long dayMS = date.getTimeInMillis();
+            return getDayForMS(dayMS);
+        }
 
+        Day getDayForMS(long dayMS)
+        {
             if (mDays != null)
                 for(Day iterDay : mDays)
                     if (iterDay.mStart == dayMS)
@@ -289,7 +298,11 @@ public class CalendarActivity
                 domIndex = day.mDOM;
 
             TextView dom = view.findViewById(R.id.dom);
+            boolean isToday = (day == mToday);
             dom.setText(String.valueOf(/*position*/domIndex));
+            dom.setBackgroundResource(R.drawable.filled_rounded_thin);
+            dom.setTextColor(isToday ? Color.BLACK : Color.WHITE);
+            dom.setBackgroundColor(isToday ? Color.WHITE : 0);
 
             @IdRes int[] resId = {
                 R.id.event1,
