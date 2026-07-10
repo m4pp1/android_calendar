@@ -401,6 +401,9 @@ public class CalendarActivity
         if (mLandscape)
         {
             mMonthDayAdapter.setDays(activityDays);
+
+            if (mDayDialog != null)
+                mDayDialog.Refresh(activityDays);
         }
         else
         {

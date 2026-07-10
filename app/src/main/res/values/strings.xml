@@ -26,6 +26,10 @@
 
     <string name="act_all_day">ALL DAY</string>
 
+    <!-- month view -->
+
+    <string name="add_event">Add event</string>
+
     <!-- preferences -->
 
     <string name="prefs_widget_click_action_heading">Widget click action</string>
