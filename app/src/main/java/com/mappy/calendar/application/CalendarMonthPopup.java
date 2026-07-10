@@ -2,15 +2,20 @@ package com.mappy.calendar.application;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.ContentUris;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Point;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.CalendarContract;
 import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -71,6 +76,18 @@ class CalendarMonthPopup extends Dialog
 
         ListView listView = findViewById(R.id.listview);
         listView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater(), mDay));
+        listView.setOnItemClickListener(this::EventClicked);
+    }
+
+    public void EventClicked(AdapterView<?> parent, View view, int position, long id)
+    {
+        Event event = mDay.mEvents.get(position);
+
+        // from CalendarActivity.OnEventClicked()
+        Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.mID);
+        Intent intent = new Intent(Intent.ACTION_VIEW)
+                .setData(uri);
+        getContext().startActivity(intent);
     }
 
     static class EventAdapter extends ArrayAdapter<Event>
