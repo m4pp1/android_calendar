@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
@@ -29,6 +30,7 @@ import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
+import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -289,32 +291,44 @@ public class CalendarActivity
             TextView dom = view.findViewById(R.id.dom);
             dom.setText(String.valueOf(/*position*/domIndex));
 
-            String text1 = "", text2 = "", text3 = "";
-            int color1 = 0, color2 = 0, color3 = 0; // i suspect 0 isn't opaque, which i think is ok
-            if (day != null)
+            @IdRes int[] resId = {
+                R.id.event1,
+                R.id.event2,
+                R.id.event3
+            };
+            for(int i = 0; i < 3; ++i)
             {
-                if (day.mRows[0] != null) { text1 = day.mRows[0].mTitle; color1 = day.mRows[0].mColor; }
-                if (day.mRows[1] != null) { text2 = day.mRows[1].mTitle; color2 = day.mRows[1].mColor; }
-                if (day.mRows[2] != null) { text3 = day.mRows[2].mTitle; color3 = day.mRows[2].mColor; }
+                String name = "";
+                int backgroundColor = 0; // i suspect 0 isn't opaque, which i think is ok
+                int textColor = Color.WHITE;
+
+                /*if (position % 3 == 0)
+                {
+                    text1 = "poo";
+                    text2 = "wab";
+                    text3 = "yay";
+                }*/
+
+                if (day != null)
+                {
+                    Event event = day.mRows[i];
+                    if (event != null)
+                    {
+                        name = event.mTitle;
+                        backgroundColor = event.mColor;
+                    }
+                }
+
+                float[] hsv = new float[3];
+                Color.colorToHSV(backgroundColor, hsv);
+                if (hsv[2] >= 0.5)
+                    textColor = Color.BLACK;
+
+                TextView textView = view.findViewById(resId[i]);
+                textView.setText(name);
+                textView.setTextColor(textColor);
+                textView.setBackgroundColor(backgroundColor);
             }
-            /*else if (position % 3 == 0)
-            {
-                text1 = "poo";
-                text2 = "wab";
-                text3 = "yay";
-            }*/
-
-            TextView ev1 = view.findViewById(R.id.event1);
-            ev1.setText(text1);
-            ev1.setBackgroundColor(color1);
-
-            TextView ev2 = view.findViewById(R.id.event2);
-            ev2.setText(text2);
-            ev2.setBackgroundColor(color2);
-
-            TextView ev3 = view.findViewById(R.id.event3);
-            ev3.setText(text3);
-            ev3.setBackgroundColor(color3);
 
             return view;
         }
