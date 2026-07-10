@@ -180,6 +180,9 @@ public class CalendarActivity
     @Override
     public void onDismiss(DialogInterface dialog)
     {
+        // note: we get an error when we dismiss by clicking outside the dialog,
+        // per https://stackoverflow.com/a/45307835
+        // implication is this can't be fixed
         mDayDialog = null;
     }
     // << month view
