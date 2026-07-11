@@ -36,12 +36,20 @@
 
         </ListView>
 
-        <Button
-            android:id="@+id/add_button"
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="@color/colorPrimary"
-            android:text="@string/add_event" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/add_button"
+                android:layout_width="160dp"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:backgroundTint="@color/colorPrimary"
+                android:text="@string/add_event" />
+        </RelativeLayout>
+
     </LinearLayout>
 
 </LinearLayout>
