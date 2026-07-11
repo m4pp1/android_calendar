@@ -46,7 +46,7 @@ public class Day
         mRows = new Event[NumRows];
     }
 
-    public String DescribeEvent(Context context, Event event)
+    public String DescribeEvent(Context context, Event event, boolean showRange)
     {
         if (event.mAllDay)
             return context.getString(R.string.act_all_day);
@@ -64,14 +64,23 @@ public class Day
                 start = mStart;
 
             Date date = new Date(start);
-            return format.format(date);
+            String text = format.format(date);
+
+            if (showRange)
+            {
+                long end = Math.min( event.mEnd, mEnd );
+                text += " - ";
+                text += format.format( new Date(end) );
+            }
+
+            return text;
         }
     }
 
-    public static void PadTextViewTime(TextView textView)
+    public static void PadTextViewTime(TextView textView, boolean showRange)
     {
         // clunky mechanism of setting width to theoretical 'worst case'
-        String text = textView.getContext().getResources().getString(R.string.act_all_day);
+        String text = textView.getContext().getResources().getString(showRange ? R.string.act_long_range : R.string.act_all_day);
         android.graphics.Paint paint = textView.getPaint();
         int widthPixels = Math.round(paint.measureText(text));
         ViewGroup.LayoutParams layoutParams = textView.getLayoutParams();

@@ -174,8 +174,9 @@ class CalendarMonthPopup extends Dialog
                 view = mInflater.inflate(mResource, parent, false);
 
             TextView timeTextView = view.findViewById(R.id.act_event_time);
-            timeTextView.setText(mDay != null ? mDay.DescribeEvent(getContext(), event) : "");
-            Day.PadTextViewTime(timeTextView);
+            boolean showRange = true;
+            timeTextView.setText(mDay != null ? mDay.DescribeEvent(getContext(), event, showRange) : "");
+            Day.PadTextViewTime(timeTextView, showRange);
 
             TextView titleTextView = view.findViewById(R.id.act_event_title);
             titleTextView.setText(event.mTitle);

@@ -633,8 +633,9 @@ public class CalendarActivity
             container.setBackgroundTintList(mColorStateList);
 
             TextView timeText = eventView.findViewById(R.id.act_event_time);
-            timeText.setText(mDay.DescribeEvent(mLayoutInflater.getContext(), event));
-            Day.PadTextViewTime(timeText);
+            boolean showRange = false;
+            timeText.setText(mDay.DescribeEvent(mLayoutInflater.getContext(), event, showRange));
+            Day.PadTextViewTime(timeText, showRange);
 
             TextView rowText = eventView.findViewById(R.id.act_event_title);
             rowText.setHint("");
