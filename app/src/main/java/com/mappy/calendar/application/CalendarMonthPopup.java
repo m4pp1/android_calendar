@@ -56,74 +56,16 @@ class CalendarMonthPopup extends Dialog
 
         TextView toolbar = findViewById(R.id.toolbar_title);
         String toolbarTitle = "unknown";
-
         if (mDay != null)
         {
             Date date = new Date(mDay.mStart);
             SimpleDateFormat format = new SimpleDateFormat("E d MMM y");
             toolbarTitle = format.format(date);
         }
-
-        // wider dialogs:
-        // failed, but felt right: https://stackoverflow.com/a/67087298
-        // - create a style in styles.xml deriving android:style/Theme.Dialog
-        //   and set this our LinearLayout as android:theme="@style/DayPopupStyle"
-        //   (this much does work, as other themes affect the colouring)
-        // - set android:windowMinWidthMajor (or windowFixedWidthMajor) to "90%"
-        //   note major means landscape
-        //   seems ignored
-        // feels hacky, but works: https://stackoverflow.com/a/57396286
-        Window window = getWindow();
-        Display display = window.getWindowManager().getDefaultDisplay();
-        Point size = new Point();
-        display.getSize(size);
-
-        // currently text size of toolbar and items are the same
-        android.graphics.Paint paint = toolbar.getPaint();
-        float maxWidth = paint.measureText(toolbarTitle);
-
-        if (mDay != null && mDay.mEvents.size() > 0)
-        {
-            Resources resources = getContext().getResources();
-
-            float gapMargin = resources.getDimension(R.dimen.act_time_event_margin);
-            float gapWidth = resources.getDimension(R.dimen.act_time_event_gap);
-            float totalGap = gapMargin + gapWidth + gapMargin;
-            float listviewPadding = resources.getDimension(R.dimen.act_month_popup_event_padding);
-
-            String timeText = Day.GetTextViewTimeString(getContext(), showRange);
-            float timeWidth = paint.measureText(timeText);
-
-            for(Event event : mDay.mEvents)
-            {
-                String titleText = event.mTitle;
-                float titleWidth = paint.measureText(titleText);
-
-                float eventWidth =
-                    listviewPadding +
-                    timeWidth +
-                    totalGap +
-                    titleWidth +
-                    listviewPadding;
-
-                maxWidth = Math.max(maxWidth, eventWidth);
-            }
-        }
-
-        float magicNumberPadding = 100.0f;
-        float finalWidth = maxWidth + magicNumberPadding;
-        finalWidth = Math.min( finalWidth, size.x * 0.80f);
-        window.setLayout((int)finalWidth , WindowManager.LayoutParams.WRAP_CONTENT);
-
-        // dim the background further, better for dark mode
-        // as we're using a black background where you'd normally use elevation
-        //window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        //window.getAttributes().dimAmount = 0.8f;
+        toolbar.setText(toolbarTitle);
 
         if (mDay != null)
         {
-            toolbar.setText(toolbarTitle);
-
             @DrawableRes int dowDrawable = Colors.GetDOWDrawable(getContext(), mDay.mDOW);
             toolbar.setBackgroundResource(dowDrawable);
         }
@@ -144,6 +86,68 @@ class CalendarMonthPopup extends Dialog
             events = mDay.mEvents;
 
         mListView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater(), mDay));
+
+        CalculateWindowSize();
+    }
+
+    void CalculateWindowSize()
+    {
+        // wider dialogs:
+        // failed, but felt right: https://stackoverflow.com/a/67087298
+        // - create a style in styles.xml deriving android:style/Theme.Dialog
+        //   and set this our LinearLayout as android:theme="@style/DayPopupStyle"
+        //   (this much does work, as other themes affect the colouring)
+        // - set android:windowMinWidthMajor (or windowFixedWidthMajor) to "90%"
+        //   note major means landscape
+        //   seems ignored
+        // feels hacky, but works: https://stackoverflow.com/a/57396286
+        Window window = getWindow();
+        Display display = window.getWindowManager().getDefaultDisplay();
+        Point size = new Point();
+        display.getSize(size);
+
+        // currently text size of toolbar and items are the same
+        TextView toolbar = findViewById(R.id.toolbar_title);
+        android.graphics.Paint paint = toolbar.getPaint();
+        float maxWidth = paint.measureText((String) toolbar.getText());
+
+        if (mDay != null && mDay.mEvents.size() > 0)
+        {
+            Resources resources = getContext().getResources();
+
+            float gapMargin = resources.getDimension(R.dimen.act_time_event_margin);
+            float gapWidth = resources.getDimension(R.dimen.act_time_event_gap);
+            float totalGap = gapMargin + gapWidth + gapMargin;
+            float listviewPadding = resources.getDimension(R.dimen.act_month_popup_event_padding);
+
+            String timeText = Day.GetTextViewTimeString(getContext(), showRange);
+            float timeWidth = paint.measureText(timeText);
+
+            for(Event event : mDay.mEvents)
+            {
+                String titleText = event.mTitle;
+                float titleWidth = paint.measureText(titleText);
+
+                float eventWidth =
+                        listviewPadding +
+                                timeWidth +
+                                totalGap +
+                                titleWidth +
+                                listviewPadding;
+
+                maxWidth = Math.max(maxWidth, eventWidth);
+            }
+        }
+
+        float magicNumberPadding = 100.0f;
+        float finalWidth = maxWidth + magicNumberPadding;
+        finalWidth = Math.min( finalWidth, size.x * 0.80f);
+        window.setLayout((int)finalWidth , WindowManager.LayoutParams.WRAP_CONTENT);
+
+        // dim the background further, better for dark mode
+        // as we're using a black background where you'd normally use elevation
+        //window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        //window.getAttributes().dimAmount = 0.8f;
     }
 
     public void Refresh(ArrayList<Day> newDays)
