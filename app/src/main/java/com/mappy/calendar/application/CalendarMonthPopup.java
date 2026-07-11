@@ -68,8 +68,8 @@ class CalendarMonthPopup extends Dialog
 
         // dim the background further, better for dark mode
         // as we're using a black background where you'd normally use elevation
-        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        window.getAttributes().dimAmount = 0.8f;
+        //window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        //window.getAttributes().dimAmount = 0.8f;
 
         TextView toolbar = findViewById(R.id.toolbar_title);
 

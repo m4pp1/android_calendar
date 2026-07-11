@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:background="@drawable/day_border_top"
+        android:background="@drawable/day_border_top_dow0"
         android:gravity="center"
         android:minHeight="?attr/actionBarSize"
         android:text="today"
@@ -22,7 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:background="@drawable/day_border_bottom"
+        android:background="@drawable/day_border_bottom_grey"
         android:orientation="vertical">
 
         <ListView
@@ -45,9 +45,10 @@
                 android:id="@+id/add_button"
                 android:layout_width="160dp"
                 android:layout_height="wrap_content"
-                android:layout_centerHorizontal="true"
                 android:backgroundTint="@color/colorPrimary"
-                android:text="@string/add_event" />
+                android:text="@string/add_event"
+                android:layout_centerHorizontal="true"
+                />
         </RelativeLayout>
 
     </LinearLayout>

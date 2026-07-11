@@ -21,6 +21,7 @@
     <color name="colorBottom">#80c0c0c0</color>
     -->
     <color name="colorBottom">#c0000000</color>
+    <color name="colorBottomGrey">#c0202020</color>
 
     <color name="colorDowTop">#c0404040</color>
     <color name="colorWeatherBackground">#c000adad</color>
