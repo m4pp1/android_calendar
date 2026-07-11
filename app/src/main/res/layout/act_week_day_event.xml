@@ -15,7 +15,7 @@
         android:textSize="@dimen/act_text_size" />
 
     <LinearLayout
-        android:layout_width="4dp"
+        android:layout_width="@dimen/act_time_event_gap"
         android:layout_height="match_parent"
         android:layout_marginLeft="@dimen/act_time_event_margin"
         android:layout_marginRight="@dimen/act_time_event_margin"

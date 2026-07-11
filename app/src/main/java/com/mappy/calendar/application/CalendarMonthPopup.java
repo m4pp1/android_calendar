@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.graphics.Point;
 import android.net.Uri;
 import android.os.Bundle;
@@ -37,6 +38,8 @@ import java.util.List;
 
 class CalendarMonthPopup extends Dialog
 {
+    static final boolean showRange = true;
+
     Day mDay;
     ListView mListView;
 
@@ -51,6 +54,16 @@ class CalendarMonthPopup extends Dialog
         super.onCreate(savedInstance);
         setContentView(R.layout.act_month_day_popup);
 
+        TextView toolbar = findViewById(R.id.toolbar_title);
+        String toolbarTitle = "unknown";
+
+        if (mDay != null)
+        {
+            Date date = new Date(mDay.mStart);
+            SimpleDateFormat format = new SimpleDateFormat("E d MMM y");
+            toolbarTitle = format.format(date);
+        }
+
         // wider dialogs:
         // failed, but felt right: https://stackoverflow.com/a/67087298
         // - create a style in styles.xml deriving android:style/Theme.Dialog
@@ -64,20 +77,52 @@ class CalendarMonthPopup extends Dialog
         Display display = window.getWindowManager().getDefaultDisplay();
         Point size = new Point();
         display.getSize(size);
-        window.setLayout( (int)(size.x * 0.80), WindowManager.LayoutParams.WRAP_CONTENT);
+
+        // currently text size of toolbar and items are the same
+        android.graphics.Paint paint = toolbar.getPaint();
+        float maxWidth = paint.measureText(toolbarTitle);
+
+        if (mDay != null && mDay.mEvents.size() > 0)
+        {
+            Resources resources = getContext().getResources();
+
+            float gapMargin = resources.getDimension(R.dimen.act_time_event_margin);
+            float gapWidth = resources.getDimension(R.dimen.act_time_event_gap);
+            float totalGap = gapMargin + gapWidth + gapMargin;
+            float listviewPadding = resources.getDimension(R.dimen.act_month_popup_event_padding);
+
+            String timeText = Day.GetTextViewTimeString(getContext(), showRange);
+            float timeWidth = paint.measureText(timeText);
+
+            for(Event event : mDay.mEvents)
+            {
+                String titleText = event.mTitle;
+                float titleWidth = paint.measureText(titleText);
+
+                float eventWidth =
+                    listviewPadding +
+                    timeWidth +
+                    totalGap +
+                    titleWidth +
+                    listviewPadding;
+
+                maxWidth = Math.max(maxWidth, eventWidth);
+            }
+        }
+
+        float magicNumberPadding = 100.0f;
+        float finalWidth = maxWidth + magicNumberPadding;
+        finalWidth = Math.min( finalWidth, size.x * 0.80f);
+        window.setLayout((int)finalWidth , WindowManager.LayoutParams.WRAP_CONTENT);
 
         // dim the background further, better for dark mode
         // as we're using a black background where you'd normally use elevation
         //window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         //window.getAttributes().dimAmount = 0.8f;
 
-        TextView toolbar = findViewById(R.id.toolbar_title);
-
         if (mDay != null)
         {
-            Date date = new Date(mDay.mStart);
-            SimpleDateFormat format = new SimpleDateFormat("E d MMM y");
-            toolbar.setText(format.format(date));
+            toolbar.setText(toolbarTitle);
 
             @DrawableRes int dowDrawable = Colors.GetDOWDrawable(getContext(), mDay.mDOW);
             toolbar.setBackgroundResource(dowDrawable);
@@ -174,7 +219,6 @@ class CalendarMonthPopup extends Dialog
                 view = mInflater.inflate(mResource, parent, false);
 
             TextView timeTextView = view.findViewById(R.id.act_event_time);
-            boolean showRange = true;
             timeTextView.setText(mDay != null ? mDay.DescribeEvent(getContext(), event, showRange) : "");
             Day.PadTextViewTime(timeTextView, showRange);
 

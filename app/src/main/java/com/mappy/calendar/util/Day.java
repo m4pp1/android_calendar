@@ -77,10 +77,15 @@ public class Day
         }
     }
 
+    public static String GetTextViewTimeString(Context context, boolean showRange)
+    {
+        return context.getResources().getString(showRange ? R.string.act_long_range : R.string.act_all_day);
+    }
+
     public static void PadTextViewTime(TextView textView, boolean showRange)
     {
         // clunky mechanism of setting width to theoretical 'worst case'
-        String text = textView.getContext().getResources().getString(showRange ? R.string.act_long_range : R.string.act_all_day);
+        String text = GetTextViewTimeString(textView.getContext(), showRange);
         android.graphics.Paint paint = textView.getPaint();
         int widthPixels = Math.round(paint.measureText(text));
         ViewGroup.LayoutParams layoutParams = textView.getLayoutParams();
