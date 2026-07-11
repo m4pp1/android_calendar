@@ -21,10 +21,12 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
+import com.mappy.calendar.util.Colors;
 import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Event;
 
@@ -71,6 +73,9 @@ class CalendarMonthPopup extends Dialog
             Date date = new Date(mDay.mStart);
             SimpleDateFormat format = new SimpleDateFormat("E d MMM y");
             toolbar.setText(format.format(date));
+
+            @DrawableRes int dowDrawable = Colors.GetDOWDrawable(getContext(), mDay.mDOW);
+            toolbar.setBackgroundResource(dowDrawable);
         }
 
         mListView = findViewById(R.id.listview);
