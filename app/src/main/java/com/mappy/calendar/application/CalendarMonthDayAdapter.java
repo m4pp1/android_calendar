@@ -102,8 +102,8 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
             domIndex = day.mDOM;
 
         TextView dom = view.findViewById(R.id.dom);
-        boolean isToday = (day == mToday);
-        dom.setText(String.valueOf(/*position*/domIndex));
+        boolean isToday = (day != null) && (day == mToday);
+        dom.setText((day != null) ? String.valueOf(/*position*/domIndex) : "");
         dom.setBackgroundResource(R.drawable.filled_rounded_thin);
         dom.setTextColor(isToday ? Color.BLACK : Color.WHITE);
         dom.setBackgroundColor(isToday ? Color.WHITE : 0);
