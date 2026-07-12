@@ -90,7 +90,7 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
             view = mInflater.inflate(mResource, parent, false);
 
         int parentHeight = mGridView.getHeight();
-        parentHeight -= (NumRows - 1) / mGridView.getVerticalSpacing();
+        parentHeight -= (NumRows - 1) * mGridView.getVerticalSpacing();
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = parentHeight / NumRows;

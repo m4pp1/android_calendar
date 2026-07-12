@@ -2,7 +2,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:padding="2dp">
 
     <!-- copied from act_week_day -->
     <!--
@@ -13,59 +14,59 @@
         android:padding="2dp">
     -->
 
+    <LinearLayout
+        android:id="@+id/event_wrapper"
+        android:layout_width="fill_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/day_border_bottom"
+        android:clipChildren="true"
+        android:orientation="vertical"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp">
+
         <LinearLayout
-            android:id="@+id/event_wrapper"
-            android:layout_width="fill_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/day_border_bottom"
-            android:clipChildren="true"
-            android:orientation="vertical"
-            android:paddingLeft="2dp"
-            android:paddingRight="2dp">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <include
+                android:id="@+id/event1"
+                layout="@layout/act_month_listitem_event"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
 
-                <include
-                    android:id="@+id/event1"
-                    layout="@layout/act_month_listitem_event"
+                <TextView
+                    android:id="@+id/dom"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/dom"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="top"
-                        android:text="1"
-                        android:textAlignment="viewEnd"
-                        android:textSize="14dp" />
-                </LinearLayout>
-
+                    android:gravity="top"
+                    android:text="1"
+                    android:textAlignment="viewEnd"
+                    android:textSize="14dp" />
             </LinearLayout>
 
-            <include
-                android:id="@+id/event2"
-                layout="@layout/act_month_listitem_event" />
+        </LinearLayout>
 
-            <include
-                android:id="@+id/event3"
-                layout="@layout/act_month_listitem_event" />
+        <include
+            android:id="@+id/event2"
+            layout="@layout/act_month_listitem_event" />
 
-            <!--
+        <include
+            android:id="@+id/event3"
+            layout="@layout/act_month_listitem_event" />
+
+        <!--
             <include
                 android:id="@+id/event4"
                 layout="@layout/act_month_listitem_event" />
                 -->
-        </LinearLayout>
+    </LinearLayout>
     <!--
     </FrameLayout>
     -->
