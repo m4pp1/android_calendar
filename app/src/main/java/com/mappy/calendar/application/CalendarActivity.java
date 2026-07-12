@@ -119,9 +119,19 @@ public class CalendarActivity
 
     void SetOrientation(int orientation)
     {
+        // afaics we can localise (lol) our us/uk issues here
+        // - month view is the only place where days aren't shown relative to the current day
+        //   so this is the main place we have to deal with 'start day' problems
+        // - technically StartWeekQuery() also maps from Calendar.DAY_OF_WEEK to the 'dow' index,
+        //   written to Day.mDOW, which is then used in Colors.java lookups.
+        //   for a pretty rainbow you'd want the first day which appears here to be red,
+        //   but surely mondays are always red because garfield ;P
+        int androidFirstDayOfWeek = 1; // Calendar.DAY_OF_WEEK is insane: 0=invalid, Calendar.SUNDAY=1, Calendar.MONDAY=2
+        int dowOffset = Calendar.getInstance().getFirstDayOfWeek() - androidFirstDayOfWeek; // dowOffset = 1 for UK (week starts monday), 0 for US (week starts sunday)
+
         Calendar startDate = Week.GetTodayStart();
         int todayMonth = startDate.get(Calendar.MONTH);
-        startDate.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        startDate.set(Calendar.DAY_OF_WEEK, androidFirstDayOfWeek + dowOffset);
         while (startDate.get(Calendar.DAY_OF_MONTH) > 1 && todayMonth == startDate.get(Calendar.MONTH))
             startDate.add(Calendar.DAY_OF_MONTH, -7);
         mCalendarStart = startDate;
@@ -134,7 +144,7 @@ public class CalendarActivity
             String[] shortWeekdays = new DateFormatSymbols().getShortWeekdays();
             ArrayList<String> dayNames = new ArrayList<>();
             for(int i = 0; i < 7; ++i)
-                dayNames.add(shortWeekdays[ ((i + 1) % 7) + 1].toUpperCase()); // de-americanise indices
+                dayNames.add(shortWeekdays[ ((i + dowOffset) % 7) + androidFirstDayOfWeek].toUpperCase());
 
             GridView dows = findViewById(R.id.month_dow);
             dows.setAdapter(new CalendarMonthDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
