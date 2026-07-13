@@ -21,10 +21,12 @@ import android.provider.CalendarContract;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ListView;
+import android.widget.SeekBar;
 import android.widget.Spinner;
 
 import com.mappy.calendar.util.CalendarPreferences;
@@ -40,6 +42,8 @@ public class PreferencesActivity
     implements Loader.OnLoadCompleteListener<Cursor>
 {
     private static final String TAG = "Preferences.Activity";
+    private static final float ProgressScale = 100.0f;
+    private static final float NoBrightness = -1.0f;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -95,6 +99,18 @@ public class PreferencesActivity
             Intent intent = new Intent(this, LogViewActivity.class);
             startActivity(intent);
         });
+
+        mBrightnessValue = findViewById(R.id.prefs_brightness_slider);
+        mBrightnessValue.setMax((int)ProgressScale);
+        mBrightnessValue.setProgress((int)(CalendarPreferences.GetActivityBrightnessValue(this) * ProgressScale));
+        mBrightnessEnable = findViewById(R.id.prefs_brightness_enable);
+        mBrightnessEnable.setOnClickListener(this::OnBrightnessEnableChanged);
+        mBrightnessEnable.setChecked(CalendarPreferences.GetActivityBrightnessEnable(this));
+        mBrightnessGet = findViewById(R.id.prefs_brighness_get_button);
+        mBrightnessGet.setOnClickListener(this::OnGetBrightnessClicked);
+        mBrightnessSet = findViewById(R.id.prefs_brighness_set_button);
+        mBrightnessSet.setOnClickListener(this::OnSetBrightnessClicked);
+        OnBrightnessEnableChanged(null);
     }
 
     // toolbar
@@ -129,6 +145,10 @@ public class PreferencesActivity
         int colorsMode = mColorsSpinner.getSelectedItemPosition();
         CalendarPreferences.SetColorsMode(this, colorsMode);
 
+        // brightness
+        CalendarPreferences.SetActivityBrightnessEnable(this, mBrightnessEnable.isChecked());
+        CalendarPreferences.SetActivityBrightnessValue(this, (float)mBrightnessValue.getProgress() / ProgressScale);
+
         // refresh widget to update click intent
         // (this is probably avoidable if we give the widget a proxy intent instead)
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(this);
@@ -143,6 +163,11 @@ public class PreferencesActivity
     ListView mCalendarsListView;
     CheckBox mAlwaysChooseAccountCheckbox;
     Spinner mColorsSpinner;
+
+    CheckBox mBrightnessEnable;
+    SeekBar mBrightnessValue;
+    Button mBrightnessGet;
+    Button mBrightnessSet;
 
     //
     // calendar iteration
@@ -190,6 +215,39 @@ public class PreferencesActivity
         loader.reset();
 
         mCalendarsListView.setAdapter(new CalendarAdapter(this, R.layout.prefs_calendar_row, mCalendars));
+    }
+
+    void OnBrightnessEnableChanged(View view)
+    {
+        boolean checked = mBrightnessEnable.isChecked();
+
+        mBrightnessValue.setEnabled(checked);
+        mBrightnessGet.setEnabled(checked);
+        mBrightnessSet.setEnabled(checked);
+
+        if (!checked)
+            SetBrightness(NoBrightness);
+    }
+
+    void OnGetBrightnessClicked(View view)
+    {
+        float brightness = getWindow().getAttributes().screenBrightness;
+        if (brightness == NoBrightness)
+            brightness = 0.1f; // hacky guess value: -1 is obviously bad, but so is 0
+        mBrightnessValue.setProgress((int)(brightness * ProgressScale));
+    }
+
+    void OnSetBrightnessClicked(View view)
+    {
+        float brightness = (float)mBrightnessValue.getProgress() / ProgressScale;
+        SetBrightness(brightness);
+    }
+
+    void SetBrightness(float brightness)
+    {
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        params.screenBrightness = brightness;
+        getWindow().setAttributes(params);
     }
 
     class CalendarAdapter extends ArrayAdapter<CalendarDef>

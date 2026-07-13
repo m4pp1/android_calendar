@@ -76,4 +76,24 @@ public class CalendarPreferences extends Preferences
     public static void SetColorsMode(Context context, int mode) {
         SetInt(context, KEY_COLORS_MODE, mode);
     }
+
+    // brightness things
+    private static final String KEY_ACTIVITY_BRIGHTNESS_ENABLED = "ACTIVITY_BRIGHTNESS_ENABLE";
+    public static boolean GetActivityBrightnessEnable(Context context)
+    {
+        return GetBool(context, KEY_ACTIVITY_BRIGHTNESS_ENABLED, false);
+    }
+    public static void SetActivityBrightnessEnable(Context context, boolean value)
+    {
+        SetBool(context, KEY_ACTIVITY_BRIGHTNESS_ENABLED, value);
+    }
+    private static final String KEY_ACTIVITY_BRIGHTNESS_VALUE = "ACTIVITY_BRIGHTNESS_FLOAT";
+    public static float GetActivityBrightnessValue(Context context)
+    {
+        return GetFloat(context, KEY_ACTIVITY_BRIGHTNESS_VALUE, 1.0f);
+    }
+    public static void SetActivityBrightnessValue(Context context, float value)
+    {
+        SetFloat(context, KEY_ACTIVITY_BRIGHTNESS_VALUE, value);
+    }
 }

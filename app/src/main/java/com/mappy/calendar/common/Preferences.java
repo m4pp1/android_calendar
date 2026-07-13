@@ -56,4 +56,16 @@ public class Preferences
         editor.putInt(key, newValue);
         editor.apply();
     }
+
+    static public float GetFloat(Context context, String key, float defaultValue)
+    {
+        return Get(context).getFloat(key, defaultValue);
+    }
+
+    static public void SetFloat(Context context, String key, float newValue)
+    {
+        SharedPreferences.Editor editor = Preferences.Get(context).edit();
+        editor.putFloat(key, newValue);
+        editor.apply();
+    }
 }

@@ -30,6 +30,17 @@ public class PermissionsRequiringActivity
     }
     private Callback mCallback;
 
+    public boolean HasPermissions(String[] permissions)
+    {
+        for(String permission : permissions)
+        {
+            int ret = ContextCompat.checkSelfPermission(getApplicationContext(), permission);
+            if (ret != PackageManager.PERMISSION_GRANTED)
+                return false;
+        }
+        return true;
+    }
+
     // Manifest.permission.READ_CALENDAR
     public void StartRequestingPermissions(String[] permissions, Callback callback)
     {

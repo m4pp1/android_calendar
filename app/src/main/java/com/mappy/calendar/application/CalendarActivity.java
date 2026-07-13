@@ -17,6 +17,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -244,6 +245,14 @@ public class CalendarActivity
     {
         super.onResume();
         mPaused = false;
+
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        //Log.d(TAG, "current brightness: " + params.screenBrightness);
+        if (CalendarPreferences.GetActivityBrightnessEnable(this))
+            params.screenBrightness = CalendarPreferences.GetActivityBrightnessValue(this);
+        else
+            params.screenBrightness = -1.0f; // no override
+        getWindow().setAttributes(params);
 
         if (mResumeNeedsRefresh)
         {
