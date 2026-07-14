@@ -53,8 +53,6 @@
     <string name="prefs_brightness_heading">Force brightness</string>
     <string name="prefs_brightness_enable">Enable in activity</string>
     <string name="prefs_brightness_value">Value</string>
-    <string name="prefs_brightness_get">Get</string>
-    <string name="prefs_brightness_set">Set</string>
 
     <string name="prefs_debug_heading">Debug</string>
     <string name="prefs_debug_open_viewer">Open log viewer</string>

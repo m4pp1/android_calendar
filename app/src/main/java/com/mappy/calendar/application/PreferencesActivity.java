@@ -103,13 +103,27 @@ public class PreferencesActivity
         mBrightnessValue = findViewById(R.id.prefs_brightness_slider);
         mBrightnessValue.setMax((int)ProgressScale);
         mBrightnessValue.setProgress((int)(CalendarPreferences.GetActivityBrightnessValue(this) * ProgressScale));
+        mBrightnessValue.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener()
+        {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser)
+            {
+                OnBrightnessValueChanged();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar)
+            {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar)
+            {
+            }
+        });
         mBrightnessEnable = findViewById(R.id.prefs_brightness_enable);
         mBrightnessEnable.setOnClickListener(this::OnBrightnessEnableChanged);
         mBrightnessEnable.setChecked(CalendarPreferences.GetActivityBrightnessEnable(this));
-        mBrightnessGet = findViewById(R.id.prefs_brighness_get_button);
-        mBrightnessGet.setOnClickListener(this::OnGetBrightnessClicked);
-        mBrightnessSet = findViewById(R.id.prefs_brighness_set_button);
-        mBrightnessSet.setOnClickListener(this::OnSetBrightnessClicked);
         OnBrightnessEnableChanged(null);
     }
 
@@ -166,8 +180,6 @@ public class PreferencesActivity
 
     CheckBox mBrightnessEnable;
     SeekBar mBrightnessValue;
-    Button mBrightnessGet;
-    Button mBrightnessSet;
 
     //
     // calendar iteration
@@ -222,22 +234,14 @@ public class PreferencesActivity
         boolean checked = mBrightnessEnable.isChecked();
 
         mBrightnessValue.setEnabled(checked);
-        mBrightnessGet.setEnabled(checked);
-        mBrightnessSet.setEnabled(checked);
 
         if (!checked)
             SetBrightness(NoBrightness);
+        else
+            OnBrightnessValueChanged();
     }
 
-    void OnGetBrightnessClicked(View view)
-    {
-        float brightness = getWindow().getAttributes().screenBrightness;
-        if (brightness == NoBrightness)
-            brightness = 0.1f; // hacky guess value: -1 is obviously bad, but so is 0
-        mBrightnessValue.setProgress((int)(brightness * ProgressScale));
-    }
-
-    void OnSetBrightnessClicked(View view)
+    void OnBrightnessValueChanged()
     {
         float brightness = (float)mBrightnessValue.getProgress() / ProgressScale;
         SetBrightness(brightness);
