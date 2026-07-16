@@ -50,6 +50,9 @@
         <item>Graham Linehan mode</item>
     </string-array>
 
+    <string name="prefs_month_view_heading">Month view</string>
+    <string name="prefs_month_real_event_width">Proportional event width</string>
+
     <string name="prefs_brightness_heading">Force brightness</string>
     <string name="prefs_brightness_enable">Enable in activity</string>
     <string name="prefs_brightness_value">Value</string>

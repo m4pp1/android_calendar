@@ -125,6 +125,9 @@ public class PreferencesActivity
         mBrightnessEnable.setOnClickListener(this::OnBrightnessEnableChanged);
         mBrightnessEnable.setChecked(CalendarPreferences.GetActivityBrightnessEnable(this));
         OnBrightnessEnableChanged(null);
+
+        mRealEventWidthCheckBox = findViewById(R.id.prefs_real_event_width);
+        mRealEventWidthCheckBox.setChecked(CalendarPreferences.GetActivityRealEventWidth(this));
     }
 
     // toolbar
@@ -163,6 +166,9 @@ public class PreferencesActivity
         CalendarPreferences.SetActivityBrightnessEnable(this, mBrightnessEnable.isChecked());
         CalendarPreferences.SetActivityBrightnessValue(this, (float)mBrightnessValue.getProgress() / ProgressScale);
 
+        //
+        CalendarPreferences.SetActivityRealEventWidth(this, mRealEventWidthCheckBox.isChecked());
+
         // refresh widget to update click intent
         // (this is probably avoidable if we give the widget a proxy intent instead)
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(this);
@@ -180,6 +186,7 @@ public class PreferencesActivity
 
     CheckBox mBrightnessEnable;
     SeekBar mBrightnessValue;
+    CheckBox mRealEventWidthCheckBox;
 
     //
     // calendar iteration

@@ -19,190 +19,211 @@
         android:theme="?attr/actionBarTheme"
         app:title="@string/act_menu_preferences" />
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="@dimen/dialog_padding">
+        android:layout_height="wrap_content"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/prefs_section_margin">
-
-            <TextView
-                android:id="@+id/prefs_heading_widget_click"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_widget_click_action_heading"
-                android:textSize="@dimen/prefs_heading_textsize"
-                android:textStyle="bold" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_heading_margin" />
-
-            <Spinner
-                android:id="@+id/prefs_widget_action_spinner"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:entries="@array/prefs_widget_click_action_entries" />
-        </LinearLayout>
-
-        <!-- only show if ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP -->
-        <LinearLayout
-            android:id="@+id/prefs_refresh_section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/prefs_section_margin">
-
-            <TextView
-                android:id="@+id/prefs_refresh_heading"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_refresh_heading"
-                android:textSize="@dimen/prefs_heading_textsize"
-                android:textStyle="bold" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_heading_margin" />
-
-            <!-- refresh options -->
-
-            <CheckBox
-                android:id="@+id/prefs_refresh_checkbox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_refresh_ask" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/prefs_section_margin">
-
-            <TextView
-                android:id="@+id/prefs_heading_calendars"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_calendars_heading"
-                android:textSize="@dimen/prefs_heading_textsize"
-                android:textStyle="bold" />
-
-            <ListView
-                android:id="@+id/prefs_calendars_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:divider="@null"
-                android:dividerHeight="@dimen/act_margin"
-                tools:listitem="@layout/prefs_calendar_row"
-                tools:layout_height="70dp"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/prefs_section_margin">
-
-            <TextView
-                android:id="@+id/prefs_heading_colors"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_colors_heading"
-                android:textSize="@dimen/prefs_heading_textsize"
-                android:textStyle="bold" />
-
-            <Spinner
-                android:id="@+id/prefs_colors_spinner"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:entries="@array/prefs_colors_entries" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/prefs_section_margin">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_brightness_heading"
-                android:textSize="@dimen/prefs_heading_textsize"
-                android:textStyle="bold" />
-
-            <CheckBox
-                android:id="@+id/prefs_brightness_enable"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_brightness_enable" />
+            android:padding="@dimen/dialog_padding">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/prefs_section_margin">
+
+                <TextView
+                    android:id="@+id/prefs_heading_widget_click"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_widget_click_action_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/prefs_heading_margin" />
+
+                <Spinner
+                    android:id="@+id/prefs_widget_action_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:entries="@array/prefs_widget_click_action_entries" />
+            </LinearLayout>
+
+            <!-- only show if ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP -->
+            <LinearLayout
+                android:id="@+id/prefs_refresh_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/prefs_section_margin">
+
+                <TextView
+                    android:id="@+id/prefs_refresh_heading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_refresh_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/prefs_heading_margin" />
+
+                <!-- refresh options -->
+
+                <CheckBox
+                    android:id="@+id/prefs_refresh_checkbox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_refresh_ask" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/prefs_section_margin">
+
+                <TextView
+                    android:id="@+id/prefs_heading_calendars"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_calendars_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
+
+                <ListView
+                    android:id="@+id/prefs_calendars_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@null"
+                    android:dividerHeight="@dimen/act_margin"
+                    tools:listitem="@layout/prefs_calendar_row"
+                    tools:layout_height="70dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/prefs_section_margin">
+
+                <TextView
+                    android:id="@+id/prefs_heading_colors"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_colors_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/prefs_colors_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:entries="@array/prefs_colors_entries" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/prefs_section_margin">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/prefs_brightness_value"
-                    android:layout_marginLeft="8dp"/>
+                    android:text="@string/prefs_brightness_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
 
-                <SeekBar
-                    android:id="@+id/prefs_brightness_slider"
+                <CheckBox
+                    android:id="@+id/prefs_brightness_enable"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_gravity="center_vertical"/>
+                    android:text="@string/prefs_brightness_enable" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/prefs_brightness_value"
+                        android:layout_marginLeft="8dp"/>
+
+                    <SeekBar
+                        android:id="@+id/prefs_brightness_slider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_gravity="center_vertical"/>
+
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/prefs_section_margin">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_month_view_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
+
+                <CheckBox
+                    android:id="@+id/prefs_real_event_width"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_month_real_event_width" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/prefs_heading_debug"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_debug_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/prefs_heading_margin" />
+
+                <Button
+                    android:id="@+id/prefs_button_show_logs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_debug_open_viewer" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/prefs_section_margin" />
             </LinearLayout>
         </LinearLayout>
+    </ScrollView>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/prefs_heading_debug"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_debug_heading"
-                android:textSize="@dimen/prefs_heading_textsize"
-                android:textStyle="bold" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_heading_margin" />
-
-            <Button
-                android:id="@+id/prefs_button_show_logs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/prefs_debug_open_viewer" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/prefs_section_margin" />
-        </LinearLayout>
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <Button
-            android:id="@+id/prefs_save_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/colorPrimary"
-            android:text="@string/prefs_save" />
-    </LinearLayout>
+    <Button
+        android:id="@+id/prefs_save_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/colorPrimary"
+        android:text="@string/prefs_save" />
 
 </LinearLayout>

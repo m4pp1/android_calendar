@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- layout with a single TextView: https://developer.android.com/training/contacts-provider/retrieve-names.html -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/event"
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:ellipsize="end"
-    android:maxLines="1"
-    android:text="@string/event_hint_text"
-    android:textSize="16dp" />
+    android:layout_height="match_parent">
+
+    <!-- main text -->
+    <TextView
+        android:id="@+id/event"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/event_hint_text"
+        android:textSize="16dp"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp" />
+
+    <!-- overlapping duplicate -->
+    <TextView
+        android:id="@+id/eventAlt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:layout_alignBottom="@+id/event"
+        android:layout_centerHorizontal="true"
+        android:text="@string/event_hint_text"
+        android:textSize="16dp"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp" />
+
+</RelativeLayout>

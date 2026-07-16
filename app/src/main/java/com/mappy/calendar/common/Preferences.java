@@ -59,7 +59,15 @@ public class Preferences
 
     static public float GetFloat(Context context, String key, float defaultValue)
     {
-        return Get(context).getFloat(key, defaultValue);
+        try
+        {
+            return Get(context).getFloat(key, defaultValue);
+        }
+        catch (Exception e)
+        {
+            Log.e(TAG, "GetFloat(" + key + ") failed: " + e.toString());
+            return defaultValue;
+        }
     }
 
     static public void SetFloat(Context context, String key, float newValue)

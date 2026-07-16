@@ -96,4 +96,16 @@ public class CalendarPreferences extends Preferences
     {
         SetFloat(context, KEY_ACTIVITY_BRIGHTNESS_VALUE, value);
     }
+
+    //
+    private static final String KEY_ACTIVITY_REAL_EVENT_WIDTH = "ACTIVITY_REAL_EVENT_WIDTH";
+    public static boolean GetActivityRealEventWidth(Context context)
+    {
+        return GetBool(context, KEY_ACTIVITY_REAL_EVENT_WIDTH, true);
+    }
+    public static void SetActivityRealEventWidth(Context context, boolean value)
+    {
+        SetBool(context, KEY_ACTIVITY_REAL_EVENT_WIDTH, value);
+    }
+
 }

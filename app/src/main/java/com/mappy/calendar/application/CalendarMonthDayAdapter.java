@@ -2,11 +2,13 @@ package com.mappy.calendar.application;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.GridView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.IdRes;
@@ -14,6 +16,7 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
+import com.mappy.calendar.util.CalendarPreferences;
 import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Event;
 import com.mappy.calendar.util.Week;
@@ -27,6 +30,7 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
     final @LayoutRes int mResource;
     final GridView mGridView;
     final Calendar mStartDate;
+    final boolean mRealEventWidth;
     ArrayList<Day> mDays = null;
     Day mToday = null;
 
@@ -37,6 +41,7 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
         mResource = resource;
         mGridView = gridView;
         mStartDate = startDate;
+        mRealEventWidth = CalendarPreferences.GetActivityRealEventWidth(context);
     }
 
     void setDays(ArrayList<Day> days)
@@ -126,6 +131,8 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
                     text3 = "yay";
                 }*/
 
+            float fillStart = 0.0f;
+            float fillEnd = 1.0f;
             if (day != null)
             {
                 Event event = day.mRows[i];
@@ -133,6 +140,21 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
                 {
                     name = event.mTitle;
                     backgroundColor = event.mColor;
+
+                    if (mRealEventWidth)
+                    {
+                        long dayStart = day.mStart + day.mOffset;
+                        long dayEnd = day.mEnd + day.mOffset;
+
+                        float eventStart = Math.max(dayStart, event.mStart);
+                        float eventEnd = Math.min(dayEnd, event.mEnd);
+                        float dayLength = dayEnd - dayStart;
+
+                        fillStart = (eventStart - dayStart) / dayLength;
+                        fillEnd = (eventEnd - dayStart) / dayLength;
+
+                        //Log.d("woo", event.mTitle + ": " + fillStart + " - " + fillEnd);
+                    }
                 }
             }
 
@@ -141,10 +163,29 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
             if (hsv[2] >= 0.5)
                 textColor = Color.BLACK;
 
-            TextView textView = view.findViewById(resId[i]);
-            textView.setText(name);
-            textView.setTextColor(textColor);
-            textView.setBackgroundColor(backgroundColor);
+            RelativeLayout layout = view.findViewById(resId[i]);
+            int w = layout.getWidth();
+            int h = layout.getHeight();
+
+            {
+                TextView textView = layout.findViewById(R.id.event);
+                textView.setText(name);
+                textView.setTextColor(Color.WHITE);
+                textView.setClipBounds(new Rect(0, 0, w, h));
+            }
+
+            {
+                TextView textView = layout.findViewById(R.id.eventAlt);
+                textView.setText(name);
+                textView.setTextColor(textColor);
+                textView.setBackgroundColor(backgroundColor);
+                if (mRealEventWidth)
+                {
+                    textView.setClipBounds(new Rect(
+                            (int) (fillStart * (float) w), 0,
+                            (int) (fillEnd * (float) w), h));
+                }
+            }
         }
 
         return view;
