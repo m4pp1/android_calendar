@@ -240,7 +240,6 @@ public class Week
                 dayFormat.format(start.getTime()),
                 dow,
                 start.get(Calendar.DAY_OF_MONTH));
-            day.mOffset = startZO + startDO;
 
             mDays[dayIndex] = day;
             queueDays.add(new QueueDay(start, end, dayIndex));

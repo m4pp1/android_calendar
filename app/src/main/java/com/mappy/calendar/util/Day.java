@@ -21,7 +21,6 @@ public class Day
     // set during creation
     public final long mStart;
     public final long mEnd;
-    public long mOffset = 0;
     public final String mDOWString;
     public final int mDOW;
     public final int mDOM;

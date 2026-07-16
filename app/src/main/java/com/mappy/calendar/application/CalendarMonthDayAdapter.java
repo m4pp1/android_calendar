@@ -3,6 +3,7 @@ package com.mappy.calendar.application;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -141,17 +142,17 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
                     name = event.mTitle;
                     backgroundColor = event.mColor;
 
-                    if (mRealEventWidth)
+                    if (mRealEventWidth && !event.mAllDay)
                     {
-                        long dayStart = day.mStart + day.mOffset;
-                        long dayEnd = day.mEnd + day.mOffset;
+                        long dayStart = day.mStart;
+                        long dayEnd = day.mEnd;
 
-                        float eventStart = Math.max(dayStart, event.mStart);
-                        float eventEnd = Math.min(dayEnd, event.mEnd);
-                        float dayLength = dayEnd - dayStart;
+                        long eventStart = Math.max(dayStart, event.mStart);
+                        long eventEnd = Math.min(dayEnd, event.mEnd);
+                        long dayLength = dayEnd - dayStart;
 
-                        fillStart = (eventStart - dayStart) / dayLength;
-                        fillEnd = (eventEnd - dayStart) / dayLength;
+                        fillStart = (float)(eventStart - dayStart) / (float)dayLength;
+                        fillEnd = (float)(eventEnd - dayStart) / (float)dayLength;
 
                         //Log.d("woo", event.mTitle + ": " + fillStart + " - " + fillEnd);
                     }
