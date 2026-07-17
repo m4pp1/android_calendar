@@ -108,6 +108,8 @@ class EventQuery
                 CalendarContract.Instances.EVENT_COLOR,
                 CalendarContract.Instances.BEGIN,
                 CalendarContract.Instances.END,
+                CalendarContract.Instances.EVENT_TIMEZONE,
+                CalendarContract.Instances.ALL_DAY,
         };
 
         long rawStartMS = start.getTimeInMillis();
@@ -211,6 +213,18 @@ class EventQuery
                 int eventColor = data.getInt(2);
                 String startString = data.getString(3);
                 String endString = data.getString(4); // beware 'inclusive' end dates
+                // - allDay is true for events which are explicitly marked all day in google calendar.
+                // - note also that all day events are in UTC, everything else is local (here Europe/London),
+                //   this can cause discrepancies when plotting their time range
+                //   google notes "When formatting an all-day event, you must force TimeZone.getTimeZone("UTC") on your formatter
+                //   to prevent the local device offset from shifting the date to the previous or next day."
+                // - using the allDay field from the query: the 'tuesday' of a midday monday to midday wednesday event
+                //   will not return 'all day', as the flag refers to the entire event.
+                //   hence for this app, while we still query by day (and therefore create unique events per day)
+                //   it's probably better to stick with my hacked calculation
+                //   (though tbf it could easily be replicated in Day by doing a similar test with mOutStart/End as we do here)
+                String timeZone = data.getString(5);
+                boolean allDay = (data.getInt(6) != 0);
 
                 // Do something with the values...
                 Event event = new Event();
@@ -220,9 +234,15 @@ class EventQuery
                 event.mTitle = title;
                 event.mColor = eventColor;
                 event.mAllDay = (event.mStart <= mStart && event.mEnd >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
+                // see above for why this is commented out: event.mAllDay = allDay;
 
                 if (QueryDebug)
-                    Log.d(TAG, "- " + dateify(event.mStart) + ".." + dateify(event.mEnd) + " " + title + " color:" + eventColor + " allDay:" + event.mAllDay);
+                    Log.d(TAG, "- " +
+                        dateify(event.mStart) + ".." + dateify(event.mEnd) + " " +
+                        title +
+                        " tz:" + timeZone +
+                        " color:" + eventColor +
+                        " allDay:" + event.mAllDay + "/" + allDay);
 
                 results.mEvents.add(event);
             }
