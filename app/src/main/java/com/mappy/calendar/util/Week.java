@@ -35,6 +35,8 @@ public class Week
     private String TAG;
     private void SetTag(String logPrefix) { mLogPrefix = logPrefix; TAG = logPrefix + " " + _TAG; }
 
+    private final boolean UberQuery = true;
+
     public interface Handler
     {
         void Process(Day[] days, boolean valid);
@@ -191,6 +193,10 @@ public class Week
         ArrayList<QueueDay> queueDays = new ArrayList<>();
 
         SimpleDateFormat dayFormat = new SimpleDateFormat("E");
+
+        Calendar uberStart = null, uberEnd = null;
+        assert(mNumDays > 0); // assert before we null deref
+
         for(int dayIndex = 0; dayIndex < mNumDays; ++dayIndex)
         {
             int dow = 0;
@@ -241,17 +247,31 @@ public class Week
                 start.get(Calendar.DAY_OF_MONTH));
 
             mDays[dayIndex] = day;
-            queueDays.add(new QueueDay(start, end, dayIndex));
+            if (UberQuery)
+            {
+                if (uberStart == null)
+                    uberStart = (Calendar)start.clone();
+                uberEnd = (Calendar)end.clone();
+            }
+            else
+                queueDays.add(new QueueDay(start, end, dayIndex));
 
             // see comment by end.add() at the start of the function
             start.add(Calendar.DATE, 1);
             end.add(Calendar.DATE, 1);
         }
 
-        // defer CreateQuery() call until all mDays[] have been populated.
-        // if it fails, it calls ProcessQuery() which would deref uninitialized entries
-        for (QueueDay queueDay : queueDays)
-            CreateQuery(queueDay.mStart, queueDay.mEnd, queueDay.mDayIndex);
+        if (UberQuery)
+        {
+            CreateQuery(uberStart, uberEnd, 0);
+        }
+        else
+        {
+            // defer CreateQuery() call until all mDays[] have been populated.
+            // if it fails, it calls ProcessQuery() which would deref uninitialized entries
+            for (QueueDay queueDay : queueDays)
+                CreateQuery(queueDay.mStart, queueDay.mEnd, queueDay.mDayIndex);
+        }
     }
 
     private void CreateQuery(Calendar start, Calendar end, int resultsParam)
@@ -300,30 +320,62 @@ public class Week
         if (EventQuery.VerboseQuery)
             FLogger.Log(TAG, "resu done @ " + resultsParam);
 
-        int dayIndex = resultsParam;
-        assert(dayIndex < mNumDays);
+        boolean done;
+        if (UberQuery && valid) // if !valid, we will still get individual results
+        {
+            for (Event event : results.mEvents)
+                if (event.mColor == 0)
+                    event.mColor = mCalendarColor;
 
-        assert(mDays[dayIndex].mEvents == null);
-        mDays[dayIndex].mOutStart = results.mStart;
-        mDays[dayIndex].mOutEnd = results.mEnd;
-        mDays[dayIndex].mEvents = results.mEvents;
-
-        for(Event event : mDays[dayIndex].mEvents)
-            if (event != null && event.mColor == 0)
-                event.mColor = mCalendarColor;
-
-        // any invalid data clears the flag
-        if (!valid)
-            mAllValid = false;
-
-        // received all data?
-        boolean done = true;
-        for(Day day : mDays)
-            if (day.mEvents == null)
+            for(Day day : mDays)
             {
-                done = false;
-                break;
+                day.mEvents = new ArrayList<>();
+
+                for (Event event : results.mEvents)
+                {
+                    if (event.mStart >= day.mEnd || event.mEnd <= day.mStart)
+                    {
+                        // definitely not for us
+                    }
+                    else
+                    {
+                        event.mAllDay = false; // code in EventQuery.onLoadComplete() no longer makes sense. TODO: something here
+                        day.mEvents.add(event);
+                    }
+                }
+
+                // leave mOutStart/mOutEnd uninitialized as we don't have the information
             }
+
+            done = true;
+        }
+        else
+        {
+            int dayIndex = resultsParam;
+            assert (dayIndex < mNumDays);
+
+            assert (mDays[dayIndex].mEvents == null);
+            mDays[dayIndex].mOutStart = results.mStart;
+            mDays[dayIndex].mOutEnd = results.mEnd;
+            mDays[dayIndex].mEvents = results.mEvents;
+
+            for (Event event : mDays[dayIndex].mEvents)
+                if (event != null && event.mColor == 0)
+                    event.mColor = mCalendarColor;
+
+            // any invalid data clears the flag
+            if (!valid)
+                mAllValid = false;
+
+            // received all data?
+            done = true;
+            for (Day day : mDays)
+                if (day.mEvents == null)
+                {
+                    done = false;
+                    break;
+                }
+        }
 
         // pass data back to handler
         if (done)

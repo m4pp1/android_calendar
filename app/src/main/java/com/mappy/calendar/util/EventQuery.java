@@ -62,6 +62,7 @@ class EventQuery
         SetTag(logContext);
 
         mContext = context;
+        mRefCalendar = (Calendar)start.clone();
         mDisabledCalendars = disabledCalendars;
         mResultsHandler = resultsHandler;
         mResultsParam = resultsParam;
@@ -87,6 +88,7 @@ class EventQuery
     private long mStart;
     private long mEnd;
     private final Context mContext;
+    private final Calendar mRefCalendar;
     private final List<String> mDisabledCalendars;
     private final ResultsHandler mResultsHandler;
     private final int mResultsParam;
@@ -238,6 +240,22 @@ class EventQuery
                 event.mColor = eventColor;
                 event.mAllDay = (event.mStart <= mStart && event.mEnd >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
                 // see above for why this is commented out: event.mAllDay = allDay;
+
+                if (allDay)
+                {
+                    // all day events will be in UTC, so need fixing
+                    // - create a temp calendar from our reference (which had a timezone & dst)
+                    // - adjust event start and end times for the offsets on those days
+                    Calendar cal = (Calendar)mRefCalendar.clone();
+
+                    cal.setTimeInMillis(event.mStart);
+                    event.mStart -= cal.get(Calendar.ZONE_OFFSET);
+                    event.mStart -= cal.get(Calendar.DST_OFFSET);
+
+                    cal.setTimeInMillis(event.mEnd);
+                    event.mEnd -= cal.get(Calendar.ZONE_OFFSET);
+                    event.mEnd -= cal.get(Calendar.DST_OFFSET);
+                }
 
                 if (QueryDebug)
                     Log.d(TAG, "- " +

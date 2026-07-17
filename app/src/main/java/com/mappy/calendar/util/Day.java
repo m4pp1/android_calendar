@@ -49,6 +49,11 @@ public class Day
         mRows = new Event[NumRows];
     }
 
+    public boolean EventIsAllDay(Event event)
+    {
+        return (event.mStart <= mStart && event.mEnd >= mEnd);
+    }
+
     public String DescribeEvent(Context context, Event event, boolean showRange)
     {
         if (event.mAllDay)

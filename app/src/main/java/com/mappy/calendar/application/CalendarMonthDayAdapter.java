@@ -22,11 +22,14 @@ import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Event;
 import com.mappy.calendar.util.Week;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 
 class CalendarMonthDayAdapter extends ArrayAdapter<String>
 {
+    final boolean LogDayEvents = false;
+
     final LayoutInflater mInflater;
     final @LayoutRes int mResource;
     final GridView mGridView;
@@ -114,12 +117,14 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
         dom.setTextColor(isToday ? Color.BLACK : Color.WHITE);
         dom.setBackgroundColor(isToday ? Color.WHITE : 0);
 
+        if (LogDayEvents) Log.d("woo", "dom " + domIndex);
+
         @IdRes int[] resId = {
                 R.id.event1,
                 R.id.event2,
                 R.id.event3
         };
-        for(int i = 0; i < 3; ++i)
+        for(int i = 0; i < Day.NumRows; ++i)
         {
             String name = "";
             int backgroundColor = 0; // i suspect 0 isn't opaque, which i think is ok
@@ -142,24 +147,35 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
                     name = event.mTitle;
                     backgroundColor = event.mColor;
 
-                    boolean allDay = (event.mStart <= day.mOutStart && event.mEnd >= day.mOutEnd);
-                    assert(allDay == event.mAllDay);
-                    if (mRealEventWidth && !event.mAllDay)
+                    boolean allDay = day.EventIsAllDay(event);
+                    //boolean allDay = (event.mStart <= day.mOutStart && event.mEnd >= day.mOutEnd);
+                    //assert(allDay == event.mAllDay);
+                    if (mRealEventWidth)
                     {
-                        long dayStart = day.mStart;
-                        long dayEnd = day.mEnd;
+                        if (!allDay)
+                        {
+                            long dayStart = day.mStart;
+                            long dayEnd = day.mEnd;
 
-                        long eventStart = Math.max(dayStart, event.mStart);
-                        long eventEnd = Math.min(dayEnd, event.mEnd);
-                        long dayLength = dayEnd - dayStart;
+                            long eventStart = Math.max(dayStart, event.mStart);
+                            long eventEnd = Math.min(dayEnd, event.mEnd);
+                            long dayLength = dayEnd - dayStart;
 
-                        fillStart = (float)(eventStart - dayStart) / (float)dayLength;
-                        fillEnd = (float)(eventEnd - dayStart) / (float)dayLength;
+                            fillStart = (float)(eventStart - dayStart) / (float)dayLength;
+                            fillEnd = (float)(eventEnd - dayStart) / (float)dayLength;
 
-                        //Log.d("woo", event.mTitle + ": " + fillStart + " - " + fillEnd);
+                            if (LogDayEvents) Log.d("woo", "[" + i + "] " + event.mTitle + ": " + fillStart + " - " + fillEnd);
+                        }
+                        else
+                        {
+                            if (LogDayEvents) Log.d("woo", "[" + i + "] " + event.mTitle);
+                        }
                     }
                 }
             }
+
+            if (i >= resId.length)
+                break;
 
             float[] hsv = new float[3];
             Color.colorToHSV(backgroundColor, hsv);
