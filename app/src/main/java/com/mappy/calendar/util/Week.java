@@ -42,6 +42,10 @@ public class Week
 
     public static final int DefaultNumDays = 7;
 
+    // #timezone
+    // since Calendar.getInstance() does not specify a timezone (eg. TimeZone.getTimeZone("UTC")),
+    // and the entire application uses this method as a basis, it means the entire application runs
+    // with local timeZone (zone) and local DaylightSavingTime (dst)
     public static Calendar GetTodayStart()
     {
         Calendar startTime = Calendar.getInstance();
@@ -165,6 +169,7 @@ public class Week
     {
         FLogger.Log(TAG, "resu init");
 
+        // #timezone: see comment in GetTodayStart()
         // note: Calendar.add() takes care of spanning daylight savings time
         // - if a day needs to be short or longer it will account for that
         //   (and you'll see the delta between the two times being different)
@@ -185,9 +190,9 @@ public class Week
 
         ArrayList<QueueDay> queueDays = new ArrayList<>();
 
+        SimpleDateFormat dayFormat = new SimpleDateFormat("E");
         for(int dayIndex = 0; dayIndex < mNumDays; ++dayIndex)
         {
-            SimpleDateFormat dayFormat = new SimpleDateFormat("E");
             int dow = 0;
             switch(start.get(Calendar.DAY_OF_WEEK))
             {
@@ -200,23 +205,17 @@ public class Week
                 case Calendar.SUNDAY:    dow = 6; break;
             }
 
-            // >> quirk
-            // - although the above has got us times in UTC and google calendar events
-            //   are also UTC, see https://support.google.com/calendar/answer/37064?hl=en&co=GENIE.Platform%3DDesktop#zippy=
-            //   and we can only specify BEGIN/END in UTC, https://developer.android.com/reference/android/provider/CalendarContract.Instances
-            //   i still found that single-day all-day events would span multiple days,
-            //   so had to fudge out the timezone offset.
-            // - however, i initially did that inside CreateQuery() and subtracted
-            //   the offsets for a Calendar created from 'now', so it was incorrect
-            //   when we queried a date in the future across a dst change
-            // - so we instead remove all offsets prior to reading the time in ms,
-            //   which fixes that and ensures that it's stored consistently everywhere
-            // dead tangent
-            // - considered using BY_DAY_URI and START_DAY/END_DAY which have come from Time.getJulianDay(start, mBaseDate.gmtoff)
-            //   per [fixes to] cyanogenmod)
+            // #timezone
+            // - comment here previously stated that we were supplying times in UTC,
+            //   and that events are returned in utc, this is incorrect: we use local time.
+            // - we also calculated a bunch of offsets here, but didn't use them.
+            //   that work is performed in EventQuery.LoadEvents(), which we call,
+            //   see also EventQuery.onLoadComplete()
             long startMS = start.getTimeInMillis();
             long endMS = end.getTimeInMillis();
 
+            /* >> all of this is unused, but i'm keeping it in case
+            //    we want to sanity check the comments in the future again
             long deltaMS = endMS - startMS;
             String startTZ = start.getTimeZone().getDisplayName();
             String endTZ = end.getTimeZone().getDisplayName();
@@ -232,7 +231,7 @@ public class Week
             Calendar utcEnd = (Calendar)end.clone();
             //utcEnd.set(Calendar.ZONE_OFFSET, 0);
             //utcEnd.set(Calendar.DST_OFFSET, 0);
-            // <<
+            // << */
 
             Day day = new Day(
                 start.getTimeInMillis(),

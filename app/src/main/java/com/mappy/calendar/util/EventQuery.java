@@ -213,6 +213,9 @@ class EventQuery
                 int eventColor = data.getInt(2);
                 String startString = data.getString(3);
                 String endString = data.getString(4); // beware 'inclusive' end dates
+                // #timezone: note google returns events in the current timezone,
+                // this can be confirmed by looking at the 'timezone' member we get back.
+                // the exception is all day events, details below:
                 // - allDay is true for events which are explicitly marked all day in google calendar.
                 // - note also that all day events are in UTC, everything else is local (here Europe/London),
                 //   this can cause discrepancies when plotting their time range
