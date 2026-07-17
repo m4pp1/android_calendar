@@ -10,5 +10,6 @@ public class Event
     public long    mID;
     public String  mTitle;
     public int     mColor;
+    public int     mNumDays;
     public boolean mAllDay;
 }
