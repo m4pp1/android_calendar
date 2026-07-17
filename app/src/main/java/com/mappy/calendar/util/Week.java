@@ -305,6 +305,8 @@ public class Week
         assert(dayIndex < mNumDays);
 
         assert(mDays[dayIndex].mEvents == null);
+        mDays[dayIndex].mOutStart = results.mStart;
+        mDays[dayIndex].mOutEnd = results.mEnd;
         mDays[dayIndex].mEvents = results.mEvents;
 
         for(Event event : mDays[dayIndex].mEvents)

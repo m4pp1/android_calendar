@@ -142,6 +142,8 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
                     name = event.mTitle;
                     backgroundColor = event.mColor;
 
+                    boolean allDay = (event.mStart <= day.mOutStart && event.mEnd >= day.mOutEnd);
+                    assert(allDay == event.mAllDay);
                     if (mRealEventWidth && !event.mAllDay)
                     {
                         long dayStart = day.mStart;

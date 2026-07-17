@@ -48,6 +48,7 @@ class EventQuery
 
     public static class Results
     {
+        public long mStart, mEnd;
         public ArrayList<Event> mEvents = new ArrayList<>();
     }
 
@@ -199,6 +200,9 @@ class EventQuery
         }
         else
         {
+            results.mStart = mStart;
+            results.mEnd = mEnd;
+
             while (data.moveToNext())
             {
                 // Get the field values

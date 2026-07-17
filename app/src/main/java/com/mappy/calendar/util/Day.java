@@ -19,11 +19,13 @@ public class Day
     public static final int NumRows = 4;
 
     // set during creation
-    public final long mStart;
-    public final long mEnd;
+    public final long mStart; // values supplied to ctor
+    public final long mEnd;   // values supplied to ctor
     public final String mDOWString;
     public final int mDOW;
     public final int mDOM;
+
+    public long mOutStart, mOutEnd; // range modified during EventQuery
 
     // set as as Querys complete
     public ArrayList<Event> mEvents = null;
