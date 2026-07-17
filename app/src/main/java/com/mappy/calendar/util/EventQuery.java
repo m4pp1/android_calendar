@@ -99,9 +99,6 @@ class EventQuery
 
     private void LoadEvents(Calendar start, Calendar end)
     {
-        if (QueryDebug)
-            Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " send");
-
         // TODO: move this our and make ids for the returns rather than fetching by int index
         String[] EVENT_PROJECTION = new String[]{
                 //CalendarContract.Events.CALENDAR_ID,
@@ -120,6 +117,9 @@ class EventQuery
 
         mStart = rawStartMS + startOffsetMS;
         mEnd = rawEndMS + endOffsetMS;
+
+        if (QueryDebug)
+            Log.d(TAG, "Q " + dateify(mStart) + ".." + dateify(mEnd) + " day " + mResultsParam + " send");
 
         // or, CONTENT_BY_DAY_URI example here https://github.com/CyanogenMod/android_packages_apps_Calendar/blob/cm-12.0/src/com/android/calendar/Event.java#L307
         // find events which start before the end of today (ie. discard events which start after today)
@@ -238,7 +238,7 @@ class EventQuery
         mResultsHandler.ProcessResults(results, mResultsParam, true);
     }
 
-    private String dateify(long time)
+    String dateify(long time)
     {
         // outputting a dumped utc time vs a properly formatted time have their merits
         // for now we'll output a pretty version
