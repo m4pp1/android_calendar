@@ -234,6 +234,12 @@ public class CalendarActivity
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
         List<Event> events = (day != null) ? day.mEvents : null;
         mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
+
+        // GridView doesn't track selection, so GridView.getSelectedItemPosition() always returns -1
+        // google claims it deselects when on touch screen (which is plausible, though all its sources are insane)
+        // GridView.ChoiceMode doesn't seem to affect this
+        mMonthViewDayAdapter.setSelectedPosition(position);
+        mMonthViewDayAdapter.notifyDataSetInvalidated();
     }
 
     // CalendarChangedHook.Callback
