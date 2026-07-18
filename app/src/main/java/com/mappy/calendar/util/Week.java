@@ -339,7 +339,6 @@ public class Week
                     }
                     else
                     {
-                        event.mAllDay = false; // code in EventQuery.onLoadComplete() no longer makes sense. TODO: something here
                         day.mEvents.add(event);
                     }
                 }

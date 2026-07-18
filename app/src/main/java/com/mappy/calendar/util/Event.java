@@ -11,5 +11,4 @@ public class Event
     public String  mTitle;
     public int     mColor;
     public int     mNumDays;
-    public boolean mAllDay;
 }

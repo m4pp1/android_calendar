@@ -243,7 +243,7 @@ class EventQuery
                 event.mEnd = Long.parseLong(endString);
                 event.mTitle = title;
                 event.mColor = eventColor;
-                event.mAllDay = (event.mStart <= mStart && event.mEnd >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
+                //event.mAllDay = (event.mStart <= mStart && event.mEnd >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
                 event.mNumDays = (julianEndDay + 1) - julianStartDay;
                 // see above for why this is commented out: event.mAllDay = allDay;
 
@@ -270,7 +270,7 @@ class EventQuery
                         " " + title +
                         " tz:" + timeZone +
                         " color:" + eventColor +
-                        " allDay:" + event.mAllDay + "/" + allDay);
+                        " allDay:" + allDay + "/" + allDay);
 
                 results.mEvents.add(event);
             }

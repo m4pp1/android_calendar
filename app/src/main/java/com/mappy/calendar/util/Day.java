@@ -56,7 +56,7 @@ public class Day
 
     public String DescribeEvent(Context context, Event event, boolean showRange)
     {
-        if (event.mAllDay)
+        if (EventIsAllDay(event))
             return context.getString(R.string.act_all_day);
         else
         {
