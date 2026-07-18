@@ -91,7 +91,7 @@ public class CalendarActivity
 
     // >> month view
     Calendar mCalendarStart;
-    CalendarMonthDayAdapter mMonthDayAdapter = null;
+    CalendarMonthViewDayAdapter mMonthDayAdapter = null;
     boolean mLandscape;
 
     @Override
@@ -132,10 +132,10 @@ public class CalendarActivity
                 dayNames.add(shortWeekdays[ ((i + dowOffset) % 7) + androidFirstDayOfWeek].toUpperCase());
 
             GridView dows = findViewById(R.id.month_dow);
-            dows.setAdapter(new CalendarMonthDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
+            dows.setAdapter(new CalendarMonthViewDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
-            days.setAdapter(mMonthDayAdapter = new CalendarMonthDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
+            days.setAdapter(mMonthDayAdapter = new CalendarMonthViewDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
             CalendarActivity thisActivity = this;
             days.setOnItemClickListener(new AdapterView.OnItemClickListener()
             {
@@ -144,7 +144,7 @@ public class CalendarActivity
                 {
                     CloseDayDialog();
                     Day day = mMonthDayAdapter.getDayForPosition(position);
-                    mDayDialog = new CalendarMonthPopup(thisActivity, day);
+                    mDayDialog = new CalendarMonthViewPopup(thisActivity, day);
                     mDayDialog.setOnDismissListener(thisActivity);
                     mDayDialog.show();
                 }
@@ -161,7 +161,7 @@ public class CalendarActivity
         }
     }
 
-    CalendarMonthPopup mDayDialog = null;
+    CalendarMonthViewPopup mDayDialog = null;
 
     void CloseDayDialog()
     {
@@ -364,7 +364,7 @@ public class CalendarActivity
         int numDays = Week.DefaultNumDays;
         // since we don't refresh when the orientation changes, stomp the values with those needed by landscape
         start = (Calendar)mCalendarStart.clone();
-        numDays = CalendarMonthDayAdapter.GetNumDays();
+        numDays = CalendarMonthViewDayAdapter.GetNumDays();
 
         // create week (and start its query)
         List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);

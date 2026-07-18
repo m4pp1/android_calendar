@@ -36,14 +36,14 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-class CalendarMonthPopup extends Dialog
+class CalendarMonthViewPopup extends Dialog
 {
     static final boolean showRange = true;
 
     Day mDay;
     ListView mListView;
 
-    CalendarMonthPopup(Activity activity, Day day)
+    CalendarMonthViewPopup(Activity activity, Day day)
     {
         super(activity);
         mDay = day;

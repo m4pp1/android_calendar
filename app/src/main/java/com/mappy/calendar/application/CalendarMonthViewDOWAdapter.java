@@ -16,13 +16,13 @@ import com.mappy.calendar.util.Colors;
 
 import java.util.ArrayList;
 
-class CalendarMonthDOWAdapter extends ArrayAdapter<String>
+class CalendarMonthViewDOWAdapter extends ArrayAdapter<String>
 {
     final Context mContext;
     final LayoutInflater mInflater;
     final @LayoutRes int mResource;
 
-    public CalendarMonthDOWAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, ArrayList<String> days)
+    public CalendarMonthViewDOWAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, ArrayList<String> days)
     {
         super(context, resource, days);
         mContext = context;

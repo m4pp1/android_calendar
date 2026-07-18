@@ -26,7 +26,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 
-class CalendarMonthDayAdapter extends ArrayAdapter<String>
+class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
 {
     final boolean LogDayEvents = false;
 
@@ -38,7 +38,7 @@ class CalendarMonthDayAdapter extends ArrayAdapter<String>
     ArrayList<Day> mDays = null;
     Day mToday = null;
 
-    public CalendarMonthDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView, Calendar startDate)
+    public CalendarMonthViewDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView, Calendar startDate)
     {
         super(context, resource);
         mInflater = inflater;
