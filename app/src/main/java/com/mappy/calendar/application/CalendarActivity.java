@@ -19,6 +19,7 @@ import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ListView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 
@@ -42,7 +43,7 @@ import com.mappy.calendar.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler, DialogInterface.OnDismissListener
+    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -91,11 +92,11 @@ public class CalendarActivity
 
     // >> month view
     Calendar mCalendarStart;
-    CalendarMonthViewDayAdapter mMonthDayAdapter = null;
+    CalendarMonthViewDayAdapter mMonthViewDayAdapter = null;
     boolean mLandscape;
 
     @Override
-    public void onConfigurationChanged(Configuration newConfiguration)
+    public void onConfigurationChanged(@NonNull Configuration newConfiguration)
     {
         super.onConfigurationChanged(newConfiguration);
 
@@ -135,20 +136,8 @@ public class CalendarActivity
             dows.setAdapter(new CalendarMonthViewDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
-            days.setAdapter(mMonthDayAdapter = new CalendarMonthViewDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
-            CalendarActivity thisActivity = this;
-            days.setOnItemClickListener(new AdapterView.OnItemClickListener()
-            {
-                @Override
-                public void onItemClick(AdapterView<?> parent, View view, int position, long id)
-                {
-                    CloseDayDialog();
-                    Day day = mMonthDayAdapter.getDayForPosition(position);
-                    mDayDialog = new CalendarMonthViewPopup(thisActivity, day);
-                    mDayDialog.setOnDismissListener(thisActivity);
-                    mDayDialog.show();
-                }
-            });
+            days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
+            days.setOnItemClickListener(this::OpenPopup);
         }
         else
         {
@@ -161,24 +150,32 @@ public class CalendarActivity
         }
     }
 
-    CalendarMonthViewPopup mDayDialog = null;
+    CalendarMonthViewPopup mDayPopup = null;
 
-    void CloseDayDialog()
+    void OpenPopup(AdapterView<?> parent, View view, int position, long id)
     {
-        if (mDayDialog != null)
+        CloseDayPopup();
+        Day day = mMonthViewDayAdapter.getDayForPosition(position);
+        mDayPopup = new CalendarMonthViewPopup(this, day);
+        mDayPopup.setOnDismissListener(this::OnPopupDismissed);
+        mDayPopup.show();
+    }
+
+    void CloseDayPopup()
+    {
+        if (mDayPopup != null)
         {
-            mDayDialog.dismiss();
-            mDayDialog = null;
+            mDayPopup.dismiss();
+            mDayPopup = null;
         }
     }
 
-    @Override
-    public void onDismiss(DialogInterface dialog)
+    void OnPopupDismissed(DialogInterface dialog)
     {
         // note: we get an error when we dismiss by clicking outside the dialog,
         // per https://stackoverflow.com/a/45307835
         // implication is this can't be fixed
-        mDayDialog = null;
+        mDayPopup = null;
     }
     // << month view
 
@@ -266,18 +263,19 @@ public class CalendarActivity
     @Override
     public boolean onOptionsItemSelected(MenuItem item)
     {
-        switch(item.getItemId())
+        if (item.getItemId() == R.id.action_refresh)
         {
-            case R.id.action_refresh:
-                if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP)
-                    ChooseCalendar();
-                else if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION)
-                    StartRequestingPermissions(readAccountsPermissions, this);
-                return true;
-            case R.id.action_preferences:
-                Intent intent = new Intent(this, PreferencesActivity.class);
-                startActivityForResult(intent,  ACTIVITY_RESULT_PREFERENCES);
-                return true;
+            if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP)
+                ChooseCalendar();
+            else if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION)
+                StartRequestingPermissions(readAccountsPermissions, this);
+            return true;
+        }
+        else if (item.getItemId() == R.id.action_preferences)
+        {
+            Intent intent = new Intent(this, PreferencesActivity.class);
+            startActivityForResult(intent,  ACTIVITY_RESULT_PREFERENCES);
+            return true;
         }
 
         return super.onOptionsItemSelected(item);
@@ -377,14 +375,7 @@ public class CalendarActivity
         else
         {
             Button root = findViewById(R.id.act_week_launch);
-            root.setOnClickListener(new View.OnClickListener()
-            {
-                @Override
-                public void onClick(View view)
-                {
-                    LaunchCalendar();
-                }
-            });
+            root.setOnClickListener(this::LaunchCalendar);
         }
     }
 
@@ -406,10 +397,10 @@ public class CalendarActivity
 
         if (mLandscape)
         {
-            mMonthDayAdapter.setDays(activityDays);
+            mMonthViewDayAdapter.setDays(activityDays);
 
-            if (mDayDialog != null)
-                mDayDialog.Refresh(activityDays);
+            if (mDayPopup != null)
+                mDayPopup.Refresh(activityDays);
         }
         else
         {
@@ -432,7 +423,7 @@ public class CalendarActivity
         Resurrector.ResurrectWidgets(this);
     }
 
-    private void LaunchCalendar()
+    private void LaunchCalendar(View view)
     {
         Calendar currTime = Calendar.getInstance();
         long startMillis = currTime.getTimeInMillis();

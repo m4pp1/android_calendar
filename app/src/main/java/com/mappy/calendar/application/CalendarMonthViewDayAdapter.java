@@ -26,6 +26,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 
+// TODO: this is really an ArrayAdapter<Day>, but we don't have Day[] in ctor
 class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
 {
     final boolean LogDayEvents = false;
