@@ -30,6 +30,7 @@ public class CalendarPreferences extends Preferences
     {
         ApplicationWeekView,
         GoogleCalendar,
+        ApplicationMonthView, // yup, the order is weird :S
     };
 
     // always choose accounts

@@ -63,7 +63,18 @@ public class CalendarActivity
         WeekView,
         MonthView,
     }
-    final EPortraitView PortraitView = EPortraitView.MonthView;
+    EPortraitView GetPortraitView()
+    {
+        int action = CalendarPreferences.GetWidgetClickAction(this);
+        switch(CalendarPreferences.WidgetClickAction.values()[action])
+        {
+            case ApplicationMonthView:
+                return EPortraitView.MonthView;
+            case ApplicationWeekView:
+            default:
+                return EPortraitView.WeekView;
+        }
+    }
 
     private static final String[] readCalendarPermissions = { Manifest.permission.READ_CALENDAR };
     private static final String[] readAccountsPermissions = { Manifest.permission.READ_CONTACTS };
@@ -139,7 +150,7 @@ public class CalendarActivity
         else
         {
             Toolbar toolbar;
-            if (PortraitView == EPortraitView.WeekView)
+            if (GetPortraitView() == EPortraitView.WeekView)
             {
                 setContentView(R.layout.act_week);
                 toolbar = findViewById(R.id.act_week_toolbar);
@@ -248,6 +259,7 @@ public class CalendarActivity
     //
     boolean mResumeNeedsRefresh = false;
     boolean mPaused = false;
+    EPortraitView mPrePausePortraitView;
 
     @Override
     public void onBackPressed()
@@ -261,6 +273,7 @@ public class CalendarActivity
     {
         super.onPause();
         mPaused = true;
+        mPrePausePortraitView = GetPortraitView();
     }
 
     @Override
@@ -276,6 +289,9 @@ public class CalendarActivity
         else
             params.screenBrightness = -1.0f; // no override
         getWindow().setAttributes(params);
+
+        if (GetPortraitView() != mPrePausePortraitView)
+            SetOrientation(getResources().getConfiguration().orientation);
 
         if (mResumeNeedsRefresh)
         {
@@ -416,7 +432,7 @@ public class CalendarActivity
         {
             button = findViewById(R.id.act_week_launch);
         }
-        else if (PortraitView == EPortraitView.MonthView)
+        else if (GetPortraitView() == EPortraitView.MonthView)
         {
             button = findViewById(R.id.act_week_launch3);
         }
@@ -450,7 +466,7 @@ public class CalendarActivity
         }
         else
         {
-            if (PortraitView == EPortraitView.WeekView)
+            if (GetPortraitView() == EPortraitView.WeekView)
             {
                 // filter to the week
                 long weekStartMS = Week.GetTodayStart().getTimeInMillis();
@@ -526,9 +542,10 @@ public class CalendarActivity
                 calendarChosen( (data != null) ? data.getExtras() : null);
                 break;
             case ACTIVITY_RESULT_PREFERENCES:
+                /* removing for now: if we changed portrait mode, this breaks. use something generic instead
                 ListView daysList = findViewById(R.id.act_week_days);
-                CalendarWeekViewDayAdapter adapter = (CalendarWeekViewDayAdapter)daysList.getAdapter();
-                adapter.notifyDataSetChanged();
+                CalendarWeekViewDayAdapter adapter = (CalendarWeekViewDayAdapter) daysList.getAdapter();
+                adapter.notifyDataSetChanged();*/ mResumeNeedsRefresh = true;
                 break;
         }
     }

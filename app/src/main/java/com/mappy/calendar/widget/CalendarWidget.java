@@ -182,6 +182,7 @@ public class CalendarWidget
             switch(CalendarPreferences.WidgetClickAction.values()[action])
             {
                 case ApplicationWeekView:
+                case ApplicationMonthView:
                 {
                     Intent intent = new Intent(context, CalendarActivity.class);
                     PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
