@@ -58,6 +58,13 @@ public class CalendarActivity
     };
     public static final EEnumAccountsMethod EnumAccountsMethod = EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP;
 
+    enum EPortraitView
+    {
+        WeekView,
+        MonthView,
+    }
+    final EPortraitView PortraitView = EPortraitView.MonthView;
+
     private static final String[] readCalendarPermissions = { Manifest.permission.READ_CALENDAR };
     private static final String[] readAccountsPermissions = { Manifest.permission.READ_CONTACTS };
 
@@ -122,31 +129,58 @@ public class CalendarActivity
             startDate.add(Calendar.DAY_OF_MONTH, -7);
         mCalendarStart = startDate;
 
+        boolean createMonthView = false;
         mLandscape = (orientation == Configuration.ORIENTATION_LANDSCAPE);
         if (mLandscape)
         {
             setContentView(R.layout.act_month);
+            createMonthView = true;
+        }
+        else
+        {
+            Toolbar toolbar;
+            if (PortraitView == EPortraitView.WeekView)
+            {
+                setContentView(R.layout.act_week);
+                toolbar = findViewById(R.id.act_week_toolbar);
+            }
+            else
+            {
+                setContentView(R.layout.act_portrait_month);
+                toolbar = findViewById(R.id.act_week_toolbar2); // reuse ids instead?
+                createMonthView = true;
+            }
 
+            // toolbar
+            setSupportActionBar(toolbar);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
+        mMonthViewDayAdapter = null;
+        mEventListView = null;
+
+        if (createMonthView)
+        {
             String[] shortWeekdays = new DateFormatSymbols().getShortWeekdays();
             ArrayList<String> dayNames = new ArrayList<>();
-            for(int i = 0; i < 7; ++i)
-                dayNames.add(shortWeekdays[ ((i + dowOffset) % 7) + androidFirstDayOfWeek].toUpperCase());
+            for (int i = 0; i < 7; ++i)
+                dayNames.add(shortWeekdays[((i + dowOffset) % 7) + androidFirstDayOfWeek].toUpperCase());
 
             GridView dows = findViewById(R.id.month_dow);
             dows.setAdapter(new CalendarMonthViewDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
             days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
-            days.setOnItemClickListener(this::OpenPopup);
-        }
-        else
-        {
-            setContentView(R.layout.act_week);
 
-            // toolbar
-            Toolbar toolbar = findViewById(R.id.act_week_toolbar);
-            setSupportActionBar(toolbar);
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            if (mLandscape)
+                days.setOnItemClickListener(this::OpenPopup);
+            else
+            {
+                mEventListView = findViewById(R.id.listview);
+                //mEventListView.setOnItemClickListener(this::EventClicked);
+
+                days.setOnItemClickListener(this::PortraitShowDay);
+            }
         }
     }
 
@@ -178,6 +212,14 @@ public class CalendarActivity
         mDayPopup = null;
     }
     // << month view
+
+    ListView mEventListView;
+    void PortraitShowDay(AdapterView<?> parent, View view, int position, long id)
+    {
+        Day day = mMonthViewDayAdapter.getDayForPosition(position);
+        List<Event> events = (day != null) ? day.mEvents : null;
+        mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
+    }
 
     // CalendarChangedHook.Callback
     @Override
@@ -369,14 +411,18 @@ public class CalendarActivity
         Week week = new Week(getApplicationContext(), "ACT", start, numDays, disabledCalendars, this);
 
         // install click handler
+        Button button = null;
         if (mLandscape)
         {
+            button = findViewById(R.id.act_week_launch);
         }
-        else
+        else if (PortraitView == EPortraitView.MonthView)
         {
-            Button root = findViewById(R.id.act_week_launch);
-            root.setOnClickListener(this::LaunchCalendar);
+            button = findViewById(R.id.act_week_launch3);
         }
+
+        if (button != null)
+            button.setOnClickListener(this::LaunchCalendar);
     }
 
     // Week.Handler
@@ -404,17 +450,24 @@ public class CalendarActivity
         }
         else
         {
-            // filter to the week
-            long weekStartMS = Week.GetTodayStart().getTimeInMillis();
-            int weekLength = Week.DefaultNumDays;
-            while (activityDays.size() > 0 && activityDays.get(0).mStart < weekStartMS)
-                activityDays.remove(0);
-            while (activityDays.size() > weekLength)
-                activityDays.remove(weekLength);
+            if (PortraitView == EPortraitView.WeekView)
+            {
+                // filter to the week
+                long weekStartMS = Week.GetTodayStart().getTimeInMillis();
+                int weekLength = Week.DefaultNumDays;
+                while (activityDays.size() > 0 && activityDays.get(0).mStart < weekStartMS)
+                    activityDays.remove(0);
+                while (activityDays.size() > weekLength)
+                    activityDays.remove(weekLength);
 
-            // set list adapter
-            ListView daysList = findViewById(R.id.act_week_days);
-            daysList.setAdapter(new CalendarWeekViewDayAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
+                // set list adapter
+                ListView daysList = findViewById(R.id.act_week_days);
+                daysList.setAdapter(new CalendarWeekViewDayAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
+            }
+            else
+            {
+                mMonthViewDayAdapter.setDays(activityDays);
+            }
         }
 
         // force a widget update, for cases where we've manually refreshed in the activity,

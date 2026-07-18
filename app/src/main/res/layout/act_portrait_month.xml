@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!--
+      toolbar copy/pasted from act_week
+
+      i'd quite like to be able to have week view in portrait mode
+      so maybe we can somehow get ability to switch on the toolbar
+      and get some reuse
+
+    -->
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/act_week_toolbar2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorPrimary"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="?attr/actionBarTheme"
+        app:title="@string/act_monthview_title" />
+
+    <include
+        layout="@layout/act_month"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
+
+    <!--
+      copy/pasted from act_month_day_popup
+
+      possibly include the whole thing,
+      but tbh probably mainly just the listview for space reasons
+
+      height hard-coded here to eyeballed 3 rows
+
+    -->
+    <ListView
+        android:id="@+id/listview"
+        tools:listitem="@layout/act_month_day_event"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:paddingLeft="@dimen/act_month_popup_event_padding"
+        android:paddingRight="@dimen/act_month_popup_event_padding" />
+
+    <Button
+        android:id="@+id/act_week_launch3"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:backgroundTint="@color/colorPrimary"
+        android:text="@string/act_launch" />
+</LinearLayout>

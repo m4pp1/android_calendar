@@ -16,6 +16,7 @@
     <!-- main activity -->
 
     <string name="act_title">Week view</string>
+    <string name="act_monthview_title">Month view</string>
     <string name="act_launch">Open Calendar</string>
 
     <string name="act_menu_heading_calendars">Calendars</string>

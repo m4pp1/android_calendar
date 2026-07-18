@@ -85,7 +85,7 @@ class CalendarMonthViewPopup extends Dialog
         if (mDay != null)
             events = mDay.mEvents;
 
-        mListView.setAdapter(new EventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater(), mDay));
+        mListView.setAdapter(new CalendarMonthViewEventAdapter(getContext(), R.layout.act_month_day_event, events, getLayoutInflater(), mDay, showRange));
 
         CalculateWindowSize();
     }
@@ -197,39 +197,5 @@ class CalendarMonthViewPopup extends Dialog
             .setData(CalendarContract.Events.CONTENT_URI)
             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, mDay.mStart);
         getContext().startActivity(intent);
-    }
-
-    static class EventAdapter extends ArrayAdapter<Event>
-    {
-        final LayoutInflater mInflater;
-        final @LayoutRes int mResource;
-        final Day mDay;
-
-        public EventAdapter(@NonNull Context context, @LayoutRes int resource, @NonNull List<Event> objects, LayoutInflater inflater, Day day)
-        {
-            super(context, resource, objects);
-            mInflater = inflater;
-            mResource = resource;
-            mDay = day;
-        }
-
-        @NonNull
-        @Override
-        public View getView(int position, View view, @NonNull ViewGroup parent)
-        {
-            Event event = getItem(position);
-
-            if (view == null)
-                view = mInflater.inflate(mResource, parent, false);
-
-            TextView timeTextView = view.findViewById(R.id.act_event_time);
-            timeTextView.setText(mDay != null ? mDay.DescribeEvent(getContext(), event, showRange) : "");
-            Day.PadTextViewTime(timeTextView, showRange);
-
-            TextView titleTextView = view.findViewById(R.id.act_event_title);
-            titleTextView.setText(event.mTitle);
-
-            return view;
-        }
     }
 }
