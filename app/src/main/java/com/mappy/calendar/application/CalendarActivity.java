@@ -227,6 +227,10 @@ public class CalendarActivity
     ListView mEventListView;
     void PortraitShowDay(AdapterView<?> parent, View view, int position, long id)
     {
+        PortraitShowDay(position);
+    }
+    void PortraitShowDay(int position)
+    {
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
         List<Event> events = (day != null) ? day.mEvents : null;
         mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
@@ -483,6 +487,15 @@ public class CalendarActivity
             else
             {
                 mMonthViewDayAdapter.setDays(activityDays);
+
+                long todayStartMS = Week.GetTodayStart().getTimeInMillis();
+                int position = mMonthViewDayAdapter.getPositionForMS(todayStartMS);
+                if (position != -1)
+                {
+                    GridView daysGridView = findViewById(R.id.month_days);
+                    daysGridView.setSelection(position);
+                    PortraitShowDay(position); // hoped "daysGridView.callOnClick();" might work
+                }
             }
         }
 

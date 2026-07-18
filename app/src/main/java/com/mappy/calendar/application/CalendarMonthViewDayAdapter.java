@@ -81,12 +81,24 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         return getDayForMS(dayMS);
     }
 
-    Day getDayForMS(long dayMS)
+    int getPositionForMS(long dayMS)
     {
         if (mDays != null)
-            for(Day iterDay : mDays)
+            for(int i = 0; i < mDays.size(); ++i)
+            {
+                Day iterDay = mDays.get(i);
                 if (iterDay.mStart == dayMS)
-                    return iterDay;
+                    return i;
+            }
+
+        return -1;
+    }
+
+    Day getDayForMS(long dayMS)
+    {
+        int index = getPositionForMS(dayMS);
+        if (index != -1)
+            return mDays.get(index);
 
         return null;
     }
