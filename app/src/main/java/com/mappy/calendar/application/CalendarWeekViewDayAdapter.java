@@ -46,8 +46,9 @@ class CalendarWeekViewDayAdapter extends ArrayAdapter<Day>
         mDayListView = listView;
     }
 
+    @NonNull
     @Override
-    public View getView(int position, View view, ViewGroup parent)
+    public View getView(int position, View view, @NonNull ViewGroup parent)
     {
         Day day = getItem(position);
 

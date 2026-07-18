@@ -40,8 +40,9 @@ class CalendarWeekViewEventAdapter extends ArrayAdapter<Event> implements Adapte
         mColorStateList = colorStateList;
     }
 
+    @NonNull
     @Override
-    public View getView(int position, View view, ViewGroup parent)
+    public View getView(int position, View view, @NonNull ViewGroup parent)
     {
         View eventView = mLayoutInflater.inflate(R.layout.act_week_day_event, parent, false);
         Event event = getItem(position);
