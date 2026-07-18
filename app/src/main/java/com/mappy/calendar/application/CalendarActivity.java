@@ -2,35 +2,25 @@ package com.mappy.calendar.application;
 
 import android.Manifest;
 import android.content.ContentUris;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
 import android.util.Log;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.GridView;
-import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.TextView;
 
-import androidx.annotation.ColorRes;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
 
 import java.text.DateFormatSymbols;
 import java.util.ArrayList;
@@ -40,7 +30,6 @@ import java.util.Collections;
 import java.util.List;
 
 import com.mappy.calendar.util.CalendarPreferences;
-import com.mappy.calendar.util.Colors;
 import com.mappy.loglib.FLogger;
 import com.mappy.calendar.R;
 import com.mappy.calendar.util.CalendarChangedHook;
@@ -51,14 +40,9 @@ import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Week;
 import com.mappy.calendar.common.Resurrector;
 
-interface EventClickedHandler
-{
-    void OnEventClicked(Event event);
-}
-
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, EventClickedHandler, DialogInterface.OnDismissListener
+    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler, DialogInterface.OnDismissListener
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -439,241 +423,13 @@ public class CalendarActivity
 
             // set list adapter
             ListView daysList = findViewById(R.id.act_week_days);
-            daysList.setAdapter(new WeekAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
+            daysList.setAdapter(new CalendarWeekViewDayAdapter(this, R.layout.act_week_day, this, getLayoutInflater(), daysList, activityDays));
         }
 
         // force a widget update, for cases where we've manually refreshed in the activity,
         // got results, and we'd like to see that reflected on the widget immediately
         // rather than waiting for the next ACTION_PROVIDER_CHANGED
         Resurrector.ResurrectWidgets(this);
-    }
-
-    static class WeekAdapter extends ArrayAdapter<Day>
-    {
-        static class ViewHolder
-        {
-            ViewHolder(View parent)
-            {
-                mBubble = parent.findViewById(R.id.act_day_bubble);
-                mDowText = parent.findViewById(R.id.act_day_dow);
-                mDomText = parent.findViewById(R.id.act_day_dom);
-                mEventsList = parent.findViewById(R.id.act_day_events);
-            }
-
-            public LinearLayout mBubble;
-            public TextView     mDowText;
-            public TextView     mDomText;
-            public ListView     mEventsList;
-        }
-
-        public WeekAdapter(@NonNull Context context, int resource, EventClickedHandler eventClickedHandler, LayoutInflater inflater, ListView listView, ArrayList<Day> days)
-        {
-            super(context, resource, days);
-            mEventClickedHandler = eventClickedHandler;
-            mLayoutInflater = inflater;
-            mDayListView = listView;
-        }
-
-        @Override
-        public View getView(int position, View view, ViewGroup parent)
-        {
-            Day day = getItem(position);
-
-            ViewHolder holder;
-            if (view == null)
-            {
-                view = mLayoutInflater.inflate(R.layout.act_week_day, parent, false);
-
-                holder = new ViewHolder(view);
-                view.setTag(holder);
-
-                holder.mEventsList.setAdapter(new DayAdapter(
-                        getContext(),
-                        R.layout.act_week_day_event,
-                        mEventClickedHandler, mLayoutInflater,
-                        holder.mEventsList, day));
-            }
-            else
-                holder = (ViewHolder)view.getTag();
-
-            @ColorRes int color = Colors.GetDOWColor(getContext(), day.mDOW);
-            ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), color);
-            holder.mBubble.setBackgroundTintList(colorStateList);
-            DayAdapter dayAdapter = (DayAdapter)holder.mEventsList.getAdapter();
-            dayAdapter.SetColorStateList(colorStateList);
-            dayAdapter.notifyDataSetChanged();
-
-            holder.mDowText.setText(day.mDOWString);
-
-            String domString = Integer.toString(day.mDOM);
-            holder.mDomText.setText(domString);
-
-            // queue for when we have children
-            ListView eventsList = holder.mEventsList;
-            eventsList.post(new Runnable()
-            {
-                @Override
-                public void run()
-                {
-                    mHolders[position] = holder;
-
-                    Resize();
-                }
-            });
-
-            return view;
-        }
-
-        // the fitting algorithm here isn't perfect by any means, but it's acceptable.
-        // i'd prefer something like this https://www.youtube.com/watch?v=by9lQvpvMIc&t=1602s
-        // but i have a feeling android's constraint layout should do this and i'm missing something
-        void Resize()
-        {
-            // have we visited all items (and they were all visible)
-            for(ViewHolder holder : mHolders)
-                if (holder == null)
-                    return;
-
-            // calculate minimum usable dayHeight[]
-            int[] dayHeight = new int[MaxHolders];
-            int allDaysHeight = 0;
-            for(int i = 0; i < MaxHolders; ++i)
-            {
-                ViewHolder holder = mHolders[i];
-
-                // calculate height of all events for this day
-                ListView eventsList = holder.mEventsList;
-                int dividerHeight = eventsList.getDividerHeight();
-                int totalHeight = 0;
-                if (eventsList.getChildCount() > 0)
-                {
-                    // read the height of the first line and multiply, as the first very likely to be valid.
-                    // subsequent lines may be cropped, so we can't guarantee we can read their height.
-                    // note i've set android:maxLines=1 on our TextView as otherwise the maths would break
-                    // when text is wrapped onto other lines
-                    View child = eventsList.getChildAt(0);
-                    totalHeight = eventsList.getCount() * child.getHeight();
-                    totalHeight += (eventsList.getCount() - 1) * dividerHeight;
-                }
-
-                // store it
-                dayHeight[i] = Math.max(holder.mBubble.getHeight(), totalHeight);
-
-                allDaysHeight += dayHeight[i];
-            }
-            allDaysHeight += (MaxHolders - 1) * mDayListView.getDividerHeight();
-
-            boolean[] canExpand = new boolean[MaxHolders];
-            boolean willExpand = false;
-            int boostedHeight = 0;
-
-            // calculate available area (ie. discarding space used by dividers)
-            int windowHeight = mDayListView.getHeight();
-            windowHeight -= mDayListView.getDividerHeight() * (mDayListView.getChildCount() - 1);
-
-            if (allDaysHeight <= windowHeight)
-            {
-                // calculate boost threshold
-                int minBoostHeight = windowHeight / mDayListView.getChildCount();
-
-                // how many need expanding, how much area is off-limits
-                canExpand = new boolean[MaxHolders];
-
-                int numToExpand = 0;
-                int unboostableArea = 0;
-                for (int i = 0; i < MaxHolders; ++i) {
-                    canExpand[i] = (dayHeight[i] < minBoostHeight);
-                    if (canExpand[i])
-                        numToExpand++;
-                    else
-                        unboostableArea += dayHeight[i];
-                }
-
-                // calculate a size for any items which should be boosted
-                willExpand = (numToExpand > 0);
-
-                int totalBoostableArea = windowHeight - unboostableArea;
-                if (numToExpand > 0)
-                    boostedHeight = totalBoostableArea / numToExpand;
-            }
-
-            // apply boost
-            for(int i = 0; i < MaxHolders; ++i)
-            {
-                ViewHolder holder = mHolders[i];
-
-                ListView eventsList = holder.mEventsList;
-                int totalHeight;
-                if (willExpand && canExpand[i])
-                    totalHeight = boostedHeight;
-                else
-                    totalHeight = dayHeight[i];
-
-                //Log.d(TAG, "count:" + eventsList.getChildCount() + " bubbleHeight:" + cachedDay.mBubble.getHeight() + " -> " + totalHeight);
-                ViewGroup.LayoutParams layoutParams = eventsList.getLayoutParams();
-                layoutParams.height = totalHeight;
-                eventsList.setLayoutParams(layoutParams);
-            }
-        }
-
-        final LayoutInflater mLayoutInflater;
-        final EventClickedHandler mEventClickedHandler;
-        final ListView mDayListView;
-
-        final int MaxHolders = 7;
-        ViewHolder[] mHolders = new ViewHolder[MaxHolders];
-    }
-
-    static class DayAdapter extends ArrayAdapter<Event> implements AdapterView.OnItemClickListener
-    {
-        public DayAdapter(@NonNull Context context, int resource, EventClickedHandler eventClickedHandler, LayoutInflater inflater, ListView listView, Day day)
-        {
-            super(context, resource, day.mEvents);
-
-            mEventClickedHandler = eventClickedHandler;
-            mLayoutInflater = inflater;
-
-            mDay = day;
-            listView.setOnItemClickListener(this);
-        }
-
-        void SetColorStateList(ColorStateList colorStateList)
-        {
-            mColorStateList = colorStateList;
-        }
-
-        @Override
-        public View getView(int position, View view, ViewGroup parent)
-        {
-            View eventView = mLayoutInflater.inflate(R.layout.act_week_day_event, parent, false);
-            Event event = getItem(position);
-
-            LinearLayout container = eventView.findViewById(R.id.act_event_container);
-            container.setBackgroundTintList(mColorStateList);
-
-            TextView timeText = eventView.findViewById(R.id.act_event_time);
-            boolean showRange = false;
-            timeText.setText(mDay.DescribeEvent(mLayoutInflater.getContext(), event, showRange));
-            Day.PadTextViewTime(timeText, showRange);
-
-            TextView rowText = eventView.findViewById(R.id.act_event_title);
-            rowText.setHint("");
-            rowText.setText(event.mTitle);
-
-            return eventView;
-        }
-
-        @Override
-        public void onItemClick(AdapterView<?> adapterView, View view, int position, long id)
-        {
-            Event event = getItem(position);
-            mEventClickedHandler.OnEventClicked(event);
-        }
-
-        final LayoutInflater mLayoutInflater;
-        final EventClickedHandler mEventClickedHandler;
-        final Day mDay;
-        ColorStateList mColorStateList;
     }
 
     private void LaunchCalendar()
@@ -727,7 +483,7 @@ public class CalendarActivity
                 break;
             case ACTIVITY_RESULT_PREFERENCES:
                 ListView daysList = findViewById(R.id.act_week_days);
-                WeekAdapter adapter = (WeekAdapter)daysList.getAdapter();
+                CalendarWeekViewDayAdapter adapter = (CalendarWeekViewDayAdapter)daysList.getAdapter();
                 adapter.notifyDataSetChanged();
                 break;
         }
