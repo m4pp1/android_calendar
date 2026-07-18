@@ -193,6 +193,13 @@ public class CalendarActivity
                 days.setOnItemClickListener(this::PortraitShowDay);
             }
         }
+
+        // install click handler
+        if (!mLandscape)
+        {
+            Button button = findViewById(R.id.act_week_launch);
+            button.setOnClickListener(this::LaunchCalendar);
+        }
     }
 
     CalendarMonthViewPopup mDayPopup = null;
@@ -435,20 +442,6 @@ public class CalendarActivity
         // create week (and start its query)
         List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
         Week week = new Week(getApplicationContext(), "ACT", start, numDays, disabledCalendars, this);
-
-        // install click handler
-        Button button = null;
-        if (mLandscape)
-        {
-            button = findViewById(R.id.act_week_launch);
-        }
-        else if (GetPortraitView() == EPortraitView.MonthView)
-        {
-            button = findViewById(R.id.act_week_launch3);
-        }
-
-        if (button != null)
-            button.setOnClickListener(this::LaunchCalendar);
     }
 
     // Week.Handler

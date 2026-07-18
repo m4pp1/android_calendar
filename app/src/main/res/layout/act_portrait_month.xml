@@ -49,7 +49,7 @@
         android:paddingRight="@dimen/act_month_popup_event_padding" />
 
     <Button
-        android:id="@+id/act_week_launch3"
+        android:id="@+id/act_week_launch"
         android:layout_width="match_parent"
         android:layout_height="80dp"
         android:backgroundTint="@color/colorPrimary"
