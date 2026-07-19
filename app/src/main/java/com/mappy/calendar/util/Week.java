@@ -279,28 +279,43 @@ public class Week
         String[] NoPermissionsStrings = { "no", "perms", "config", "the", "widget", "to", "fix" };
         String[] NoCalendarsStrings =   { "no", "cals",  "add",    "some", "with",  "google", "calendar" };
 
-        String error;
+        String[] errors;
         if (!mHasPermissions)
-            error = NoPermissionsStrings[resultsParam];
+            errors = NoPermissionsStrings;
         else if (mNumCalendars == 0)
-            error = NoCalendarsStrings[resultsParam];
+            errors = NoCalendarsStrings;
         else
-            error = null;
+            errors = null;
 
-        if (error != null)
+        if (errors != null)
         {
-            // if we've got here, likely we're a widget and the permissions haven't
-            // been accepted through the main app (where it's much simpler to do so,
-            // because it has an activity)
-            // create a garbage event so we have something to show
             EventQuery.Results results = new EventQuery.Results();
-            long dayLength = 24 * 60 * 60 * 1000;
+            int firstIndex = resultsParam;
+            int num = 1;
+
+            if (UberQuery)
             {
+                // we will only get a single call, so we need to generate everything
+                // note that this path won't need an event for every day.
+                // but non-uber-query will generate that anyway, so we handle that in the loop
+                firstIndex = 0;
+                num = errors.length;
+            }
+
+            for(int i = firstIndex; i < firstIndex + num; ++i)
+            {
+                // if we've got here, likely we're a widget and the permissions haven't
+                // been accepted through the main app (where it's much simpler to do so,
+                // because it has an activity)
+                // create a garbage event so we have something to show
+                String error = (i < errors.length) ? errors[i] : "";
+
                 Event event = new Event();
-                event.mStart = start.getTimeInMillis();
-                event.mEnd = start.getTimeInMillis() + dayLength;
+                event.mStart = mDays[i].mStart;
+                event.mEnd = mDays[i].mEnd;
                 event.mID = resultsParam;
                 event.mTitle = error;
+                event.mNumDays = 1;
                 results.mEvents.add(event);
             }
 
@@ -321,7 +336,7 @@ public class Week
             FLogger.Log(TAG, "resu done @ " + resultsParam);
 
         boolean done;
-        if (UberQuery && valid) // if !valid, we will still get individual results
+        if (UberQuery)
         {
             for (Event event : results.mEvents)
                 if (event.mColor == 0)
@@ -347,6 +362,7 @@ public class Week
             }
 
             done = true;
+            mAllValid = valid;
         }
         else
         {

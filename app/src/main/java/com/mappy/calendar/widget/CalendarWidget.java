@@ -101,6 +101,7 @@ public class CalendarWidget
                 // if we call CreateWeek() while another is in flight,
                 // Process() will double fire
                 // i can't see a problem with that currently, but it is weird
+                FLogger.Log(TAG, "Abort: busy"); // however, during normal flow: if we break once, i suspect we break forever
                 return;
             }
             mBusy = true;
