@@ -193,8 +193,8 @@ public class CalendarActivity
                 //mEventListView.setOnItemClickListener(this::EventClicked);
 
                 days.setOnItemClickListener(this::PortraitShowDay);
-                days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
-                days.setSelector(R.drawable.month_day_selector);
+                //days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
+                //days.setSelector(R.drawable.month_day_selector);
                 days.setOnTouchListener(new View.OnTouchListener()
                 {
                     @Override
