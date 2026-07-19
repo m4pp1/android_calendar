@@ -12,8 +12,10 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
@@ -191,6 +193,27 @@ public class CalendarActivity
                 //mEventListView.setOnItemClickListener(this::EventClicked);
 
                 days.setOnItemClickListener(this::PortraitShowDay);
+                days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
+                days.setSelector(R.drawable.month_day_selector);
+                days.setOnTouchListener(new View.OnTouchListener()
+                {
+                    @Override
+                    public boolean onTouch(View v, MotionEvent event)
+                    {
+                        if (event.getAction() == MotionEvent.ACTION_MOVE)
+                        {
+                            int oldPosition = days.getCheckedItemPosition();
+                            int newPosition = days.pointToPosition((int)event.getX(),(int)event.getY());
+                            if (newPosition != -1 && newPosition != oldPosition)
+                            {
+                                PortraitShowDay(newPosition);
+                            }
+                        }
+
+                        //Log.d(TAG, "touch event: " + event.toString());
+                        return false;
+                    }
+                });
             }
         }
 
@@ -246,7 +269,7 @@ public class CalendarActivity
         // google claims it deselects when on touch screen (which is plausible, though all its sources are insane)
         // GridView.ChoiceMode doesn't seem to affect this
         mMonthViewDayAdapter.setSelectedPosition(position);
-        mMonthViewDayAdapter.notifyDataSetInvalidated();
+        mMonthViewDayAdapter.notifyDataSetChanged();
     }
 
     // CalendarChangedHook.Callback
