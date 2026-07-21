@@ -103,12 +103,6 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         return null;
     }
 
-    int mSelectedPosition = -1;
-    public void setSelectedPosition(int position)
-    {
-        mSelectedPosition = position;
-    }
-
     @NonNull
     @Override
     public View getView(int position, View view, @NonNull ViewGroup parent)
@@ -128,9 +122,6 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         Day day = getDayForPosition( position );
         if (day != null)
             domIndex = day.mDOM;
-
-        boolean selected = (position == mSelectedPosition);
-        view.setBackgroundColor(selected ? Color.BLACK : Color.TRANSPARENT);
 
         TextView dom = view.findViewById(R.id.dom);
         boolean isToday = (day != null) && (day == mToday);

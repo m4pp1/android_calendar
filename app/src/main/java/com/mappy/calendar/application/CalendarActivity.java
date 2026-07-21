@@ -193,8 +193,8 @@ public class CalendarActivity
                 //mEventListView.setOnItemClickListener(this::EventClicked);
 
                 days.setOnItemClickListener(this::PortraitShowDay);
-                //days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
-                //days.setSelector(R.drawable.month_day_selector);
+                days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
+                days.setSelector(R.drawable.month_day_selector);
                 days.setOnTouchListener(new View.OnTouchListener()
                 {
                     @Override
@@ -206,6 +206,15 @@ public class CalendarActivity
                             int newPosition = days.pointToPosition((int)event.getX(),(int)event.getY());
                             if (newPosition != -1 && newPosition != oldPosition)
                             {
+                                // even longer version of the requestFocusFromTouch() code we needed below
+                                days.clearFocus();
+                                days.setItemChecked(oldPosition, false);
+
+                                days.requestFocusFromTouch();
+                                days.setSelection(newPosition);
+                                days.setItemChecked(newPosition, true);
+                                days.requestFocus();
+
                                 PortraitShowDay(newPosition);
                             }
                         }
@@ -264,12 +273,6 @@ public class CalendarActivity
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
         List<Event> events = (day != null) ? day.mEvents : null;
         mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
-
-        // GridView doesn't track selection, so GridView.getSelectedItemPosition() always returns -1
-        // google claims it deselects when on touch screen (which is plausible, though all its sources are insane)
-        // GridView.ChoiceMode doesn't seem to affect this
-        mMonthViewDayAdapter.setSelectedPosition(position);
-        mMonthViewDayAdapter.notifyDataSetChanged();
     }
 
     // CalendarChangedHook.Callback
@@ -515,8 +518,15 @@ public class CalendarActivity
                 if (position != -1)
                 {
                     GridView daysGridView = findViewById(R.id.month_days);
+
+                    // visually select it: https://stackoverflow.com/a/14387512
+                    daysGridView.requestFocusFromTouch();
                     daysGridView.setSelection(position);
-                    PortraitShowDay(position); // hoped "daysGridView.callOnClick();" might work
+                    daysGridView.requestFocus();
+
+                    // trigger the callback
+                    View dayView = daysGridView.getChildAt(position);
+                    daysGridView.performItemClick(dayView, position, position);
                 }
             }
         }

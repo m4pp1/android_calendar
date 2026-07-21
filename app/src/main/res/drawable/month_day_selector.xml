@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- we can catch other states, see https://stackoverflow.com/questions/39204682/highlight-selected-item-on-a-gridview
+         but this is enough for me -->
+    <item android:drawable="@android:color/white"/>
+</selector>
