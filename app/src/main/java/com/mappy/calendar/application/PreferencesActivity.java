@@ -18,6 +18,7 @@ import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
 
 import android.provider.CalendarContract;
+import android.util.AttributeSet;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -259,6 +260,36 @@ public class PreferencesActivity
         WindowManager.LayoutParams params = getWindow().getAttributes();
         params.screenBrightness = brightness;
         getWindow().setAttributes(params);
+    }
+
+    // a ListView inside a ScrollView only shows the first item.
+    // fix from here is a variant on manually expanding it after
+    // as i've done in some other places: https://stackoverflow.com/a/37410860
+    static public class NonScrollListView extends ListView
+    {
+        public NonScrollListView(Context context)
+        {
+            super(context);
+        }
+
+        public NonScrollListView(Context context, AttributeSet attrs)
+        {
+            super(context, attrs);
+        }
+
+        public NonScrollListView(Context context, AttributeSet attrs, int defStyle)
+        {
+            super(context, attrs, defStyle);
+        }
+
+        @Override
+        public void onMeasure(int widthMeasureSpec, int heightMeasureSpec)
+        {
+            int heightMeasureSpec_custom = MeasureSpec.makeMeasureSpec(Integer.MAX_VALUE >> 2, MeasureSpec.AT_MOST);
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec_custom);
+            ViewGroup.LayoutParams params = getLayoutParams();
+            params.height = getMeasuredHeight();
+        }
     }
 
     class CalendarAdapter extends ArrayAdapter<CalendarDef>

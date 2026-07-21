@@ -98,7 +98,7 @@
                     android:textSize="@dimen/prefs_heading_textsize"
                     android:textStyle="bold" />
 
-                <ListView
+                <view class="com.mappy.calendar.application.PreferencesActivity$NonScrollListView"
                     android:id="@+id/prefs_calendars_list"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
