@@ -14,6 +14,8 @@
         android:padding="2dp">
     -->
 
+    <!-- consumes less space in landscape, but has overlap
+         generally use _portrait variant instead -->
     <LinearLayout
         android:id="@+id/event_wrapper"
         android:layout_width="fill_parent"

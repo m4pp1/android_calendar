@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="2dp">
+
+    <LinearLayout
+        android:id="@+id/event_wrapper"
+        android:layout_width="fill_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/day_border_bottom"
+        android:clipChildren="true"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/dom"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="1"
+            android:textAlignment="viewEnd"
+            android:textSize="14dp"
+            android:paddingBottom="4dp" />
+
+        <include
+            android:id="@+id/event1"
+            layout="@layout/act_month_listitem_event" />
+
+        <include
+            android:id="@+id/event2"
+            layout="@layout/act_month_listitem_event" />
+
+        <include
+            android:id="@+id/event3"
+            layout="@layout/act_month_listitem_event" />
+
+        <!--
+            <include
+                android:id="@+id/event4"
+                layout="@layout/act_month_listitem_event" />
+                -->
+    </LinearLayout>
+
+</LinearLayout>

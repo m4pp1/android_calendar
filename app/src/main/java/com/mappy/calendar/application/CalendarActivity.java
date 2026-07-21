@@ -21,6 +21,7 @@ import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ListView;
 
+import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
@@ -142,6 +143,7 @@ public class CalendarActivity
             startDate.add(Calendar.DAY_OF_MONTH, -7);
         mCalendarStart = startDate;
 
+        @LayoutRes int dayResource = R.layout.act_month_listitem_day;
         boolean createMonthView = false;
         mLandscape = (orientation == Configuration.ORIENTATION_LANDSCAPE);
         if (mLandscape)
@@ -162,6 +164,7 @@ public class CalendarActivity
                 setContentView(R.layout.act_portrait_month);
                 toolbar = findViewById(R.id.act_week_toolbar2); // reuse ids instead?
                 createMonthView = true;
+                dayResource = R.layout.act_month_listitem_day_portrait;
             }
 
             // toolbar
@@ -183,7 +186,7 @@ public class CalendarActivity
             dows.setAdapter(new CalendarMonthViewDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
-            days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, R.layout.act_month_listitem_day, getLayoutInflater(), days, startDate));
+            days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, dayResource, getLayoutInflater(), days, startDate));
 
             if (mLandscape)
                 days.setOnItemClickListener(this::OpenPopup);
