@@ -445,14 +445,26 @@ public class Week
                 if (instanceEvent.mNumDays > 1)
                     longEvents.add(instanceEvent);
 
-            // sort by length (so largest ones get a chance to fit first)
+            // sort long events by length (so largest ones get a chance to fit first)
             Collections.sort(longEvents, new Comparator<Event>() {
                 @Override
                 public int compare(Event lhs, Event rhs)
                 {
+                    // note: reverse sort
                     return Long.compare(
                             rhs.mNumDays,
                             lhs.mNumDays);
+                }
+            });
+
+            // sort remaining events by time
+            Collections.sort(uberResults.mEvents, new Comparator<Event>() {
+                @Override
+                public int compare(Event lhs, Event rhs)
+                {
+                    return Long.compare(
+                            lhs.mStart,
+                            rhs.mStart);
                 }
             });
 
