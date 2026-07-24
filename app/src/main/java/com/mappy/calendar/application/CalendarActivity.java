@@ -20,7 +20,9 @@ import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
+import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
@@ -183,12 +185,16 @@ public class CalendarActivity
             else
             {
                 mEventListView = findViewById(R.id.listview);
-                ViewGroup.LayoutParams params = mEventListView.getLayoutParams();
+                //mEventListView.setOnItemClickListener(this::EventClicked);
+
+                LinearLayout eventsContainer = findViewById(R.id.events_container);
+                ViewGroup.LayoutParams params = eventsContainer.getLayoutParams();
                 int numEventRows = 3; // TODO: config?
                 params.height = (int)(getResources().getDimension(R.dimen.month_day_event_height) * numEventRows);
                 params.height += mEventListView.getDividerHeight() * (numEventRows - 1);
-                mEventListView.setLayoutParams(params);
-                //mEventListView.setOnItemClickListener(this::EventClicked);
+                eventsContainer.setLayoutParams(params);
+
+                mNoEventsTextView = findViewById(R.id.no_events);
 
                 days.setOnItemClickListener(this::PortraitShowDay);
                 days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
@@ -323,6 +329,7 @@ public class CalendarActivity
     // << month view
 
     ListView mEventListView;
+    TextView mNoEventsTextView;
     void PortraitShowDay(AdapterView<?> parent, View view, int position, long id)
     {
         PortraitShowDay(position);
@@ -331,7 +338,11 @@ public class CalendarActivity
     {
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
         List<Event> events = (day != null) ? day.mEvents : null;
-        mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
+        boolean hasEvents = !events.isEmpty();
+        if (hasEvents)
+            mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
+        mEventListView.setVisibility(hasEvents ? View.VISIBLE : View.GONE);
+        mNoEventsTextView.setVisibility(!hasEvents ? View.VISIBLE : View.GONE);
     }
 
     // CalendarChangedHook.Callback

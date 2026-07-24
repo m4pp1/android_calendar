@@ -31,6 +31,7 @@
     <!-- month view -->
 
     <string name="add_event">Add event</string>
+    <string name="no_events">(No events on selected day)</string>
     <string name="month_view_prev">&lt;</string>
     <string name="month_view_next">&gt;</string>
 
