@@ -297,6 +297,11 @@ public class CalendarActivity
 
         // long-route to LetsGo()
         StartRequestingPermissions(readCalendarPermissions, this);
+
+        // scrolling is the one exception: don't select current day
+        // (otherwise if we scroll away from current month, select an event,
+        //  then only returning to the current month resets selection)
+        mAutoSelectCurrentDay = false;
     }
 
     CalendarMonthViewPopup mDayPopup = null;
@@ -541,6 +546,8 @@ public class CalendarActivity
     Refresh mRefresh = null;
     // <<
 
+    boolean mAutoSelectCurrentDay = true;
+
     private void LetsGo()
     {
         FLogger.Log(TAG, "LetsGo");
@@ -600,21 +607,25 @@ public class CalendarActivity
             {
                 mMonthViewDayAdapter.setDays(activityDays, mMonthViewData);
 
-                long todayStartMS = Week.GetTodayStart().getTimeInMillis();
-                int position = mMonthViewDayAdapter.getPositionForMS(todayStartMS);
-                if (position != -1)
+                if (mAutoSelectCurrentDay)
                 {
-                    GridView daysGridView = findViewById(R.id.month_days);
+                    long todayStartMS = Week.GetTodayStart().getTimeInMillis();
+                    int position = mMonthViewDayAdapter.getPositionForMS(todayStartMS);
+                    if (position != -1)
+                    {
+                        GridView daysGridView = findViewById(R.id.month_days);
 
-                    // visually select it: https://stackoverflow.com/a/14387512
-                    daysGridView.requestFocusFromTouch();
-                    daysGridView.setSelection(position);
-                    daysGridView.requestFocus();
+                        // visually select it: https://stackoverflow.com/a/14387512
+                        daysGridView.requestFocusFromTouch();
+                        daysGridView.setSelection(position);
+                        daysGridView.requestFocus();
 
-                    // trigger the callback
-                    View dayView = daysGridView.getChildAt(position);
-                    daysGridView.performItemClick(dayView, position, position);
+                        // trigger the callback
+                        View dayView = daysGridView.getChildAt(position);
+                        daysGridView.performItemClick(dayView, position, position);
+                    }
                 }
+                mAutoSelectCurrentDay = true;
             }
         }
 
