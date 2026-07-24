@@ -7,8 +7,9 @@ public class Event
 {
     public long    mStart; // see #timezone
     public long    mEnd;   // see #timezone
-    public long    mID;
+    public long    mID; // event id
+    public long    mCalendarID = -1;
     public String  mTitle;
     public int     mColor;
-    public int     mNumDays;
+    public int     mNumDays = 1;
 }

@@ -74,7 +74,7 @@ public class Week
     private final boolean mHasPermissions;
 
     private int mNumCalendars = 0;
-    private int mCalendarColor = 0;
+    private HashMap<Long, Integer> mCalendarIDToColor = new HashMap<>();
     private boolean mAllValid = true;
 
     public Week(Context context, String logContext, Calendar start, int numDays, List<String> disabledCalendars, Handler handler)
@@ -107,7 +107,7 @@ public class Week
         {
             CalendarContract.Calendars._ID,
             CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
-            CalendarContract.Calendars.CALENDAR_COLOR
+            CalendarContract.Calendars.CALENDAR_COLOR,
         };
 
         CursorLoader cursorLoader = new CursorLoader(
@@ -138,7 +138,8 @@ public class Week
             {
                 long calendarId = data.getLong(0);
                 String calendarName = data.getString(1);
-                mCalendarColor = data.getInt(2);
+                int calendarColor = data.getInt(2);
+                mCalendarIDToColor.put(calendarId, calendarColor);
 
                 ++mNumCalendars;
                 Log.d(TAG, "Found calendar " + calendarId + ": " + calendarName);
@@ -339,8 +340,8 @@ public class Week
         if (UberQuery)
         {
             for (Event event : results.mEvents)
-                if (event.mColor == 0)
-                    event.mColor = mCalendarColor;
+                if (event.mColor == 0 && mCalendarIDToColor.containsKey(event.mCalendarID))
+                    event.mColor = mCalendarIDToColor.get(event.mCalendarID);
 
             for(Day day : mDays)
             {
@@ -375,8 +376,8 @@ public class Week
             mDays[dayIndex].mEvents = results.mEvents;
 
             for (Event event : mDays[dayIndex].mEvents)
-                if (event != null && event.mColor == 0)
-                    event.mColor = mCalendarColor;
+                if (event != null && event.mColor == 0 && mCalendarIDToColor.containsKey(event.mCalendarID))
+                    event.mColor = mCalendarIDToColor.get(event.mCalendarID);
 
             // any invalid data clears the flag
             if (!valid)

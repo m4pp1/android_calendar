@@ -104,7 +104,6 @@ class EventQuery
     {
         // TODO: move this our and make ids for the returns rather than fetching by int index
         String[] EVENT_PROJECTION = new String[]{
-                //CalendarContract.Events.CALENDAR_ID,
                 CalendarContract.Instances.EVENT_ID,
                 CalendarContract.Instances.TITLE,
                 CalendarContract.Instances.EVENT_COLOR,
@@ -114,6 +113,7 @@ class EventQuery
                 CalendarContract.Instances.ALL_DAY,
                 CalendarContract.Instances.START_DAY,
                 CalendarContract.Instances.END_DAY,
+                CalendarContract.Events.CALENDAR_ID,
         };
 
         long rawStartMS = start.getTimeInMillis();
@@ -235,6 +235,7 @@ class EventQuery
 
                 int julianStartDay = data.getInt(7);
                 int julianEndDay = data.getInt(8);
+                int calendarID = data.getInt(9);
 
                 // Do something with the values...
                 Event event = new Event();
@@ -246,6 +247,7 @@ class EventQuery
                 //event.mAllDay = (event.mStart <= mStart && event.mEnd >= mEnd); // this is reliant on the query window only being a single day (as is the case at time of writing)
                 event.mNumDays = (julianEndDay + 1) - julianStartDay;
                 // see above for why this is commented out: event.mAllDay = allDay;
+                event.mCalendarID = calendarID;
 
                 if (allDay)
                 {
