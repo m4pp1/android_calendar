@@ -22,6 +22,7 @@
     <string name="act_menu_heading_calendars">Calendars</string>
     <string name="act_menu_heading_settings">Settings</string>
 
+    <string name="act_menu_bright">Bright mode</string>
     <string name="act_menu_refresh">Refresh</string>
     <string name="act_menu_preferences">Preferences</string>
 

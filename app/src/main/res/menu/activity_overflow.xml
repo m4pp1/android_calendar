@@ -3,15 +3,22 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/action_bright"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:icon="@android:drawable/ic_menu_view"
+        android:title="@string/act_menu_bright"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_refresh"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:icon="@android:drawable/ic_menu_rotate"
         android:title="@string/act_menu_refresh"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="always" />
     <item
         android:id="@+id/action_preferences"
         android:icon="@android:drawable/ic_menu_preferences"
         android:title="@string/act_menu_preferences"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="always" />
 </menu>

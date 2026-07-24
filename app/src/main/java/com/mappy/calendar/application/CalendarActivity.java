@@ -405,6 +405,21 @@ public class CalendarActivity
         super.onResume();
         mPaused = false;
 
+        SetActivityBrightness();
+
+        if (GetPortraitView() != mPrePausePortraitView)
+            SetOrientation(getResources().getConfiguration().orientation);
+
+        if (mResumeNeedsRefresh)
+        {
+            mResumeNeedsRefresh = false;
+
+            StartRequestingPermissions(readCalendarPermissions, this);
+        }
+    }
+
+    void SetActivityBrightness()
+    {
         WindowManager.LayoutParams params = getWindow().getAttributes();
         //Log.d(TAG, "current brightness: " + params.screenBrightness);
         if (CalendarPreferences.GetActivityBrightnessEnable(this))
@@ -429,16 +444,6 @@ public class CalendarActivity
         else
             params.screenBrightness = -1.0f; // no override
         getWindow().setAttributes(params);
-
-        if (GetPortraitView() != mPrePausePortraitView)
-            SetOrientation(getResources().getConfiguration().orientation);
-
-        if (mResumeNeedsRefresh)
-        {
-            mResumeNeedsRefresh = false;
-
-            StartRequestingPermissions(readCalendarPermissions, this);
-        }
     }
 
     // toolbar
@@ -474,6 +479,13 @@ public class CalendarActivity
             Intent intent = new Intent(this, PreferencesActivity.class);
             startActivityForResult(intent,  ACTIVITY_RESULT_PREFERENCES);
             return true;
+        }
+        else if (item.getItemId() == R.id.action_bright)
+        {
+            boolean enabled = CalendarPreferences.GetActivityBrightnessEnable(this);
+            CalendarPreferences.SetActivityBrightnessEnable(this, !enabled);
+
+            SetActivityBrightness();
         }
 
         return super.onOptionsItemSelected(item);
