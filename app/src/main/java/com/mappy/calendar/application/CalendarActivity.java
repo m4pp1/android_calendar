@@ -14,6 +14,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
@@ -182,6 +183,11 @@ public class CalendarActivity
             else
             {
                 mEventListView = findViewById(R.id.listview);
+                ViewGroup.LayoutParams params = mEventListView.getLayoutParams();
+                int numEventRows = 3; // TODO: config?
+                params.height = (int)(getResources().getDimension(R.dimen.month_day_event_height) * numEventRows);
+                params.height += mEventListView.getDividerHeight() * (numEventRows - 1);
+                mEventListView.setLayoutParams(params);
                 //mEventListView.setOnItemClickListener(this::EventClicked);
 
                 days.setOnItemClickListener(this::PortraitShowDay);

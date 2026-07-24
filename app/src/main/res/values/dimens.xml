@@ -41,4 +41,6 @@ http://developer.android.com/guide/topics/appwidgets/index.html#CreatingLayout
 
     <dimen name="month_gap">2dp</dimen>
     <dimen name="month_popup_event_textsize">24dp</dimen>
+    <dimen name="month_day_event_height">32dp</dimen>
+
 </resources>
