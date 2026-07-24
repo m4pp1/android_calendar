@@ -17,7 +17,7 @@
     -->
 
     <androidx.appcompat.widget.Toolbar
-        android:id="@+id/act_week_toolbar2"
+        android:id="@+id/act_week_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorPrimary"
@@ -48,10 +48,30 @@
         android:paddingLeft="@dimen/act_month_popup_event_padding"
         android:paddingRight="@dimen/act_month_popup_event_padding" />
 
-    <Button
-        android:id="@+id/act_week_launch"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:backgroundTint="@color/colorPrimary"
-        android:text="@string/act_launch" />
+        android:layout_height="wrap_content">
+
+        <Button
+            android:id="@+id/act_month_prev"
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:text="@string/month_view_prev" />
+
+        <Button
+            android:id="@+id/act_week_launch"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/colorPrimary"
+            android:text="@string/act_launch" />
+
+        <Button
+            android:id="@+id/act_month_next"
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:text="@string/month_view_next" />
+
+    </LinearLayout>
+
 </LinearLayout>

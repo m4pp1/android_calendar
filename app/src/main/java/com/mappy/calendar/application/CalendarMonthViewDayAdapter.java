@@ -34,7 +34,7 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
     final LayoutInflater mInflater;
     final @LayoutRes int mResource;
     final GridView mGridView;
-    final Calendar mStartDate;
+    Calendar mStartDate;
     final boolean mRealEventWidth;
     ArrayList<Day> mDays = null;
     Day mToday = null;
@@ -45,13 +45,14 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         mInflater = inflater;
         mResource = resource;
         mGridView = gridView;
-        mStartDate = startDate;
+        mStartDate = (Calendar)startDate.clone();
         mRealEventWidth = CalendarPreferences.GetActivityRealEventWidth(context);
     }
 
-    void setDays(ArrayList<Day> days)
+    void setDays(ArrayList<Day> days, Calendar startDate)
     {
         mDays = days;
+        mStartDate = (Calendar)startDate.clone();
 
         Calendar startOfDay = Week.GetTodayStart();
         mToday = getDayForMS(startOfDay.getTimeInMillis());

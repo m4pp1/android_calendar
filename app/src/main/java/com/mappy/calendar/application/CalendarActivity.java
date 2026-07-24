@@ -24,9 +24,11 @@ import android.widget.ListView;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.Toolbar;
 
 import java.text.DateFormatSymbols;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -112,6 +114,7 @@ public class CalendarActivity
     }
 
     // >> month view
+    int mMonthOffset = 0;
     Calendar mCalendarStart;
     CalendarMonthViewDayAdapter mMonthViewDayAdapter = null;
     boolean mLandscape;
@@ -126,22 +129,8 @@ public class CalendarActivity
 
     void SetOrientation(int orientation)
     {
-        // afaics we can localise (lol) our us/uk issues here
-        // - month view is the only place where days aren't shown relative to the current day
-        //   so this is the main place we have to deal with 'start day' problems
-        // - technically StartWeekQuery() also maps from Calendar.DAY_OF_WEEK to the 'dow' index,
-        //   written to Day.mDOW, which is then used in Colors.java lookups.
-        //   for a pretty rainbow you'd want the first day which appears here to be red,
-        //   but surely mondays are always red because garfield ;P
-        int androidFirstDayOfWeek = 1; // Calendar.DAY_OF_WEEK is insane: 0=invalid, Calendar.SUNDAY=1, Calendar.MONDAY=2
-        int dowOffset = Calendar.getInstance().getFirstDayOfWeek() - androidFirstDayOfWeek; // dowOffset = 1 for UK (week starts monday), 0 for US (week starts sunday)
-
-        Calendar startDate = Week.GetTodayStart();
-        int todayMonth = startDate.get(Calendar.MONTH);
-        startDate.set(Calendar.DAY_OF_WEEK, androidFirstDayOfWeek + dowOffset);
-        while (startDate.get(Calendar.DAY_OF_MONTH) > 1 && todayMonth == startDate.get(Calendar.MONTH))
-            startDate.add(Calendar.DAY_OF_MONTH, -7);
-        mCalendarStart = startDate;
+        mMonthViewDayAdapter = null;
+        mEventListView = null;
 
         @LayoutRes int dayResource = R.layout.act_month_listitem_day;
         boolean createMonthView = false;
@@ -162,7 +151,7 @@ public class CalendarActivity
             else
             {
                 setContentView(R.layout.act_portrait_month);
-                toolbar = findViewById(R.id.act_week_toolbar2); // reuse ids instead?
+                toolbar = findViewById(R.id.act_week_toolbar);
                 createMonthView = true;
                 dayResource = R.layout.act_month_listitem_day_portrait;
             }
@@ -172,21 +161,21 @@ public class CalendarActivity
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        mMonthViewDayAdapter = null;
-        mEventListView = null;
+        CalculateCalendarStart();
 
         if (createMonthView)
         {
             String[] shortWeekdays = new DateFormatSymbols().getShortWeekdays();
             ArrayList<String> dayNames = new ArrayList<>();
+            int dowOffset = WeekLocale.GetDOWOffset();
             for (int i = 0; i < 7; ++i)
-                dayNames.add(shortWeekdays[((i + dowOffset) % 7) + androidFirstDayOfWeek].toUpperCase());
+                dayNames.add(shortWeekdays[((i + dowOffset) % 7) + WeekLocale.androidFirstDayOfWeek].toUpperCase());
 
             GridView dows = findViewById(R.id.month_dow);
             dows.setAdapter(new CalendarMonthViewDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
-            days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, dayResource, getLayoutInflater(), days, startDate));
+            days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, dayResource, getLayoutInflater(), days, mCalendarStart));
 
             if (mLandscape)
                 days.setOnItemClickListener(this::OpenPopup);
@@ -233,6 +222,12 @@ public class CalendarActivity
                         return false;
                     }
                 });
+
+                Button scrollButton;
+                scrollButton = findViewById(R.id.act_month_prev);
+                scrollButton.setOnClickListener(v -> ScrollMonth(-1));
+                scrollButton = findViewById(R.id.act_month_next);
+                scrollButton.setOnClickListener(v -> ScrollMonth(+1));
             }
         }
 
@@ -242,6 +237,51 @@ public class CalendarActivity
             Button button = findViewById(R.id.act_week_launch);
             button.setOnClickListener(this::LaunchCalendar);
         }
+    }
+
+    static class WeekLocale
+    {
+        // afaics we can localise (lol) our us/uk issues here
+        // - month view is the only place where days aren't shown relative to the current day
+        //   so this is the main place we have to deal with 'start day' problems
+        // - technically StartWeekQuery() also maps from Calendar.DAY_OF_WEEK to the 'dow' index,
+        //   written to Day.mDOW, which is then used in Colors.java lookups.
+        //   for a pretty rainbow you'd want the first day which appears here to be red,
+        //   but surely mondays are always red because garfield ;P
+        static int androidFirstDayOfWeek = 1; // Calendar.DAY_OF_WEEK is insane: 0=invalid, Calendar.SUNDAY=1, Calendar.MONDAY=2
+        static int GetDOWOffset()
+        {
+            // dowOffset = 1 for UK (week starts monday), 0 for US (week starts sunday)
+            return Calendar.getInstance().getFirstDayOfWeek() - androidFirstDayOfWeek;
+        }
+    }
+
+    void CalculateCalendarStart()
+    {
+        Calendar startDate = Week.GetTodayStart();
+        startDate.add(Calendar.MONTH, mMonthOffset);
+
+        SimpleDateFormat monthFormat = new SimpleDateFormat("MMMM yyyy");
+        String monthName = monthFormat.format(startDate.getTime());
+
+        int todayMonth = startDate.get(Calendar.MONTH);
+        startDate.set(Calendar.DAY_OF_WEEK, WeekLocale.androidFirstDayOfWeek + WeekLocale.GetDOWOffset());
+        while (startDate.get(Calendar.DAY_OF_MONTH) > 1 && todayMonth == startDate.get(Calendar.MONTH))
+            startDate.add(Calendar.DAY_OF_MONTH, -7);
+        mCalendarStart = startDate;
+
+        ActionBar toolbar = getSupportActionBar();
+        if (toolbar != null)
+            toolbar.setTitle(monthName);
+    }
+
+    void ScrollMonth(int offset)
+    {
+        mMonthOffset += offset;
+        CalculateCalendarStart();
+
+        // long-route to LetsGo()
+        StartRequestingPermissions(readCalendarPermissions, this);
     }
 
     CalendarMonthViewPopup mDayPopup = null;
@@ -515,7 +555,7 @@ public class CalendarActivity
 
         if (mLandscape)
         {
-            mMonthViewDayAdapter.setDays(activityDays);
+            mMonthViewDayAdapter.setDays(activityDays, mCalendarStart);
 
             if (mDayPopup != null)
                 mDayPopup.Refresh(activityDays);
@@ -538,7 +578,7 @@ public class CalendarActivity
             }
             else
             {
-                mMonthViewDayAdapter.setDays(activityDays);
+                mMonthViewDayAdapter.setDays(activityDays, mCalendarStart);
 
                 long todayStartMS = Week.GetTodayStart().getTimeInMillis();
                 int position = mMonthViewDayAdapter.getPositionForMS(todayStartMS);

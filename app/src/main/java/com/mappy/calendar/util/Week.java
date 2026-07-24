@@ -494,7 +494,10 @@ public class Week
 
                     if (firstDay != -1)
                     {
-                        DayRange dayRange = new DayRange(firstDay, firstDay + event.mNumDays - 1);
+                        int lastDay = firstDay + event.mNumDays - 1;
+                        lastDay = Math.min(lastDay, mDays.length - 1);
+
+                        DayRange dayRange = new DayRange(firstDay, lastDay);
                         int rowIndex = FindFreeRowForEvent(dayRange);
                         if (rowIndex != -1)
                             SetRowData(dayRange, rowIndex, event.mID);
