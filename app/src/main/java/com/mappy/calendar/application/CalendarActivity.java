@@ -338,7 +338,24 @@ public class CalendarActivity
         WindowManager.LayoutParams params = getWindow().getAttributes();
         //Log.d(TAG, "current brightness: " + params.screenBrightness);
         if (CalendarPreferences.GetActivityBrightnessEnable(this))
+        {
+            // known issue i can't figure out a fix for
+            // - if system brightness is above the value we've set, then this will darken the screen :(
+            // attempts
+            // - there isn't a good way i can find of getting the current brightness to
+            //   threshold against this
+            // - if we read params.screenBrightness it will be -1, indicating no override
+            // - Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS)
+            //   returns a value 0..255 but neither range or curve seem to be reliably defined
+            //   for all devices, see here and reply at bottom
+            //   https://tunjid.medium.com/reverse-engineering-android-pies-logarithmic-brightness-curve-ecd41739d7a2
+            // - thread here suggests you can getFloat(), but this gets the same value
+            //   https://stackoverflow.com/questions/33063718/getting-the-current-screen-brightness
+            // - SCREEN_BRIGHTNESS_FLOAT exists in my api docs, but doesn't resolve in my current setup
+            //   and also doesn't work from adb shell for me: "settings get system screen_brightness_float"
+            //   returns "null"
             params.screenBrightness = CalendarPreferences.GetActivityBrightnessValue(this);
+        }
         else
             params.screenBrightness = -1.0f; // no override
         getWindow().setAttributes(params);
