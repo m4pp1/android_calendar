@@ -120,6 +120,7 @@ public class CalendarActivity
     int mMonthOffset = 0;
     CalendarMonthViewDayAdapter.ViewData mMonthViewData = null;
     CalendarMonthViewDayAdapter mMonthViewDayAdapter = null;
+    Button mOpenButton = null;
     boolean mLandscape;
 
     @Override
@@ -134,6 +135,7 @@ public class CalendarActivity
     {
         mMonthViewDayAdapter = null;
         mEventListView = null;
+        mOpenButton = null;
 
         @LayoutRes int dayResource = R.layout.act_month_listitem_day;
         boolean createMonthView = false;
@@ -158,6 +160,8 @@ public class CalendarActivity
                 createMonthView = true;
                 dayResource = R.layout.act_month_listitem_day_portrait;
             }
+
+            mOpenButton = findViewById(R.id.act_week_launch);
 
             // toolbar
             setSupportActionBar(toolbar);
@@ -244,11 +248,13 @@ public class CalendarActivity
         }
 
         // install click handler
-        if (!mLandscape)
-        {
-            Button button = findViewById(R.id.act_week_launch);
-            button.setOnClickListener(this::LaunchCalendar);
-        }
+        if (mOpenButton != null)
+            mOpenButton.setOnClickListener(this::LaunchCalendar);
+    }
+
+    boolean ShouldRenameOpenButton()
+    {
+        return mOpenButton != null && GetPortraitView() == EPortraitView.MonthView;
     }
 
     static class WeekLocale
@@ -285,9 +291,8 @@ public class CalendarActivity
             startDate.add(Calendar.DAY_OF_MONTH, -7);
         mMonthViewData.mFirstDayOnCalendar = (Calendar)startDate.clone();
 
-        ActionBar toolbar = getSupportActionBar();
-        if (toolbar != null)
-            toolbar.setTitle(monthName);
+        if (ShouldRenameOpenButton())
+            mOpenButton.setText(monthName);
     }
 
     void ScrollMonth(int offset)
@@ -639,6 +644,8 @@ public class CalendarActivity
     {
         Calendar currTime = Calendar.getInstance();
         long startMillis = currTime.getTimeInMillis();
+        if (ShouldRenameOpenButton() && mMonthViewData != null)
+            startMillis = mMonthViewData.mFirstDayOfSelectedMonth.getTimeInMillis();
 
         // https://developer.android.com/guide/topics/providers/calendar-provider.html#intent-view
         Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon();

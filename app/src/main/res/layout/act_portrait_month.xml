@@ -76,6 +76,7 @@
             android:id="@+id/act_month_prev"
             android:layout_width="64dp"
             android:layout_height="match_parent"
+            android:textSize="@dimen/month_popup_event_textsize"
             android:text="@string/month_view_prev" />
 
         <Button
@@ -84,12 +85,14 @@
             android:layout_height="80dp"
             android:layout_weight="1"
             android:backgroundTint="@color/colorPrimary"
+            android:textSize="@dimen/month_popup_event_textsize"
             android:text="@string/act_launch" />
 
         <Button
             android:id="@+id/act_month_next"
             android:layout_width="64dp"
             android:layout_height="match_parent"
+            android:textSize="@dimen/month_popup_event_textsize"
             android:text="@string/month_view_next" />
 
     </LinearLayout>
