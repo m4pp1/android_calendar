@@ -198,6 +198,13 @@ public class CalendarActivity
                 days.setOnItemClickListener(this::PortraitShowDay);
                 days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
                 days.setSelector(R.drawable.month_day_selector);
+                // for android studio warning, see https://stackoverflow.com/a/50345118
+                // - implementing a custom control would let us roll hover-selection into
+                //   normal 'selection', which would be pretty nice
+                // - however don't have a plan for landscape mode (probably a hover popup)
+                //   and don't want to add more code to handle the variation now
+                // - generally thinking about talkback is quite an interesting task
+                // - this warning remains as a reminder ;P
                 days.setOnTouchListener(new View.OnTouchListener()
                 {
                     @Override
