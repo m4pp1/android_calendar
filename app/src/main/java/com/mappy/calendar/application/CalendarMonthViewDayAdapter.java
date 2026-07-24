@@ -31,28 +31,34 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
 {
     final boolean LogDayEvents = false;
 
+    public static class ViewData
+    {
+        Calendar mFirstDayOnCalendar; // fka mCalendarStart
+        Calendar mFirstDayOfSelectedMonth;
+        // maybe move mDays and mToday here
+    }
+
     final LayoutInflater mInflater;
     final @LayoutRes int mResource;
     final GridView mGridView;
-    Calendar mStartDate;
     final boolean mRealEventWidth;
     ArrayList<Day> mDays = null;
     Day mToday = null;
+    ViewData mViewData = null;
 
-    public CalendarMonthViewDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView, Calendar startDate)
+    public CalendarMonthViewDayAdapter(@NonNull Context context, @LayoutRes int resource, LayoutInflater inflater, GridView gridView)
     {
         super(context, resource);
         mInflater = inflater;
         mResource = resource;
         mGridView = gridView;
-        mStartDate = (Calendar)startDate.clone();
         mRealEventWidth = CalendarPreferences.GetActivityRealEventWidth(context);
     }
 
-    void setDays(ArrayList<Day> days, Calendar startDate)
+    void setDays(ArrayList<Day> days, ViewData viewData)
     {
         mDays = days;
-        mStartDate = (Calendar)startDate.clone();
+        mViewData = viewData;
 
         Calendar startOfDay = Week.GetTodayStart();
         mToday = getDayForMS(startOfDay.getTimeInMillis());
@@ -75,11 +81,16 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
 
     public Day getDayForPosition(int position)
     {
-        Calendar date = (Calendar) mStartDate.clone();
-        date.add(Calendar.DAY_OF_MONTH, position);
-        //int domIndex = date.get(Calendar.DAY_OF_MONTH); << no easy way to return this
-        long dayMS = date.getTimeInMillis();
-        return getDayForMS(dayMS);
+        if (mViewData != null)
+        {
+            Calendar date = (Calendar) mViewData.mFirstDayOnCalendar.clone();
+            date.add(Calendar.DAY_OF_MONTH, position);
+            //int domIndex = date.get(Calendar.DAY_OF_MONTH); << no easy way to return this
+            long dayMS = date.getTimeInMillis();
+            return getDayForMS(dayMS);
+        }
+        else
+            return null;
     }
 
     int getPositionForMS(long dayMS)
@@ -104,6 +115,16 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         return null;
     }
 
+    boolean isSameMonth(Day day)
+    {
+        Calendar calendarDay = (Calendar)mViewData.mFirstDayOnCalendar.clone();
+        calendarDay.setTimeInMillis(day.mStart);
+
+        return
+            calendarDay.get(Calendar.MONTH) == mViewData.mFirstDayOfSelectedMonth.get(Calendar.MONTH) &&
+            calendarDay.get(Calendar.YEAR) == mViewData.mFirstDayOfSelectedMonth.get(Calendar.YEAR);
+    }
+
     @NonNull
     @Override
     public View getView(int position, View view, @NonNull ViewGroup parent)
@@ -120,15 +141,19 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         view.setLayoutParams(layoutParams);
 
         int domIndex = 0;
+        boolean isCurrentMonth = false;
         Day day = getDayForPosition( position );
         if (day != null)
+        {
             domIndex = day.mDOM;
+            isCurrentMonth = isSameMonth(day);
+        }
 
         TextView dom = view.findViewById(R.id.dom);
         boolean isToday = (day != null) && (day == mToday);
         dom.setText((day != null) ? String.valueOf(/*position*/domIndex) : "");
         dom.setBackgroundResource(R.drawable.filled_rounded_thin);
-        dom.setTextColor(isToday ? Color.BLACK : Color.WHITE);
+        dom.setTextColor(isToday ? Color.BLACK : (isCurrentMonth ? Color.WHITE : Color.GRAY));
         dom.setBackgroundColor(isToday ? Color.WHITE : 0);
 
         if (LogDayEvents) Log.d("woo", "dom " + domIndex);

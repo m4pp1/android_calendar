@@ -115,7 +115,7 @@ public class CalendarActivity
 
     // >> month view
     int mMonthOffset = 0;
-    Calendar mCalendarStart;
+    CalendarMonthViewDayAdapter.ViewData mMonthViewData = null;
     CalendarMonthViewDayAdapter mMonthViewDayAdapter = null;
     boolean mLandscape;
 
@@ -161,7 +161,7 @@ public class CalendarActivity
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        CalculateCalendarStart();
+        CalculateMonthViewData();
 
         if (createMonthView)
         {
@@ -175,7 +175,7 @@ public class CalendarActivity
             dows.setAdapter(new CalendarMonthViewDOWAdapter(this, R.layout.act_month_listitem_dow, getLayoutInflater(), dayNames));
 
             GridView days = findViewById(R.id.month_days);
-            days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, dayResource, getLayoutInflater(), days, mCalendarStart));
+            days.setAdapter(mMonthViewDayAdapter = new CalendarMonthViewDayAdapter(this, dayResource, getLayoutInflater(), days));
 
             if (mLandscape)
                 days.setOnItemClickListener(this::OpenPopup);
@@ -256,10 +256,13 @@ public class CalendarActivity
         }
     }
 
-    void CalculateCalendarStart()
+    void CalculateMonthViewData()
     {
         Calendar startDate = Week.GetTodayStart();
         startDate.add(Calendar.MONTH, mMonthOffset);
+
+        mMonthViewData = new CalendarMonthViewDayAdapter.ViewData();
+        mMonthViewData.mFirstDayOfSelectedMonth = (Calendar)startDate.clone();
 
         SimpleDateFormat monthFormat = new SimpleDateFormat("MMMM yyyy");
         String monthName = monthFormat.format(startDate.getTime());
@@ -268,7 +271,7 @@ public class CalendarActivity
         startDate.set(Calendar.DAY_OF_WEEK, WeekLocale.androidFirstDayOfWeek + WeekLocale.GetDOWOffset());
         while (startDate.get(Calendar.DAY_OF_MONTH) > 1 && todayMonth == startDate.get(Calendar.MONTH))
             startDate.add(Calendar.DAY_OF_MONTH, -7);
-        mCalendarStart = startDate;
+        mMonthViewData.mFirstDayOnCalendar = (Calendar)startDate.clone();
 
         ActionBar toolbar = getSupportActionBar();
         if (toolbar != null)
@@ -278,7 +281,7 @@ public class CalendarActivity
     void ScrollMonth(int offset)
     {
         mMonthOffset += offset;
-        CalculateCalendarStart();
+        CalculateMonthViewData();
 
         // long-route to LetsGo()
         StartRequestingPermissions(readCalendarPermissions, this);
@@ -529,7 +532,7 @@ public class CalendarActivity
         Calendar start = Week.GetTodayStart();
         int numDays = Week.DefaultNumDays;
         // since we don't refresh when the orientation changes, stomp the values with those needed by landscape
-        start = (Calendar)mCalendarStart.clone();
+        start = (Calendar)mMonthViewData.mFirstDayOnCalendar.clone();
         numDays = CalendarMonthViewDayAdapter.GetNumDays();
 
         // create week (and start its query)
@@ -555,7 +558,7 @@ public class CalendarActivity
 
         if (mLandscape)
         {
-            mMonthViewDayAdapter.setDays(activityDays, mCalendarStart);
+            mMonthViewDayAdapter.setDays(activityDays, mMonthViewData);
 
             if (mDayPopup != null)
                 mDayPopup.Refresh(activityDays);
@@ -578,7 +581,7 @@ public class CalendarActivity
             }
             else
             {
-                mMonthViewDayAdapter.setDays(activityDays, mCalendarStart);
+                mMonthViewDayAdapter.setDays(activityDays, mMonthViewData);
 
                 long todayStartMS = Week.GetTodayStart().getTimeInMillis();
                 int position = mMonthViewDayAdapter.getPositionForMS(todayStartMS);
