@@ -9,6 +9,8 @@ import android.content.ComponentName;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.StrictMode;
 import android.provider.CalendarContract;
@@ -51,7 +53,92 @@ public class CalendarWidget
 
         final Context mContext;
         final RemoteViews mMainView;
-        final RemoteViews[] mDayViews = new RemoteViews[Week.DefaultNumDays];
+        final WidgetDay[] mDayViews = new WidgetDay[Week.DefaultNumDays];
+
+        static class WidgetDay
+        {
+            final int[] EventIDs = { R.id.event1, R.id.event2, R.id.event3, R.id.event4 };
+            final String[] DefaultEventText = { "Please", "Wait", "", "" };
+            final int MaxWidth = 24 * 2;
+
+            final RemoteViews mDayView;
+            final RemoteViews[] mEventViews = new RemoteViews[EventIDs.length];
+            final Bitmap[] mEventBitmaps = new Bitmap[EventIDs.length];
+
+            WidgetDay(String packageName, RemoteViews parentView, int parentLayout)
+            {
+                mDayView = new RemoteViews(packageName, R.layout.widget_week_day);
+                mDayView.setTextViewText(R.id.dow, "Loading");
+                mDayView.setTextViewText(R.id.dom, "?");
+
+                for(int i = 0; i < EventIDs.length; ++i)
+                {
+                    RemoteViews eventView = new RemoteViews(packageName, R.layout.widget_week_day_event);
+                    mEventViews[i] = eventView;
+                    eventView.setTextViewText(R.id.event, DefaultEventText[i]);
+
+                    Bitmap bitmap = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
+                    eventView.setImageViewBitmap(R.id.imageView, bitmap);
+                    mEventBitmaps[i] = bitmap;
+
+                    mDayView.removeAllViews(EventIDs[i]);
+                    mDayView.addView(EventIDs[i], eventView);
+                }
+
+                parentView.addView(parentLayout, mDayView);
+            }
+
+            public void Set(Context context, Day day)
+            {
+                @DrawableRes int dowDrawable = Colors.GetDOWDrawable(context, day.mDOW);
+                mDayView.setInt(R.id.header, "setBackgroundResource", dowDrawable);
+                mDayView.setTextViewText(R.id.dow, day.mDOWString);
+                mDayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
+
+                Day.Fill dayFill = new Day.Fill();
+                for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
+                {
+                    Event event =  day.mRows[rowIndex];
+
+                    RemoteViews eventView = mEventViews[rowIndex];
+                    String text = (event != null) ? event.mTitle : "";
+                    int visibility = (event != null) ? View.VISIBLE : View.INVISIBLE;
+                    eventView.setTextViewText(R.id.event, text);
+                    eventView.setViewVisibility(R.id.event, visibility);
+
+                    // unless we re-create the bitmap here, the bitmap in the imageview doesn't get updated, ie.
+                    // - if we don't call setImageViewBitmap() it doesn't notice anything has been changed
+                    // - if we do call setImageViewBitmap(), it ignores it
+                    // so instead the hope is this will mark it for recycling them immediately reuse it
+                    mEventBitmaps[rowIndex].recycle();
+                    mEventBitmaps[rowIndex] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
+
+                    mEventBitmaps[rowIndex].eraseColor(Color.TRANSPARENT);
+                    if (event != null)
+                    {
+                        day.PopulateFill(event, dayFill);
+                        FillBitmap(mEventBitmaps[rowIndex], dayFill, event.mColor);
+                    }
+                    //eventView.setImageViewResource(R.id.imageView, R.drawable.day_border_top_dow1);
+                    eventView.setImageViewBitmap(R.id.imageView, mEventBitmaps[rowIndex]);
+                }
+            }
+
+            void FillBitmap(Bitmap bitmap, Day.Fill fill, int color)
+            {
+                int l = (int) (fill.mStart * (float)MaxWidth);
+                int r = (int) (fill.mEnd   * (float)MaxWidth);
+
+                int colorR = color & 0xff;
+                int colorG = (color >> 8) & 0xff;
+                int colorB = (color >> 16) & 0xff;
+                int colorA = (int)(Day.FillOpacity * (float)0xff);
+                color = colorR | (colorG << 8) | (colorB << 16) | (colorA << 24);
+
+                for(int x = l; x < r; ++x)
+                    bitmap.setPixel(x, 0, color);
+            }
+        };
 
         AppWidgetManager mAppWidgetManager;
         int mAppWidgetId;
@@ -74,16 +161,7 @@ public class CalendarWidget
 
             for(int i = 0; i < Week.DefaultNumDays; i++)
             {
-                RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_week_day);
-                dayView.setTextViewText(R.id.dow, "Loading");
-                dayView.setTextViewText(R.id.dom, "?");
-                dayView.setTextViewText(R.id.event1, "Please");
-                dayView.setTextViewText(R.id.event2, "Wait");
-                dayView.setTextViewText(R.id.event3, "");
-                dayView.setTextViewText(R.id.event4, "");
-
-                mMainView.addView(parentId, dayView);
-                mDayViews[i] = dayView;
+                mDayViews[i] = new WidgetDay(packageName, mMainView, parentId);
 
                 /*if (i != Week.NumDays - 1)
                     mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));*/
@@ -142,31 +220,10 @@ public class CalendarWidget
             {
                 for(int dayIndex = 0; dayIndex < 7; ++dayIndex)
                 {
-                    RemoteViews dayView = mDayViews[dayIndex];
+                    WidgetDay widgetDay = mDayViews[dayIndex];
                     Day day = days[dayIndex];
 
-                    @DrawableRes int dowDrawable = Colors.GetDOWDrawable(mContext, day.mDOW);
-                    dayView.setInt(R.id.header, "setBackgroundResource", dowDrawable);
-                    dayView.setTextViewText(R.id.dow, day.mDOWString);
-                    dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
-
-                    int[] eventIDs =
-                    {
-                        R.id.event1,
-                        R.id.event2,
-                        R.id.event3,
-                        R.id.event4,
-                    };
-
-                    for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
-                    {
-                        Event event =  day.mRows[rowIndex];
-                        String text = (event != null) ? event.mTitle : "";
-                        int visibility = (event != null) ? View.VISIBLE : View.INVISIBLE;
-
-                        dayView.setTextViewText(eventIDs[rowIndex], text);
-                        dayView.setViewVisibility(eventIDs[rowIndex], visibility);
-                    }
+                    widgetDay.Set(mContext, day);
                 }
             }
 

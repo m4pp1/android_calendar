@@ -1,10 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- layout with a single TextView: https://developer.android.com/training/contacts-provider/retrieve-names.html -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/event"
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="16dp"
-    android:ellipsize="end"
-    android:text="@string/event_hint_text"
-    android:maxLines="1"
-    android:textSize="12dp" />
+    android:layout_height="16dp">
+
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+
+        android:layout_alignBottom="@+id/event"
+        android:layout_alignRight="@+id/event"
+        android:layout_centerHorizontal="true"
+
+        android:scaleType="fitXY" />
+
+    <TextView
+        android:id="@+id/event"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp"
+        android:ellipsize="end"
+        android:text="@string/event_hint_text"
+        android:maxLines="1"
+        android:textSize="12dp" />
+
+</RelativeLayout>

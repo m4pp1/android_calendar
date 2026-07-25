@@ -81,8 +81,6 @@
         android:orientation="vertical"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        android:paddingLeft="2dp"
-        android:paddingRight="2dp"
         android:background="@drawable/day_border_bottom"
         android:clipChildren="true"
         >
