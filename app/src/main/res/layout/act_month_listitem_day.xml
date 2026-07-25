@@ -31,14 +31,11 @@
 
             <include
                 android:id="@+id/event1"
-                layout="@layout/act_month_listitem_event"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                layout="@layout/act_month_listitem_event" />
 
             <TextView
                 android:id="@+id/dom"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@+id/event1"
                 android:layout_alignRight="@+id/event1"

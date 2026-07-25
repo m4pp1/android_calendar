@@ -2,29 +2,23 @@
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="24dp">
 
-    <!-- main text -->
+    <!-- background, which will clip -->
+    <FrameLayout
+        android:id="@+id/background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
+    <!-- overlaid main contents -->
     <TextView
         android:id="@+id/event"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/event_hint_text"
-        android:textSize="16dp"
-        android:paddingLeft="2dp"
-        android:paddingRight="2dp" />
-
-    <!-- overlapping duplicate -->
-    <TextView
-        android:id="@+id/eventAlt"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:layout_alignBottom="@+id/event"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@+id/background"
         android:layout_centerHorizontal="true"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:text="@string/event_hint_text"
         android:textSize="16dp"
         android:paddingLeft="2dp"

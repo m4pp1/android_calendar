@@ -12,6 +12,7 @@ import android.widget.GridView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
@@ -166,28 +167,20 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         for(int i = 0; i < Day.NumRows; ++i)
         {
             String name = "";
-            int backgroundColor = 0; // i suspect 0 isn't opaque, which i think is ok
-            int textColor = Color.WHITE;
 
-                /*if (position % 3 == 0)
-                {
-                    text1 = "poo";
-                    text2 = "wab";
-                    text3 = "yay";
-                }*/
+            if (i >= resId.length)
+                break;
 
             Day.Fill fill = new Day.Fill();
+            Event event;
             if (day != null)
             {
-                Event event = day.mRows[i];
+                event = day.mRows[i];
                 if (event != null)
                 {
                     name = event.mTitle;
-                    backgroundColor = event.mColor;
 
                     boolean allDay = day.EventIsAllDay(event);
-                    //boolean allDay = (event.mStart <= day.mOutStart && event.mEnd >= day.mOutEnd);
-                    //assert(allDay == event.mAllDay);
                     if (mRealEventWidth)
                     {
                         day.PopulateFill(event, fill);
@@ -199,35 +192,35 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
                     }
                 }
             }
-
-            if (i >= resId.length)
-                break;
-
-            float[] hsv = new float[3];
-            Color.colorToHSV(backgroundColor, hsv);
-            if (hsv[2] >= 0.5)
-                textColor = Color.BLACK;
+            else
+                event = null;
 
             RelativeLayout layout = view.findViewById(resId[i]);
-            int w = layout.getWidth();
-            int h = layout.getHeight();
 
             {
                 TextView textView = layout.findViewById(R.id.event);
                 textView.setText(name);
-                textView.setTextColor(Color.WHITE);
-                textView.setClipBounds(new Rect(0, 0, w, h));
             }
 
             {
-                TextView textView = layout.findViewById(R.id.eventAlt);
-                textView.setText(name);
-                textView.setTextColor(textColor);
-                textView.setBackgroundColor(backgroundColor);
-                if (mRealEventWidth)
-                {
-                    Day.SetClipBounds(textView, fill);
-                }
+                View background = layout.findViewById(R.id.background);
+                background.post(() ->
+                    {
+                        @ColorInt int color = Color.TRANSPARENT;
+                        float alpha = 1.0f;
+
+                        if (day != null && event != null)
+                        {
+                            day.PopulateFill(event, fill);
+                            color = event.mColor;
+                            alpha = Day.FillOpacity;
+                        }
+
+                        background.setBackgroundColor(color);
+                        background.setAlpha(alpha);
+                        if (mRealEventWidth)
+                            Day.SetClipBounds(background, fill);
+                    });
             }
         }
 

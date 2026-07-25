@@ -142,5 +142,5 @@ public class Day
                 (int) (fill.mEnd * (float) w), h));
     }
 
-    public static float FillOpacity = 0.7f;
+    public static float FillOpacity = 0.6f;
 }

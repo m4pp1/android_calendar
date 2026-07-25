@@ -31,9 +31,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            tools:listitem="@layout/act_month_day_event">
-
-        </ListView>
+            tools:listitem="@layout/act_month_day_event" />
 
         <RelativeLayout
             android:layout_width="match_parent"
