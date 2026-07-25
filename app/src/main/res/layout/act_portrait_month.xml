@@ -51,8 +51,6 @@
             tools:listitem="@layout/act_month_day_event"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingLeft="@dimen/act_month_popup_event_padding"
-            android:paddingRight="@dimen/act_month_popup_event_padding"
             android:visibility="gone"/>
 
         <TextView

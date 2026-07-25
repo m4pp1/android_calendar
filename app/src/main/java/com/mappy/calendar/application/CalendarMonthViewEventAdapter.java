@@ -48,6 +48,17 @@ class CalendarMonthViewEventAdapter extends ArrayAdapter<Event>
         TextView titleTextView = view.findViewById(R.id.act_event_title);
         titleTextView.setText(event.mTitle);
 
+        View background = view.findViewById(R.id.background);
+        background.post(() ->
+            {
+                Day.Fill fill = new Day.Fill();
+                mDay.PopulateFill(event, fill);
+
+                background.setBackgroundColor(event.mColor);
+                background.setAlpha(Day.FillOpacity);
+                Day.SetClipBounds(background, fill);
+            });
+
         return view;
     }
 }

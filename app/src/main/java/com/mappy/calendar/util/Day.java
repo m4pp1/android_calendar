@@ -1,6 +1,8 @@
 package com.mappy.calendar.util;
 
 import android.content.Context;
+import android.graphics.Rect;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
@@ -100,4 +102,45 @@ public class Day
         layoutParams.width = (int)(widthPixels);
         textView.setLayoutParams(layoutParams);
     }
+
+    public static class Fill
+    {
+        public float mStart = 0.0f;
+        public float mEnd = 1.0f;
+
+        // could move below methods in here
+    };
+
+    public void PopulateFill(Event event, Fill fill)
+    {
+        if (EventIsAllDay(event))
+        {
+            fill.mStart = 0.0f;
+            fill.mEnd = 1.0f;
+        }
+        else
+        {
+            long dayStart = mStart;
+            long dayEnd = mEnd;
+
+            long eventStart = Math.max(dayStart, event.mStart);
+            long eventEnd = Math.min(dayEnd, event.mEnd);
+            long dayLength = dayEnd - dayStart;
+
+            fill.mStart = (float) (eventStart - dayStart) / (float) dayLength;
+            fill.mEnd = (float) (eventEnd - dayStart) / (float) dayLength;
+        }
+    }
+
+    public static void SetClipBounds(View viewGroup, Fill fill)
+    {
+        int w = viewGroup.getWidth();
+        int h = viewGroup.getHeight();
+
+        viewGroup.setClipBounds(new Rect(
+                (int) (fill.mStart * (float) w), 0,
+                (int) (fill.mEnd * (float) w), h));
+    }
+
+    public static float FillOpacity = 0.7f;
 }

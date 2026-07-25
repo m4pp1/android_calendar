@@ -176,8 +176,7 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
                     text3 = "yay";
                 }*/
 
-            float fillStart = 0.0f;
-            float fillEnd = 1.0f;
+            Day.Fill fill = new Day.Fill();
             if (day != null)
             {
                 Event event = day.mRows[i];
@@ -191,24 +190,12 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
                     //assert(allDay == event.mAllDay);
                     if (mRealEventWidth)
                     {
+                        day.PopulateFill(event, fill);
+
                         if (!allDay)
-                        {
-                            long dayStart = day.mStart;
-                            long dayEnd = day.mEnd;
-
-                            long eventStart = Math.max(dayStart, event.mStart);
-                            long eventEnd = Math.min(dayEnd, event.mEnd);
-                            long dayLength = dayEnd - dayStart;
-
-                            fillStart = (float)(eventStart - dayStart) / (float)dayLength;
-                            fillEnd = (float)(eventEnd - dayStart) / (float)dayLength;
-
-                            if (LogDayEvents) Log.d("woo", "[" + i + "] " + event.mTitle + ": " + fillStart + " - " + fillEnd);
-                        }
+                            if (LogDayEvents) Log.d("woo", "[" + i + "] " + event.mTitle + ": " + fill.mStart + " - " + fill.mEnd);
                         else
-                        {
                             if (LogDayEvents) Log.d("woo", "[" + i + "] " + event.mTitle);
-                        }
                     }
                 }
             }
@@ -239,9 +226,7 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
                 textView.setBackgroundColor(backgroundColor);
                 if (mRealEventWidth)
                 {
-                    textView.setClipBounds(new Rect(
-                            (int) (fillStart * (float) w), 0,
-                            (int) (fillEnd * (float) w), h));
+                    Day.SetClipBounds(textView, fill);
                 }
             }
         }

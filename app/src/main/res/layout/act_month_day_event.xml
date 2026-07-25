@@ -1,37 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- similar to act_week_day_event, larger text -->
-<LinearLayout
+<RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="@dimen/month_day_event_height"
     android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/act_event_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/event_hint_text"
-        android:textAlignment="center"
-        android:textSize="@dimen/month_popup_event_textsize" />
-
-
-    <LinearLayout
-        android:layout_width="@dimen/act_time_event_gap"
-        android:layout_height="match_parent"
-        android:layout_marginLeft="@dimen/act_time_event_margin"
-        android:layout_marginRight="@dimen/act_time_event_margin"
-        android:orientation="horizontal"
-        android:background="@color/colorDowTop" />
-
-    <TextView
-        android:id="@+id/act_event_title"
+    <!-- background, which will clip -->
+    <FrameLayout
+        android:id="@+id/background"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/event_hint_text"
-        android:textSize="@dimen/month_popup_event_textsize" />
+        android:layout_height="match_parent"/>
 
-</LinearLayout>
+    <!-- overlaid main contents -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+
+        android:layout_alignBottom="@+id/background"
+        android:layout_centerHorizontal="true"
+
+        android:paddingLeft="@dimen/act_month_popup_event_padding"
+        android:paddingRight="@dimen/act_month_popup_event_padding"
+        >
+
+        <TextView
+            android:id="@+id/act_event_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/event_hint_text"
+            android:textAlignment="center"
+            android:textSize="@dimen/month_popup_event_textsize" />
+
+        <LinearLayout
+            android:layout_width="@dimen/act_time_event_gap"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="@dimen/act_time_event_margin"
+            android:layout_marginRight="@dimen/act_time_event_margin"
+            android:orientation="horizontal"
+            android:background="@color/colorDowTop" />
+
+        <TextView
+            android:id="@+id/act_event_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/event_hint_text"
+            android:textSize="@dimen/month_popup_event_textsize" />
+    </LinearLayout>
+
+</RelativeLayout>
