@@ -77,6 +77,7 @@ public class CalendarWidget
                     mEventViews[i] = eventView;
                     eventView.setTextViewText(R.id.event, DefaultEventText[i]);
 
+                    // #BITMAP_TODO: if we have to recreate these in Set() anyway, this is pointless
                     Bitmap bitmap = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
                     eventView.setImageViewBitmap(R.id.imageView, bitmap);
                     mEventBitmaps[i] = bitmap;
@@ -106,11 +107,13 @@ public class CalendarWidget
                     eventView.setTextViewText(R.id.event, text);
                     eventView.setViewVisibility(R.id.event, visibility);
 
+                    // #BITMAP_TODO: see elsewhere, i'm also questioning if it's worth storing these at all
                     // unless we re-create the bitmap here, the bitmap in the imageview doesn't get updated, ie.
                     // - if we don't call setImageViewBitmap() it doesn't notice anything has been changed
                     // - if we do call setImageViewBitmap(), it ignores it
                     // so instead the hope is this will mark it for recycling them immediately reuse it
-                    mEventBitmaps[rowIndex].recycle();
+                    if (mEventBitmaps[rowIndex] != null)
+                        mEventBitmaps[rowIndex].recycle();
                     mEventBitmaps[rowIndex] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
 
                     mEventBitmaps[rowIndex].eraseColor(Color.TRANSPARENT);
@@ -121,6 +124,10 @@ public class CalendarWidget
                     }
                     //eventView.setImageViewResource(R.id.imageView, R.drawable.day_border_top_dow1);
                     eventView.setImageViewBitmap(R.id.imageView, mEventBitmaps[rowIndex]);
+
+                    // #BITMAP_TODO: in android 34 at least, you can call .recycle() on the bitmap immediately here.
+                    // looking at profiler callstacks with the mWidgetData cache, we can see a bitmap allocated
+                    // within setImageViewBitmap() - idk how safe a fix this would be
                 }
             }
 
@@ -267,6 +274,7 @@ public class CalendarWidget
     }
 
     // lookup map
+    static final boolean UseCache = false; // #BITMAP_TODO disabling cache, may remove: afaics with this enabled, profiler is showing bitmaps are never deallocated when we refresh the widget (by dragging to 'config')
     static HashMap<Integer, WidgetData> mWidgetData = new HashMap<>();
 
     @SuppressLint("DefaultLocale")
@@ -300,7 +308,8 @@ public class CalendarWidget
             FLogger.Log(WIDGET_TAG, "no cached data for " + appWidgetId + ": creating");
 
             data = new WidgetData(context, WIDGET_TAG);
-            mWidgetData.put(appWidgetId, data);
+            if (UseCache)
+                mWidgetData.put(appWidgetId, data);
         }
         else
         {
