@@ -31,6 +31,7 @@ import com.mappy.loglib.FLogger;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Implementation of App Widget functionality.
@@ -52,7 +53,6 @@ public class CalendarWidget
         private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
 
         final Context mContext;
-        final RemoteViews mMainView;
         final WidgetDay[] mDayViews = new WidgetDay[Week.DefaultNumDays];
 
         static class WidgetDay
@@ -61,20 +61,17 @@ public class CalendarWidget
             final String[] DefaultEventText = { "Please", "Wait", "", "" };
             final int MaxWidth = 24 * 2;
 
-            final RemoteViews mDayView;
-            final RemoteViews[] mEventViews = new RemoteViews[EventIDs.length];
             final Bitmap[] mEventBitmaps = new Bitmap[EventIDs.length];
 
             WidgetDay(String packageName, RemoteViews parentView, int parentLayout)
             {
-                mDayView = new RemoteViews(packageName, R.layout.widget_week_day);
-                mDayView.setTextViewText(R.id.dow, "Loading");
-                mDayView.setTextViewText(R.id.dom, "?");
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_week_day);
+                dayView.setTextViewText(R.id.dow, "Loading");
+                dayView.setTextViewText(R.id.dom, "?");
 
                 for(int i = 0; i < EventIDs.length; ++i)
                 {
                     RemoteViews eventView = new RemoteViews(packageName, R.layout.widget_week_day_event);
-                    mEventViews[i] = eventView;
                     eventView.setTextViewText(R.id.event, DefaultEventText[i]);
 
                     // #BITMAP_TODO: if we have to recreate these in Set() anyway, this is pointless
@@ -82,26 +79,28 @@ public class CalendarWidget
                     eventView.setImageViewBitmap(R.id.imageView, bitmap);
                     mEventBitmaps[i] = bitmap;
 
-                    mDayView.removeAllViews(EventIDs[i]);
-                    mDayView.addView(EventIDs[i], eventView);
+                    dayView.removeAllViews(EventIDs[i]);
+                    dayView.addView(EventIDs[i], eventView);
                 }
 
-                parentView.addView(parentLayout, mDayView);
+                parentView.addView(parentLayout, dayView);
             }
 
-            public void Set(Context context, Day day)
+            public void Set(String packageName, RemoteViews parentView, int parentLayout, Context context, Day day)
             {
                 @DrawableRes int dowDrawable = Colors.GetDOWDrawable(context, day.mDOW);
-                mDayView.setInt(R.id.header, "setBackgroundResource", dowDrawable);
-                mDayView.setTextViewText(R.id.dow, day.mDOWString);
-                mDayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
+                RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_week_day);
+                dayView.setInt(R.id.header, "setBackgroundResource", dowDrawable);
+                dayView.setTextViewText(R.id.dow, day.mDOWString);
+                dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
 
+                Random random = new Random();
                 Day.Fill dayFill = new Day.Fill();
                 for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
                 {
                     Event event =  day.mRows[rowIndex];
 
-                    RemoteViews eventView = mEventViews[rowIndex];
+                    RemoteViews eventView = new RemoteViews(packageName, R.layout.widget_week_day_event);
                     String text = (event != null) ? event.mTitle : "";
                     int visibility = (event != null) ? View.VISIBLE : View.INVISIBLE;
                     eventView.setTextViewText(R.id.event, text);
@@ -112,29 +111,39 @@ public class CalendarWidget
                     // - if we don't call setImageViewBitmap() it doesn't notice anything has been changed
                     // - if we do call setImageViewBitmap(), it ignores it
                     // so instead the hope is this will mark it for recycling them immediately reuse it
-                    if (mEventBitmaps[rowIndex] != null)
+                    /*if (mEventBitmaps[rowIndex] != null)
                         mEventBitmaps[rowIndex].recycle();
-                    mEventBitmaps[rowIndex] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
+                    mEventBitmaps[rowIndex] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);*/
 
                     mEventBitmaps[rowIndex].eraseColor(Color.TRANSPARENT);
                     if (event != null)
                     {
                         day.PopulateFill(event, dayFill);
-                        FillBitmap(mEventBitmaps[rowIndex], dayFill, event.mColor);
+                        FillBitmap(mEventBitmaps[rowIndex], dayFill, event.mColor, random);
                     }
                     //eventView.setImageViewResource(R.id.imageView, R.drawable.day_border_top_dow1);
+                    eventView.setImageViewBitmap(R.id.imageView, null);
                     eventView.setImageViewBitmap(R.id.imageView, mEventBitmaps[rowIndex]);
 
                     // #BITMAP_TODO: in android 34 at least, you can call .recycle() on the bitmap immediately here.
                     // looking at profiler callstacks with the mWidgetData cache, we can see a bitmap allocated
                     // within setImageViewBitmap() - idk how safe a fix this would be
+
+                    dayView.removeAllViews(EventIDs[rowIndex]);
+                    dayView.addView(EventIDs[rowIndex], eventView);
                 }
+
+                parentView.addView(parentLayout, dayView);
             }
 
-            void FillBitmap(Bitmap bitmap, Day.Fill fill, int color)
+            void FillBitmap(Bitmap bitmap, Day.Fill fill, int color, Random random)
             {
                 int l = (int) (fill.mStart * (float)MaxWidth);
                 int r = (int) (fill.mEnd   * (float)MaxWidth);
+
+                l = random.nextInt(MaxWidth);
+                r = random.nextInt(MaxWidth);
+                if (r < l) { int temp = l; l = r; r = temp; }
 
                 int colorR = color & 0xff;
                 int colorG = (color >> 8) & 0xff;
@@ -160,22 +169,26 @@ public class CalendarWidget
             mContext = context;
 
             String packageName = context.getPackageName();
-            mMainView = new RemoteViews(packageName, R.layout.widget);
-
-            mMainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
+            RemoteViews mainView = new RemoteViews(packageName, R.layout.widget);
+            mainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
 
             int parentId = R.id.widget_layout;
 
             for(int i = 0; i < Week.DefaultNumDays; i++)
             {
-                mDayViews[i] = new WidgetDay(packageName, mMainView, parentId);
+                mDayViews[i] = new WidgetDay(packageName, mainView, parentId);
 
                 /*if (i != Week.NumDays - 1)
                     mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));*/
             }
 
+            // we didn't use to need this line, because Process() would have done it,
+            // but because we don't store mainView any more, we can't.
+            // this will likely introduce flicker
+            //mAppWidgetManager.updateAppWidget(mAppWidgetId, mainView); << debug remove
+
             // this is fairly redundant, as we'll call it again in CreateWeek() very soon
-            SetClickIntent(context, 0);
+            SetClickIntent(context, 0, mainView);
         }
 
         public void CreateWeek(Context context, AppWidgetManager appWidgetManager, int id)
@@ -198,7 +211,7 @@ public class CalendarWidget
             new Week(context, mLogContext, Week.GetTodayStart(), Week.DefaultNumDays, disabledCalendars, this);
 
             // update the click intent from the current time
-            SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT);
+            //SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT, mainView); << removing, see new call in ctor
         }
 
         // Week.Handler callback
@@ -225,23 +238,34 @@ public class CalendarWidget
 
             if (applyData)
             {
+                String packageName = mContext.getPackageName();
+                RemoteViews mainView = new RemoteViews(packageName, R.layout.widget);
+                mainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
+                int parentId = R.id.widget_layout;
+
                 for(int dayIndex = 0; dayIndex < 7; ++dayIndex)
                 {
                     WidgetDay widgetDay = mDayViews[dayIndex];
                     Day day = days[dayIndex];
 
-                    widgetDay.Set(mContext, day);
+                    widgetDay.Set(packageName, mainView, parentId, mContext, day);
                 }
-            }
 
-            // Instruct the widget manager to update the widget
-            FLogger.Log(TAG, "Calling updateAppWidget");
-            mAppWidgetManager.updateAppWidget(mAppWidgetId, mMainView);
+                // Instruct the widget manager to update the widget
+                FLogger.Log(TAG, "Calling updateAppWidget");
+                mAppWidgetManager.updateAppWidget(mAppWidgetId, mainView);
+
+                SetClickIntent(mContext, PendingIntent.FLAG_UPDATE_CURRENT, mainView);
+
+                // this was historically necessary for debugging with profiler is attached,
+                // though at time of writing there is no Bitmap recreation (only RemoteViews recreation)
+                Runtime.getRuntime().gc();
+            }
 
             mBusy = false;
         }
 
-        void SetClickIntent(Context context, int flags)
+        void SetClickIntent(Context context, int flags, RemoteViews mainView)
         {
             int action = CalendarPreferences.GetWidgetClickAction(context);
             switch(CalendarPreferences.WidgetClickAction.values()[action])
@@ -251,7 +275,7 @@ public class CalendarWidget
                 {
                     Intent intent = new Intent(context, CalendarActivity.class);
                     PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
-                    mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
+                    mainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
                 }
                 break;
 
@@ -266,7 +290,7 @@ public class CalendarWidget
                     Intent intent = new Intent(Intent.ACTION_VIEW)
                             .setData(builder.build());
                     PendingIntent pendingIntent = PendingIntent.getActivity(context, 1, intent, flags | PendingIntent.FLAG_IMMUTABLE);
-                    mMainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
+                    mainView.setOnClickPendingIntent(R.id.widget_layout, pendingIntent);
                 }
                 break;
             }
@@ -274,7 +298,7 @@ public class CalendarWidget
     }
 
     // lookup map
-    static final boolean UseCache = false; // #BITMAP_TODO disabling cache, may remove: afaics with this enabled, profiler is showing bitmaps are never deallocated when we refresh the widget (by dragging to 'config')
+    static final boolean UseCache = true; // #BITMAP_TODO disabling cache, may remove: afaics with this enabled, profiler is showing bitmaps are never deallocated when we refresh the widget (by dragging to 'config')
     static HashMap<Integer, WidgetData> mWidgetData = new HashMap<>();
 
     @SuppressLint("DefaultLocale")
