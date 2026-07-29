@@ -161,12 +161,14 @@ public class CalendarWidget
         boolean mBusy;
         boolean mHasValidData = false;
 
-        WidgetData(Context context, String logContext)
+        WidgetData(Context context, AppWidgetManager appWidgetManager, int id, String logContext)
         {
             SetTag(logContext);
 
             FLogger.Log(TAG, "ctor");
             mContext = context;
+            mAppWidgetManager = appWidgetManager;
+            mAppWidgetId = id;
 
             String packageName = context.getPackageName();
             RemoteViews mainView = new RemoteViews(packageName, R.layout.widget);
@@ -185,13 +187,13 @@ public class CalendarWidget
             // we didn't use to need this line, because Process() would have done it,
             // but because we don't store mainView any more, we can't.
             // this will likely introduce flicker
-            //mAppWidgetManager.updateAppWidget(mAppWidgetId, mainView); << debug remove
+            mAppWidgetManager.updateAppWidget(mAppWidgetId, mainView);
 
             // this is fairly redundant, as we'll call it again in CreateWeek() very soon
             SetClickIntent(context, 0, mainView);
         }
 
-        public void CreateWeek(Context context, AppWidgetManager appWidgetManager, int id)
+        public void CreateWeek(Context context)
         {
             FLogger.Log(TAG, "CreateWeek");
             if (mBusy)
@@ -204,9 +206,6 @@ public class CalendarWidget
             }
             mBusy = true;
 
-            mAppWidgetManager = appWidgetManager;
-            mAppWidgetId = id;
-
             List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(context);
             new Week(context, mLogContext, Week.GetTodayStart(), Week.DefaultNumDays, disabledCalendars, this);
 
@@ -218,6 +217,15 @@ public class CalendarWidget
         public void Process(Day[] days, boolean valid)
         {
             FLogger.Log(TAG, "Process");
+
+            /* debug sleep, so we can confirm updateAppWidget() in WidgetData ctor works
+            try
+            {
+                Thread.sleep(4000);
+            }
+            catch (Exception ignored)
+            {
+            }*/
 
             boolean applyData = valid;
             if (valid)
@@ -331,7 +339,7 @@ public class CalendarWidget
         {
             FLogger.Log(WIDGET_TAG, "no cached data for " + appWidgetId + ": creating");
 
-            data = new WidgetData(context, WIDGET_TAG);
+            data = new WidgetData(context, appWidgetManager, appWidgetId, WIDGET_TAG);
             if (UseCache)
                 mWidgetData.put(appWidgetId, data);
         }
@@ -342,7 +350,7 @@ public class CalendarWidget
 
         // run create week, this will do some work and ultimately
         // call appWidgetManager.updateAppWidget
-        data.CreateWeek(context, appWidgetManager, appWidgetId);
+        data.CreateWeek(context);
     }
 
     @Override
