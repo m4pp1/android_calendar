@@ -63,42 +63,35 @@ public class CalendarWidget
 
             final Bitmap[] mEventBitmaps = new Bitmap[EventIDs.length];
 
-            WidgetDay(String packageName, RemoteViews parentView, int parentLayout)
+            WidgetDay(String packageName, RemoteViews parentView, int parentLayout, Context context)
             {
-                RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_week_day);
-                dayView.setTextViewText(R.id.dow, "Loading");
-                dayView.setTextViewText(R.id.dom, "?");
-
                 for(int i = 0; i < EventIDs.length; ++i)
-                {
-                    RemoteViews eventView = new RemoteViews(packageName, R.layout.widget_week_day_event);
-                    eventView.setTextViewText(R.id.event, DefaultEventText[i]);
+                    mEventBitmaps[i] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
 
-                    // #BITMAP_TODO: if we have to recreate these in Set() anyway, this is pointless
-                    Bitmap bitmap = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
-                    eventView.setImageViewBitmap(R.id.imageView, bitmap);
-                    mEventBitmaps[i] = bitmap;
-
-                    dayView.removeAllViews(EventIDs[i]);
-                    dayView.addView(EventIDs[i], eventView);
-                }
-
-                parentView.addView(parentLayout, dayView);
+                Set(packageName, parentView, parentLayout, context, null);
             }
 
             public void Set(String packageName, RemoteViews parentView, int parentLayout, Context context, Day day)
             {
-                @DrawableRes int dowDrawable = Colors.GetDOWDrawable(context, day.mDOW);
                 RemoteViews dayView = new RemoteViews(packageName, R.layout.widget_week_day);
-                dayView.setInt(R.id.header, "setBackgroundResource", dowDrawable);
-                dayView.setTextViewText(R.id.dow, day.mDOWString);
-                dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
+                if (day == null)
+                {
+                    dayView.setTextViewText(R.id.dow, "Loading");
+                    dayView.setTextViewText(R.id.dom, "?");
+                }
+                else
+                {
+                    @DrawableRes int dowDrawable = Colors.GetDOWDrawable(context, day.mDOW);
+                    dayView.setInt(R.id.header, "setBackgroundResource", dowDrawable);
+                    dayView.setTextViewText(R.id.dow, day.mDOWString);
+                    dayView.setTextViewText(R.id.dom, Integer.toString(day.mDOM));
+                }
 
                 Random random = new Random();
                 Day.Fill dayFill = new Day.Fill();
                 for(int rowIndex = 0; rowIndex < Day.NumRows; ++rowIndex)
                 {
-                    Event event =  day.mRows[rowIndex];
+                    Event event =  (day != null) ? day.mRows[rowIndex] : null;
 
                     RemoteViews eventView = new RemoteViews(packageName, R.layout.widget_week_day_event);
                     String text = (event != null) ? event.mTitle : "";
@@ -178,7 +171,7 @@ public class CalendarWidget
 
             for(int i = 0; i < Week.DefaultNumDays; i++)
             {
-                mDayViews[i] = new WidgetDay(packageName, mainView, parentId);
+                mDayViews[i] = new WidgetDay(packageName, mainView, parentId, context);
 
                 /*if (i != Week.NumDays - 1)
                     mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));*/
