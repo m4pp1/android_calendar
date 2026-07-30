@@ -62,11 +62,13 @@ public class CalendarWidget
             final int MaxWidth = 24 * 2;
 
             final Bitmap[] mEventBitmaps = new Bitmap[EventIDs.length];
+            final boolean UseBitmapCache = true; // true:alloc 84, false:alloc 112
 
             WidgetDay(String packageName, RemoteViews parentView, int parentLayout, Context context)
             {
-                for(int i = 0; i < EventIDs.length; ++i)
-                    mEventBitmaps[i] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
+                if (UseBitmapCache)
+                    for(int i = 0; i < EventIDs.length; ++i)
+                        mEventBitmaps[i] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
 
                 Set(packageName, parentView, parentLayout, context, null);
             }
@@ -116,15 +118,21 @@ public class CalendarWidget
                         mEventBitmaps[rowIndex].recycle();
                     mEventBitmaps[rowIndex] = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);*/
 
-                    mEventBitmaps[rowIndex].eraseColor(Color.TRANSPARENT);
+                    Bitmap bitmap;
+                    if (UseBitmapCache)
+                        bitmap = mEventBitmaps[rowIndex];
+                    else
+                        bitmap = Bitmap.createBitmap(MaxWidth, 1, Bitmap.Config.ARGB_8888);
+
+                    bitmap.eraseColor(Color.TRANSPARENT);
                     if (event != null)
                     {
                         day.PopulateFill(event, dayFill);
-                        FillBitmap(mEventBitmaps[rowIndex], dayFill, event.mColor, random);
+                        FillBitmap(bitmap, dayFill, event.mColor, random);
                     }
                     //eventView.setImageViewResource(R.id.imageView, R.drawable.day_border_top_dow1);
                     eventView.setImageViewBitmap(R.id.imageView, null);
-                    eventView.setImageViewBitmap(R.id.imageView, mEventBitmaps[rowIndex]);
+                    eventView.setImageViewBitmap(R.id.imageView, bitmap);
 
                     // #BITMAP_TODO: in android 34 at least, you can call .recycle() on the bitmap immediately here.
                     // looking at profiler callstacks with the mWidgetData cache, we can see a bitmap allocated
