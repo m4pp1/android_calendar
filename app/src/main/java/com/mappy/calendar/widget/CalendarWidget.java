@@ -94,10 +94,18 @@ public class CalendarWidget
                     Event event =  (day != null) ? day.mRows[rowIndex] : null;
 
                     RemoteViews eventView = new RemoteViews(packageName, R.layout.widget_week_day_event);
-                    String text = (event != null) ? event.mTitle : "";
-                    int visibility = (event != null) ? View.VISIBLE : View.INVISIBLE;
-                    eventView.setTextViewText(R.id.event, text);
-                    eventView.setViewVisibility(R.id.event, visibility);
+                    if (day == null)
+                    {
+                        eventView.setTextViewText(R.id.event, DefaultEventText[rowIndex]);
+                        eventView.setViewVisibility(R.id.event, View.VISIBLE);
+                    }
+                    else
+                    {
+                        String text = (event != null) ? event.mTitle : "";
+                        int visibility = (event != null) ? View.VISIBLE : View.INVISIBLE;
+                        eventView.setTextViewText(R.id.event, text);
+                        eventView.setViewVisibility(R.id.event, visibility);
+                    }
 
                     // #BITMAP_TODO: see elsewhere, i'm also questioning if it's worth storing these at all
                     // unless we re-create the bitmap here, the bitmap in the imageview doesn't get updated, ie.
