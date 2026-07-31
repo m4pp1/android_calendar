@@ -407,6 +407,11 @@ public class CalendarActivity
         super.onResume();
         mPaused = false;
 
+        ForceRefresh();
+    }
+
+    void ForceRefresh()
+    {
         SetActivityBrightness();
 
         if (GetPortraitView() != mPrePausePortraitView)
@@ -488,6 +493,18 @@ public class CalendarActivity
             CalendarPreferences.SetActivityBrightnessEnable(this, !enabled);
 
             SetActivityBrightness();
+        }
+        else if (item.getItemId() == R.id.action_change_mode)
+        {
+            // if we've selected this, then we must be in portrait, so cycle between the portrait options
+            int widgetClickAction = CalendarPreferences.GetWidgetClickAction(this);
+            if (widgetClickAction == CalendarPreferences.WidgetClickAction.ApplicationMonthView.ordinal())
+                CalendarPreferences.SetWidgetClickAction(this, CalendarPreferences.WidgetClickAction.ApplicationWeekView.ordinal());
+            else
+                CalendarPreferences.SetWidgetClickAction(this, CalendarPreferences.WidgetClickAction.ApplicationMonthView.ordinal());
+
+            mResumeNeedsRefresh = true;
+            ForceRefresh();
         }
 
         return super.onOptionsItemSelected(item);

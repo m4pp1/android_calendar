@@ -3,6 +3,13 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/action_change_mode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:icon="@android:drawable/ic_menu_view"
+        android:title="@string/act_menu_change_mode"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_bright"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
