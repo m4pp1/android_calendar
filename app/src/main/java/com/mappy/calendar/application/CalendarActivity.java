@@ -340,6 +340,7 @@ public class CalendarActivity
 
     ListView mEventListView;
     TextView mNoEventsTextView;
+    long mSelectedDayMS = -1;
     void PortraitShowDay(AdapterView<?> parent, View view, int position, long id)
     {
         PortraitShowDay(position);
@@ -353,6 +354,7 @@ public class CalendarActivity
             mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
         mEventListView.setVisibility(hasEvents ? View.VISIBLE : View.GONE);
         mNoEventsTextView.setVisibility(!hasEvents ? View.VISIBLE : View.GONE);
+        mSelectedDayMS = (day != null) ? day.mStart : -1;
     }
 
     // CalendarChangedHook.Callback
@@ -626,21 +628,18 @@ public class CalendarActivity
 
                 if (mAutoSelectCurrentDay)
                 {
+                    // - we almost always want to auto-focus today
                     long todayStartMS = Week.GetTodayStart().getTimeInMillis();
-                    int position = mMonthViewDayAdapter.getPositionForMS(todayStartMS);
-                    if (position != -1)
-                    {
-                        GridView daysGridView = findViewById(R.id.month_days);
-
-                        // visually select it: https://stackoverflow.com/a/14387512
-                        daysGridView.requestFocusFromTouch();
-                        daysGridView.setSelection(position);
-                        daysGridView.requestFocus();
-
-                        // trigger the callback
-                        View dayView = daysGridView.getChildAt(position);
-                        daysGridView.performItemClick(dayView, position, position);
-                    }
+                    SelectDayForMS(todayStartMS);
+                }
+                else if (mSelectedDayMS != -1)
+                {
+                    // - if we're switching page, we don't, because it'll trash our selection
+                    //   if it was in another month
+                    // - but, if we're returning from another month to the month with the selection,
+                    //   then the event view will already be showing appropriate data,
+                    //   so we should update the selection highlight for clarity
+                    SelectDayForMS(mSelectedDayMS);
                 }
                 mAutoSelectCurrentDay = true;
             }
@@ -650,6 +649,24 @@ public class CalendarActivity
         // got results, and we'd like to see that reflected on the widget immediately
         // rather than waiting for the next ACTION_PROVIDER_CHANGED
         Resurrector.ResurrectWidgets(this);
+    }
+
+    void SelectDayForMS(long ms)
+    {
+        int position = mMonthViewDayAdapter.getPositionForMS(ms);
+        if (position != -1)
+        {
+            GridView daysGridView = findViewById(R.id.month_days);
+
+            // visually select it: https://stackoverflow.com/a/14387512
+            daysGridView.requestFocusFromTouch();
+            daysGridView.setSelection(position);
+            daysGridView.requestFocus();
+
+            // trigger the callback
+            View dayView = daysGridView.getChildAt(position);
+            daysGridView.performItemClick(dayView, position, position);
+        }
     }
 
     private void LaunchCalendar(View view)
