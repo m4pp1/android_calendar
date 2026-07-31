@@ -571,12 +571,18 @@ public class CalendarActivity
     {
         FLogger.Log(TAG, "LetsGo");
 
-        // legacy values
-        Calendar start = Week.GetTodayStart();
-        int numDays = Week.DefaultNumDays;
-        // since we don't refresh when the orientation changes, stomp the values with those needed by landscape
-        start = (Calendar)mMonthViewData.mFirstDayOnCalendar.clone();
-        numDays = CalendarMonthViewDayAdapter.GetNumDays();
+        Calendar start;
+        int numDays;
+        if (mLandscape || GetPortraitView() == EPortraitView.MonthView)
+        {
+            start = (Calendar)mMonthViewData.mFirstDayOnCalendar.clone();
+            numDays = CalendarMonthViewDayAdapter.GetNumDays();
+        }
+        else
+        {
+            start = Week.GetTodayStart();
+            numDays = Week.DefaultNumDays;
+        }
 
         // create week (and start its query)
         List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
