@@ -41,28 +41,33 @@ public class CalendarWidget
 {
     private static final String TAG = "Calendar.Widget";
     public static final int Layout = R.layout.widget_week;
+
     private static final boolean DebugClose = false; // see EventQuery.onLoadComplete()
+    private static final boolean DebugRandomTimespanFills = false; // for testing bitmaps update
+    private static final boolean DebugSleepBeforeShowingResults = false; // debug sleep, so we can confirm updateAppWidget() in WidgetData ctor works
+    private static final boolean ProfileForceGC = true; // we don't need this, but it's useful for leak testing. note that RemoteViews .addView and .setImageViewBitmap allocate bitmaps
+    private static final boolean UseBitmapCache = true; // true:alloc 84, false:alloc 112
 
     // data to keep per id
     private static class WidgetData
-        implements Week.Handler
     {
         private String _TAG = "Cal.Widget";
         private String mLogContext;
         private String TAG;
         private void SetTag(String logContext) { mLogContext = logContext; TAG = logContext + " " + _TAG; };
 
-        final Context mContext;
+        int mAppWidgetId;
+        boolean mBusy;
+        boolean mHasValidData = false;
         final WidgetDay[] mDayViews = new WidgetDay[Week.DefaultNumDays];
 
         static class WidgetDay
         {
-            final int[] EventIDs = { R.id.event1, R.id.event2, R.id.event3, R.id.event4 };
-            final String[] DefaultEventText = { "Please", "Wait", "", "" };
-            final int MaxWidth = 24 * 2;
+            static final int[] EventIDs = { R.id.event1, R.id.event2, R.id.event3, R.id.event4 };
+            static final String[] DefaultEventText = { "Please", "Wait", "", "" };
+            static final int MaxWidth = 24 * 2; // half-hour resolution is sufficient
 
             final Bitmap[] mEventBitmaps = new Bitmap[EventIDs.length];
-            final boolean UseBitmapCache = true; // true:alloc 84, false:alloc 112
 
             WidgetDay(String packageName, RemoteViews parentView, int parentLayout, Context context)
             {
@@ -130,13 +135,8 @@ public class CalendarWidget
                         day.PopulateFill(event, dayFill);
                         FillBitmap(bitmap, dayFill, event.mColor, random);
                     }
-                    //eventView.setImageViewResource(R.id.imageView, R.drawable.day_border_top_dow1);
                     eventView.setImageViewBitmap(R.id.imageView, null);
                     eventView.setImageViewBitmap(R.id.imageView, bitmap);
-
-                    // #BITMAP_TODO: in android 34 at least, you can call .recycle() on the bitmap immediately here.
-                    // looking at profiler callstacks with the mWidgetData cache, we can see a bitmap allocated
-                    // within setImageViewBitmap() - idk how safe a fix this would be
 
                     dayView.removeAllViews(EventIDs[rowIndex]);
                     dayView.addView(EventIDs[rowIndex], eventView);
@@ -150,9 +150,17 @@ public class CalendarWidget
                 int l = (int) (fill.mStart * (float)MaxWidth);
                 int r = (int) (fill.mEnd   * (float)MaxWidth);
 
-                l = random.nextInt(MaxWidth);
-                r = random.nextInt(MaxWidth);
-                if (r < l) { int temp = l; l = r; r = temp; }
+                if (DebugRandomTimespanFills)
+                {
+                    l = random.nextInt(MaxWidth);
+                    r = random.nextInt(MaxWidth);
+                    if (r < l)
+                    {
+                        int temp = l;
+                        l = r;
+                        r = temp;
+                    }
+                }
 
                 int colorR = color & 0xff;
                 int colorG = (color >> 8) & 0xff;
@@ -165,18 +173,11 @@ public class CalendarWidget
             }
         };
 
-        AppWidgetManager mAppWidgetManager;
-        int mAppWidgetId;
-        boolean mBusy;
-        boolean mHasValidData = false;
-
         WidgetData(Context context, AppWidgetManager appWidgetManager, int id, String logContext)
         {
             SetTag(logContext);
 
             FLogger.Log(TAG, "ctor");
-            mContext = context;
-            mAppWidgetManager = appWidgetManager;
             mAppWidgetId = id;
 
             String packageName = context.getPackageName();
@@ -193,16 +194,16 @@ public class CalendarWidget
                     mMainView.addView(parentId, new RemoteViews(packageName, R.layout.separator));*/
             }
 
+            // this is fairly redundant, as we'll call it again in CreateWeek() very soon
+            SetClickIntent(context, 0, mainView);
+
             // we didn't use to need this line, because Process() would have done it,
             // but because we don't store mainView any more, we can't.
             // this will likely introduce flicker
-            mAppWidgetManager.updateAppWidget(mAppWidgetId, mainView);
-
-            // this is fairly redundant, as we'll call it again in CreateWeek() very soon
-            SetClickIntent(context, 0, mainView);
+            appWidgetManager.updateAppWidget(mAppWidgetId, mainView);
         }
 
-        public void CreateWeek(Context context)
+        public void CreateWeek(Context context, AppWidgetManager appWidgetManager)
         {
             FLogger.Log(TAG, "CreateWeek");
             if (mBusy)
@@ -216,25 +217,35 @@ public class CalendarWidget
             mBusy = true;
 
             List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(context);
-            new Week(context, mLogContext, Week.GetTodayStart(), Week.DefaultNumDays, disabledCalendars, this);
+            new Week(context, mLogContext, Week.GetTodayStart(), Week.DefaultNumDays, disabledCalendars, new Week.Handler()
+            {
+                @Override
+                public void Process(Day[] days, boolean valid)
+                {
+                    ProcessResults(context, appWidgetManager, days, valid);
+                }
+            });
 
             // update the click intent from the current time
             //SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT, mainView); << removing, see new call in ctor
         }
 
         // Week.Handler callback
-        public void Process(Day[] days, boolean valid)
+        public void ProcessResults(Context context, AppWidgetManager appWidgetManager, Day[] days, boolean valid)
         {
             FLogger.Log(TAG, "Process");
 
-            /* debug sleep, so we can confirm updateAppWidget() in WidgetData ctor works
-            try
+            if (DebugSleepBeforeShowingResults)
             {
-                Thread.sleep(4000);
+                try
+                {
+                    Thread.sleep(4000);
+                }
+                catch (Exception e)
+                {
+                    FLogger.Log(TAG, "Sleep failed " + e.toString());
+                }
             }
-            catch (Exception ignored)
-            {
-            }*/
 
             boolean applyData = valid;
             if (valid)
@@ -255,7 +266,7 @@ public class CalendarWidget
 
             if (applyData)
             {
-                String packageName = mContext.getPackageName();
+                String packageName = context.getPackageName();
                 RemoteViews mainView = new RemoteViews(packageName, R.layout.widget);
                 mainView.removeAllViews(R.id.widget_layout); // afaics this prevents duplicate adds
                 int parentId = R.id.widget_layout;
@@ -265,18 +276,18 @@ public class CalendarWidget
                     WidgetDay widgetDay = mDayViews[dayIndex];
                     Day day = days[dayIndex];
 
-                    widgetDay.Set(packageName, mainView, parentId, mContext, day);
+                    widgetDay.Set(packageName, mainView, parentId, context, day);
                 }
+
+                // set intent before updateAppWidget()
+                SetClickIntent(context, PendingIntent.FLAG_UPDATE_CURRENT, mainView);
 
                 // Instruct the widget manager to update the widget
                 FLogger.Log(TAG, "Calling updateAppWidget");
-                mAppWidgetManager.updateAppWidget(mAppWidgetId, mainView);
+                appWidgetManager.updateAppWidget(mAppWidgetId, mainView);
 
-                SetClickIntent(mContext, PendingIntent.FLAG_UPDATE_CURRENT, mainView);
-
-                // this was historically necessary for debugging with profiler is attached,
-                // though at time of writing there is no Bitmap recreation (only RemoteViews recreation)
-                Runtime.getRuntime().gc();
+                if (ProfileForceGC)
+                    Runtime.getRuntime().gc();
             }
 
             mBusy = false;
@@ -315,7 +326,7 @@ public class CalendarWidget
     }
 
     // lookup map
-    static final boolean UseCache = true; // #BITMAP_TODO disabling cache, may remove: afaics with this enabled, profiler is showing bitmaps are never deallocated when we refresh the widget (by dragging to 'config')
+    static final boolean UseCache = true; // disable only really for debugs now
     static HashMap<Integer, WidgetData> mWidgetData = new HashMap<>();
 
     @SuppressLint("DefaultLocale")
@@ -324,10 +335,7 @@ public class CalendarWidget
     }
 
     // updater
-    public static void updateAppWidget(
-            Context context,
-            AppWidgetManager appWidgetManager,
-            int appWidgetId)
+    public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId)
     {
         String WIDGET_TAG = MakeWidgetTag(appWidgetId);
 
@@ -359,7 +367,7 @@ public class CalendarWidget
 
         // run create week, this will do some work and ultimately
         // call appWidgetManager.updateAppWidget
-        data.CreateWeek(context);
+        data.CreateWeek(context, appWidgetManager);
     }
 
     @Override
