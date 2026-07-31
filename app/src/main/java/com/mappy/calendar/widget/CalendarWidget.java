@@ -344,9 +344,14 @@ public class CalendarWidget
 
         if (DebugClose)
         {
+            // - note: you can click on the source it links to and set breakpoints there
+            // - beware: https://stackoverflow.com/questions/67444092/how-to-debug-leak-caused-by-unixdirectorystream-in-android-app
+            //   which seems to be the cause of "A resource failed to call close"
             StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
+                    .detectAll()
                     .detectLeakedClosableObjects()
                     .penaltyLog()
+                    //.penaltyDeath()
                     .build());
         }
 
