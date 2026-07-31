@@ -133,6 +133,7 @@ public class Day
     public static void SetClipBounds(FillFrameLayout layout, Fill fill)
     {
         layout.SetFill(fill.mStart, fill.mEnd);
+        layout.invalidate();
     }
 
     public static float FillOpacity = 0.6f;
