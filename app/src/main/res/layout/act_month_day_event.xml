@@ -7,7 +7,7 @@
     android:orientation="horizontal">
 
     <!-- background, which will clip -->
-    <FrameLayout
+    <com.mappy.calendar.util.FillFrameLayout
         android:id="@+id/background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>

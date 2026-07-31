@@ -11,6 +11,7 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
+import com.mappy.calendar.util.FillFrameLayout;
 import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Event;
 
@@ -48,16 +49,13 @@ class CalendarMonthViewEventAdapter extends ArrayAdapter<Event>
         TextView titleTextView = view.findViewById(R.id.act_event_title);
         titleTextView.setText(event.mTitle);
 
-        View background = view.findViewById(R.id.background);
-        background.post(() ->
-            {
-                Day.Fill fill = new Day.Fill();
-                mDay.PopulateFill(event, fill);
+        Day.Fill fill = new Day.Fill();
+        mDay.PopulateFill(event, fill);
 
-                background.setBackgroundColor(event.mColor);
-                background.setAlpha(Day.FillOpacity);
-                Day.SetClipBounds(background, fill);
-            });
+        FillFrameLayout background = view.findViewById(R.id.background);
+        background.setBackgroundColor(event.mColor);
+        background.setAlpha(Day.FillOpacity);
+        Day.SetClipBounds(background, fill);
 
         return view;
     }

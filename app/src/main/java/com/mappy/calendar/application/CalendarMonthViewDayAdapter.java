@@ -2,7 +2,6 @@ package com.mappy.calendar.application;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.Rect;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,11 +18,11 @@ import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
 import com.mappy.calendar.util.CalendarPreferences;
+import com.mappy.calendar.util.FillFrameLayout;
 import com.mappy.calendar.util.Day;
 import com.mappy.calendar.util.Event;
 import com.mappy.calendar.util.Week;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 
@@ -203,24 +202,21 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
             }
 
             {
-                View background = layout.findViewById(R.id.background);
-                background.post(() ->
-                    {
-                        @ColorInt int color = Color.TRANSPARENT;
-                        float alpha = 1.0f;
+                @ColorInt int color = Color.TRANSPARENT;
+                float alpha = 1.0f;
 
-                        if (day != null && event != null)
-                        {
-                            day.PopulateFill(event, fill);
-                            color = event.mColor;
-                            alpha = Day.FillOpacity;
-                        }
+                if (day != null && event != null)
+                {
+                    day.PopulateFill(event, fill);
+                    color = event.mColor;
+                    alpha = Day.FillOpacity;
+                }
 
-                        background.setBackgroundColor(color);
-                        background.setAlpha(alpha);
-                        if (mRealEventWidth)
-                            Day.SetClipBounds(background, fill);
-                    });
+                FillFrameLayout background = layout.findViewById(R.id.background);
+                background.setBackgroundColor(color);
+                background.setAlpha(alpha);
+                if (mRealEventWidth)
+                    Day.SetClipBounds(background, fill);
             }
         }
 
