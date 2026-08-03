@@ -44,13 +44,13 @@ import com.mappy.calendar.data.Day;
 import com.mappy.calendar.data.Event;
 import com.mappy.calendar.data.Query;
 import com.mappy.calendar.util.CalendarChangedHook;
-import com.mappy.calendar.util.Refresh;
+import com.mappy.calendar.util.ManualRefresh;
 import com.mappy.calendar.common.PermissionsRequiringActivity;
 import com.mappy.calendar.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Query.Handler, Refresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler
+    implements PermissionsRequiringActivity.Callback, Query.Handler, ManualRefresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -534,7 +534,7 @@ public class CalendarActivity
     private void ChooseCalendar()
     {
         boolean alwaysChoose = CalendarPreferences.GetAlwaysChooseAccountsDefault(this);
-        Intent chooseCalendarIntent = Refresh.CreateIntent(this, alwaysChoose);
+        Intent chooseCalendarIntent = ManualRefresh.CreateIntent(this, alwaysChoose);
         startActivityForResult(chooseCalendarIntent,  ACTIVITY_RESULT_CHOSEN_ACCOUNT);
     }
 
@@ -548,8 +548,8 @@ public class CalendarActivity
         }
         else
         {
-            String accountName = Refresh.GetAccountFilterFromIntent(bundle);
-            new Refresh(this, this, accountName);
+            String accountName = ManualRefresh.GetAccountFilterFromIntent(bundle);
+            new ManualRefresh(this, this, accountName);
         }
     }
 
@@ -557,7 +557,7 @@ public class CalendarActivity
     {
         CancelAnyRefresh();
 
-        new Refresh(this, this, null);
+        new ManualRefresh(this, this, null);
     }
 
     private void CancelAnyRefresh()
@@ -578,7 +578,7 @@ public class CalendarActivity
             LetsGo();
     }
 
-    Refresh mRefresh = null;
+    ManualRefresh mRefresh = null;
     // <<
 
     boolean mAutoSelectCurrentDay = true;

@@ -19,7 +19,10 @@ import com.google.android.gms.common.AccountPicker;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public class Refresh implements Runnable
+// manually refresh calendar data
+// idk why they make this so hellishly slow
+// could move process to taskbar, but imo user still needs to wait for it
+public class ManualRefresh implements Runnable
 {
     private static final String TAG = "Cal.Refresh";
 
@@ -75,7 +78,7 @@ public class Refresh implements Runnable
     // once you have confirmed you have the permission, call Refresh(this, this, null)
     //
 
-    public Refresh(Context context, Callback callback, @Nullable String accountFilter)
+    public ManualRefresh(Context context, Callback callback, @Nullable String accountFilter)
     {
         mCallback = callback;
 
