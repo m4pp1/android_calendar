@@ -15,8 +15,8 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.mappy.calendar.R;
+import com.mappy.calendar.data.Day;
 import com.mappy.calendar.util.Colors;
-import com.mappy.calendar.util.Day;
 
 import java.util.ArrayList;
 

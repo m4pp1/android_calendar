@@ -1,4 +1,4 @@
-package com.mappy.calendar.util;
+package com.mappy.calendar.data;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -22,13 +22,8 @@ import androidx.loader.content.Loader;
 
 import com.mappy.loglib.FLogger;
 
-/**
- * Created by mappy on 08/12/2016.
- * - TODO: >7 days is not a week ;)
- */
-
-public class Week
-    implements EventQuery.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
+public class Query
+    implements RawQuery.ResultsHandler, Loader.OnLoadCompleteListener<Cursor>
 {
     private String _TAG = "Cal.Week";
     private String mLogPrefix;
@@ -77,7 +72,7 @@ public class Week
     private HashMap<Long, Integer> mCalendarIDToColor = new HashMap<>();
     private boolean mAllValid = true;
 
-    public Week(Context context, String logContext, Calendar start, int numDays, List<String> disabledCalendars, Handler handler)
+    public Query(Context context, String logContext, Calendar start, int numDays, List<String> disabledCalendars, Handler handler)
     {
         SetTag(logContext);
         FLogger.Log(TAG, "ctor");
@@ -290,7 +285,7 @@ public class Week
 
         if (errors != null)
         {
-            EventQuery.Results results = new EventQuery.Results();
+            RawQuery.Results results = new RawQuery.Results();
             int firstIndex = resultsParam;
             int num = 1;
 
@@ -326,14 +321,14 @@ public class Week
         else
         {
             // calls ProcessResults() when complete
-            new EventQuery(mContext, mLogPrefix, start, end, mDisabledCalendars, this, resultsParam);
+            new RawQuery(mContext, mLogPrefix, start, end, mDisabledCalendars, this, resultsParam);
         }
     }
 
     // Query.ResultsHandler callback
-    public void ProcessResults(EventQuery.Results results, int resultsParam, boolean valid)
+    public void ProcessResults(RawQuery.Results results, int resultsParam, boolean valid)
     {
-        if (EventQuery.VerboseQuery)
+        if (RawQuery.VerboseQuery)
             FLogger.Log(TAG, "resu done @ " + resultsParam);
 
         boolean done;
@@ -426,7 +421,7 @@ public class Week
     }
 
     @SuppressWarnings("ConstantConditions")
-    private void FillRows(EventQuery.Results uberResults)
+    private void FillRows(RawQuery.Results uberResults)
     {
         if (UberQuery)
         {

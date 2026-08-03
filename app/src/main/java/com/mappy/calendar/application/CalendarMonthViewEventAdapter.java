@@ -11,9 +11,9 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
+import com.mappy.calendar.data.Day;
+import com.mappy.calendar.data.Event;
 import com.mappy.calendar.util.FillFrameLayout;
-import com.mappy.calendar.util.Day;
-import com.mappy.calendar.util.Event;
 
 import java.util.List;
 

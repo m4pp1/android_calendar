@@ -11,30 +11,24 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.CalendarContract;
 import android.view.Display;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
-import androidx.annotation.LayoutRes;
-import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
+import com.mappy.calendar.data.Day;
+import com.mappy.calendar.data.Event;
 import com.mappy.calendar.util.Colors;
-import com.mappy.calendar.util.Day;
-import com.mappy.calendar.util.Event;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 
 class CalendarMonthViewPopup extends Dialog
 {

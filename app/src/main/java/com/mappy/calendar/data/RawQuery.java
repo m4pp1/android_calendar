@@ -1,4 +1,4 @@
-package com.mappy.calendar.util;
+package com.mappy.calendar.data;
 
 import android.content.ContentUris;
 import android.content.Context;
@@ -24,14 +24,10 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-/**
- * Created by mappy on 08/12/2016.
- *
- * This issues a query given the given parameters
- * and calls back your supplied ResultsHandler with the results
- */
-
-class EventQuery
+// internal:
+// issues a query given the given parameters
+// and calls back your supplied ResultsHandler with the results
+class RawQuery
     implements Loader.OnLoadCompleteListener<Cursor>
 {
     private String _TAG = "Cal.Query";
@@ -57,7 +53,7 @@ class EventQuery
         void ProcessResults(Results results, int param, boolean valid);
     }
 
-    public EventQuery(Context context, String logContext, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
+    public RawQuery(Context context, String logContext, Calendar start, Calendar end, List<String> disabledCalendars, ResultsHandler resultsHandler, int resultsParam)
     {
         SetTag(logContext);
 

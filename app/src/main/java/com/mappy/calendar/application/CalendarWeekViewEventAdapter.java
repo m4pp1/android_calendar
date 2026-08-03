@@ -14,8 +14,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
-import com.mappy.calendar.util.Day;
-import com.mappy.calendar.util.Event;
+import com.mappy.calendar.data.Day;
+import com.mappy.calendar.data.Event;
 
 class CalendarWeekViewEventAdapter extends ArrayAdapter<Event> implements AdapterView.OnItemClickListener
 {

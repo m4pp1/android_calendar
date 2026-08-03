@@ -17,11 +17,11 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.mappy.calendar.R;
+import com.mappy.calendar.data.Day;
+import com.mappy.calendar.data.Event;
+import com.mappy.calendar.data.Query;
 import com.mappy.calendar.util.CalendarPreferences;
 import com.mappy.calendar.util.FillFrameLayout;
-import com.mappy.calendar.util.Day;
-import com.mappy.calendar.util.Event;
-import com.mappy.calendar.util.Week;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -60,7 +60,7 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         mDays = days;
         mViewData = viewData;
 
-        Calendar startOfDay = Week.GetTodayStart();
+        Calendar startOfDay = Query.GetTodayStart();
         mToday = getDayForMS(startOfDay.getTimeInMillis());
 
         notifyDataSetInvalidated();

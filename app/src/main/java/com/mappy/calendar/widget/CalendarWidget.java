@@ -19,12 +19,12 @@ import android.widget.RemoteViews;
 
 import androidx.annotation.DrawableRes;
 
+import com.mappy.calendar.data.Day;
+import com.mappy.calendar.data.Event;
+import com.mappy.calendar.data.Query;
 import com.mappy.calendar.application.CalendarActivity;
 import com.mappy.calendar.util.CalendarPreferences;
 import com.mappy.calendar.util.Colors;
-import com.mappy.calendar.util.Day;
-import com.mappy.calendar.util.Event;
-import com.mappy.calendar.util.Week;
 import com.mappy.calendar.R;
 import com.mappy.loglib.FLogger;
 
@@ -59,7 +59,7 @@ public class CalendarWidget
         int mAppWidgetId;
         boolean mBusy;
         boolean mHasValidData = false;
-        final WidgetDay[] mDayViews = new WidgetDay[Week.DefaultNumDays];
+        final WidgetDay[] mDayViews = new WidgetDay[Query.DefaultNumDays];
 
         static class WidgetDay
         {
@@ -186,7 +186,7 @@ public class CalendarWidget
 
             int parentId = R.id.widget_layout;
 
-            for(int i = 0; i < Week.DefaultNumDays; i++)
+            for(int i = 0; i < Query.DefaultNumDays; i++)
             {
                 mDayViews[i] = new WidgetDay(packageName, mainView, parentId, context);
 
@@ -217,7 +217,7 @@ public class CalendarWidget
             mBusy = true;
 
             List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(context);
-            new Week(context, mLogContext, Week.GetTodayStart(), Week.DefaultNumDays, disabledCalendars, new Week.Handler()
+            new Query(context, mLogContext, Query.GetTodayStart(), Query.DefaultNumDays, disabledCalendars, new Query.Handler()
             {
                 @Override
                 public void Process(Day[] days, boolean valid)

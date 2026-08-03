@@ -27,7 +27,6 @@ import android.widget.TextView;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.widget.Toolbar;
 
 import java.text.DateFormatSymbols;
@@ -41,17 +40,17 @@ import java.util.List;
 import com.mappy.calendar.util.CalendarPreferences;
 import com.mappy.loglib.FLogger;
 import com.mappy.calendar.R;
+import com.mappy.calendar.data.Day;
+import com.mappy.calendar.data.Event;
+import com.mappy.calendar.data.Query;
 import com.mappy.calendar.util.CalendarChangedHook;
-import com.mappy.calendar.util.Event;
 import com.mappy.calendar.util.Refresh;
 import com.mappy.calendar.common.PermissionsRequiringActivity;
-import com.mappy.calendar.util.Day;
-import com.mappy.calendar.util.Week;
 import com.mappy.calendar.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Week.Handler, Refresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler
+    implements PermissionsRequiringActivity.Callback, Query.Handler, Refresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -276,7 +275,7 @@ public class CalendarActivity
 
     void CalculateMonthViewData()
     {
-        Calendar startDate = Week.GetTodayStart();
+        Calendar startDate = Query.GetTodayStart();
         startDate.add(Calendar.MONTH, mMonthOffset);
 
         mMonthViewData = new CalendarMonthViewDayAdapter.ViewData();
@@ -597,13 +596,13 @@ public class CalendarActivity
         }
         else
         {
-            start = Week.GetTodayStart();
-            numDays = Week.DefaultNumDays;
+            start = Query.GetTodayStart();
+            numDays = Query.DefaultNumDays;
         }
 
         // create week (and start its query)
         List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
-        Week week = new Week(getApplicationContext(), "ACT", start, numDays, disabledCalendars, this);
+        Query query = new Query(getApplicationContext(), "ACT", start, numDays, disabledCalendars, this);
     }
 
     // Week.Handler
@@ -634,8 +633,8 @@ public class CalendarActivity
             if (GetPortraitView() == EPortraitView.WeekView)
             {
                 // filter to the week
-                long weekStartMS = Week.GetTodayStart().getTimeInMillis();
-                int weekLength = Week.DefaultNumDays;
+                long weekStartMS = Query.GetTodayStart().getTimeInMillis();
+                int weekLength = Query.DefaultNumDays;
                 while (activityDays.size() > 0 && activityDays.get(0).mStart < weekStartMS)
                     activityDays.remove(0);
                 while (activityDays.size() > weekLength)
@@ -652,7 +651,7 @@ public class CalendarActivity
                 if (mAutoSelectCurrentDay)
                 {
                     // - we almost always want to auto-focus today
-                    long todayStartMS = Week.GetTodayStart().getTimeInMillis();
+                    long todayStartMS = Query.GetTodayStart().getTimeInMillis();
                     SelectDayForMS(todayStartMS);
                 }
                 else if (mSelectedDayMS != -1)
