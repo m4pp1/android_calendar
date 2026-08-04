@@ -10,6 +10,9 @@
     -->
     <!-- needed to call ContentResolver.isSyncPending() and ContentResolver.isSyncActive() -->
     <uses-permission android:name="android.permission.READ_SYNC_STATS" />
+    <!-- getMasterSyncAutomatically() and getIsSyncable() crashes without at least the first of these.
+         tbh these aren't essential, but are a good sanity check for user manually disabling stuff -->
+    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
 
     <application
         android:allowBackup="true"

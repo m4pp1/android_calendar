@@ -1,17 +1,23 @@
 package com.mappy.calendar.util;
 
+import static android.content.pm.PackageManager.PERMISSION_GRANTED;
+
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.database.ContentObserver;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.CalendarContract;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
 import com.google.android.gms.common.AccountPicker;
@@ -78,6 +84,30 @@ public class ManualRefresh implements Runnable
     // once you have confirmed you have the permission, call Refresh(this, this, null)
     //
 
+    // note: non-static class to simplify callback
+    class MyContentObserver extends ContentObserver
+    {
+        public MyContentObserver(Handler handler)
+        {
+            super(handler);
+        }
+
+        @Override
+        public void onChange(boolean selfChange)
+        {
+            super.onChange(selfChange);
+            Log.d(TAG, "AnotherObserver.onChange(" + selfChange + ")");
+        }
+
+        public void onChange(boolean selfChange, Uri uri)
+        {
+            super.onChange(selfChange, uri);
+            Log.d(TAG, "AnotherObserver.onChange(" + selfChange + "," + uri + ")");
+
+            CalendarChangeDetected();
+        }
+    }
+
     public ManualRefresh(Context context, Callback callback, @Nullable String accountFilter)
     {
         mCallback = callback;
@@ -95,6 +125,14 @@ public class ManualRefresh implements Runnable
                 if (account.name.equals(accountFilter))
                     chosenAccounts.add(account);
         }
+
+        // sanity check:
+        if ( ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_SYNC_STATS ) != PERMISSION_GRANTED)
+            Log.e(TAG, "missing READ_SYNC_STATS permission");
+
+        mContext = context;
+        mContentObserver = new MyContentObserver(new Handler(Looper.getMainLooper()));
+        context.getContentResolver().registerContentObserver(CalendarContract.Events.CONTENT_URI, true, mContentObserver);
 
         // - refreshing: https://stackoverflow.com/a/38833951
         // - getAccounts() returning empty: https://stackoverflow.com/a/49894280
@@ -118,6 +156,10 @@ public class ManualRefresh implements Runnable
         mWaitingAccounts = chosenAccounts;
         mAuthority = CalendarContract.AUTHORITY;
 
+        boolean isMasterSyncOn = ContentResolver.getMasterSyncAutomatically();
+        if (!isMasterSyncOn)
+            Log.e(TAG, "master sync not on");
+
         if (mWaitingAccounts.size() == 0)
         {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
@@ -132,16 +174,31 @@ public class ManualRefresh implements Runnable
             for (Account account : mWaitingAccounts) {
                 Log.d(TAG, "Refreshing calendars for: " + account);
 
+                // sanity check
+                if (ContentResolver.getIsSyncable(account, mAuthority) <= 0)
+                    Log.e(TAG, "Account not syncable " + account);
+
+                //if (!ContentResolver.getSyncAutomatically(account, mAuthority))
+                //    Log.e(TAG, "Account has been disabled from automatic syncing " + account);
+
+                // kill any in-progress sync, so we definitely detect our manual one
+                ContentResolver.cancelSync(account, mAuthority);
+
                 Bundle extras = new Bundle();
                 extras.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
                 extras.putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true); // new
+                // apparently in API 23+ due to doze mode, we require this to ignore local backoff/throttling timers
+                extras.putBoolean(ContentResolver.SYNC_EXTRAS_IGNORE_BACKOFF, true);
+                extras.putBoolean(ContentResolver.SYNC_EXTRAS_IGNORE_SETTINGS, true);
+
+                // debug: you can test cancel button by removing this line
                 ContentResolver.requestSync(account, mAuthority, extras);
             }
 
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
             builder.setMessage("Synchronising ...");
             builder.setNegativeButton("Cancel", (dialog, which) -> { Cancel(); } );
-            builder.setOnCancelListener(dialog ->                      { Cancel(); } );
+            builder.setOnCancelListener(dialog -> { Cancel(); } );
             mDialog = builder.create();
             mDialog.show();
 
@@ -153,44 +210,35 @@ public class ManualRefresh implements Runnable
     @Override
     public void run()
     {
-        ArrayList<Account> removeAccounts = new ArrayList<>();
-        int numPending = 0, numActive = 0;
-        for (Account account : mWaitingAccounts)
+        if (mSuccess)
         {
-            if (ContentResolver.isSyncPending(account, mAuthority))
-                numPending++;
-            else if (ContentResolver.isSyncActive(account, mAuthority))
-                numActive++;
-            else
-                removeAccounts.add(account);
-        }
-
-        for (Account account : removeAccounts)
-            mWaitingAccounts.remove(account);
-
-        if (numPending == 0 && numActive == 0)
-        {
-            Completed(true);
-        }
-        else
-        {
-            String status = "";
-
-            if (numPending > 0)
-                status += numPending + " pending";
-
-            if (numActive > 0)
+            if (mCooldown > 0)
             {
-                if (status.length() > 0)
-                    status += " ";
-                status += numActive + " active";
+                Log.d(TAG, "Waiting for cooldown to drop to 0: " + mCooldown);
+                mCooldown--;
             }
-
-            mDialog.setMessage("Synchronising ...\n" + status);
-            Log.d(TAG, status);
-
-            RequeueTimer();
+            else
+            {
+                Log.d(TAG, "Cooldown complete");
+                Completed(true);
+                return; // don't requeue
+            }
         }
+
+        Log.d(TAG, "Synchronising ...");
+        RequeueTimer();
+    }
+
+    void CalendarChangeDetected()
+    {
+        mSuccess = true;
+
+        // - we'll generally get a series of events (4 for me)
+        //   if we abort on the first, the sync isn't complete yet
+        // - as a mitigation, don't want to complete until we've run
+        //   a few ticks without any
+        //   ie. restart the cooldown each time we get one
+        mCooldown = 4;
     }
 
     public void Cancel()
@@ -200,6 +248,10 @@ public class ManualRefresh implements Runnable
 
     void Completed(boolean success)
     {
+        mContext.getContentResolver().unregisterContentObserver(mContentObserver);
+        mContentObserver = null;
+        mContext = null;
+
         for(Account account : mWaitingAccounts)
             ContentResolver.cancelSync(account, mAuthority);
         mWaitingAccounts.clear();
@@ -220,7 +272,11 @@ public class ManualRefresh implements Runnable
     Callback mCallback;
     String mAuthority;
     ArrayList<Account> mWaitingAccounts;
+    MyContentObserver mContentObserver;
+    Context mContext;
 
     Handler mHandler = null;
+    boolean mSuccess = false;
+    int mCooldown = 0;
     AlertDialog mDialog;
 }
