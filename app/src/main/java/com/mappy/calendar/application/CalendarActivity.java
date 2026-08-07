@@ -55,15 +55,7 @@ public class CalendarActivity
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
     private static final int ACTIVITY_RESULT_OPEN_CALENDAR = 3000;
-    private static final int ACTIVITY_RESULT_CHOSEN_ACCOUNT = 4000;
     private static final int ACTIVITY_RESULT_PREFERENCES = 5000;
-
-    // see "option"s in Refresh.java
-    public enum EEnumAccountsMethod {
-        ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP,
-        ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION,
-    };
-    public static final EEnumAccountsMethod EnumAccountsMethod = EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP;
 
     enum EPortraitView
     {
@@ -84,7 +76,6 @@ public class CalendarActivity
     }
 
     private static final String[] readCalendarPermissions = { Manifest.permission.READ_CALENDAR };
-    private static final String[] readAccountsPermissions = { Manifest.permission.READ_CONTACTS };
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -474,10 +465,7 @@ public class CalendarActivity
     {
         if (item.getItemId() == R.id.action_refresh)
         {
-            if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP)
-                ChooseCalendar();
-            else if (EnumAccountsMethod == EEnumAccountsMethod.ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION)
-                StartRequestingPermissions(readAccountsPermissions, this);
+            RefreshClicked();
             return true;
         }
         else if (item.getItemId() == R.id.action_preferences)
@@ -517,12 +505,6 @@ public class CalendarActivity
             // note: ignore 'success' and just run anyway
             LetsGo();
         }
-        else if (Arrays.equals(permissions, readAccountsPermissions))
-        {
-            if (success)
-                ReadAccountsPermissionAcquired();
-            // else: we already showed a message
-        }
         else
         {
             // fallback: during debugging i've requested multiple permissions and not got identical array results
@@ -531,29 +513,7 @@ public class CalendarActivity
     }
 
     // >> refresh
-    private void ChooseCalendar()
-    {
-        boolean alwaysChoose = CalendarPreferences.GetAlwaysChooseAccountsDefault(this);
-        Intent chooseCalendarIntent = ManualRefresh.CreateIntent(this, alwaysChoose);
-        startActivityForResult(chooseCalendarIntent,  ACTIVITY_RESULT_CHOSEN_ACCOUNT);
-    }
-
-    private void calendarChosen(@Nullable Bundle bundle)
-    {
-        CancelAnyRefresh();
-
-        if (bundle == null)
-        {
-            // clicked cancel
-        }
-        else
-        {
-            String accountName = ManualRefresh.GetAccountFilterFromIntent(bundle);
-            new ManualRefresh(this, this, accountName);
-        }
-    }
-
-    private void ReadAccountsPermissionAcquired()
+    private void RefreshClicked()
     {
         CancelAnyRefresh();
 
@@ -738,9 +698,6 @@ public class CalendarActivity
                     ultimately we can hopefully remove this and the enums
                 mResumeNeedsRefresh = true;
                  */
-                break;
-            case ACTIVITY_RESULT_CHOSEN_ACCOUNT:
-                calendarChosen( (data != null) ? data.getExtras() : null);
                 break;
             case ACTIVITY_RESULT_PREFERENCES:
                 /* removing for now: if we changed portrait mode, this breaks. use something generic instead

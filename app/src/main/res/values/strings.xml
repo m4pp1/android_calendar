@@ -30,6 +30,24 @@
     <string name="act_all_day">ALL DAY</string>
     <string name="act_long_range">88:88 - 88:88</string>
 
+    <!-- manage accounts -->
+    <string name="select_title">Manage Calendars</string>
+    <!--
+    <string name="select_heading">Enabled calendars</string>
+    -->
+    <string name="select_subheading">
+        Calendars with strikethrough cannot be refreshed using the Refresh toolbar button. This can be fixed with the buttons below:\n
+        • Read from Contacts will request the READ_CONTACTS permission.\n
+        • Or, you can individually authorize accounts with the GMS button.
+    </string>
+    <string name="select_read_contacts">Read from Contacts</string>
+    <string name="select_add_gms">Add from GMS</string>
+
+    <string name="select_notify_gms_added">Added account: %s type:%s</string>
+    <string name="select_notify_read_accounts_added">Added accounts from READ_CONTACTS</string>
+    <string name="select_error_gms_no_account_chosen">No account was chosen</string>
+    <string name="select_error_no_accounts_found">No Accounts found</string>
+
     <!-- month view -->
 
     <string name="add_event">Add event</string>
@@ -50,6 +68,7 @@
     <string name="prefs_refresh_ask">Refresh asks for account each time</string>
 
     <string name="prefs_calendars_heading">Enabled calendars</string>
+    <string name="prefs_calendars_manage_button">Manage Calendars</string>
 
     <string name="prefs_colors_heading">Colours</string>
     <string-array name="prefs_colors_entries">

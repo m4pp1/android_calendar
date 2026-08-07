@@ -5,11 +5,8 @@
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
 
     <!-- requirements for 'refresh' -->
-    <!-- ENUM_ACCOUNTS_WITH_READ_ACCOUNTS_PERMISSION: needed to read accounts, in order to trigger a refresh
+    <!-- SelectActivity.Find() refresh mechanism. remember: the user still has to explicitly request this -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    -->
-    <!-- needed to call ContentResolver.isSyncPending() and ContentResolver.isSyncActive() -->
-    <uses-permission android:name="android.permission.READ_SYNC_STATS" />
     <!-- getMasterSyncAutomatically() and getIsSyncable() crashes without at least the first of these.
          tbh these aren't essential, but are a good sanity check for user manually disabling stuff -->
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
@@ -38,8 +35,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".application.PreferencesActivity">
-        </activity>
+        <activity android:name=".application.PreferencesActivity" />
+        <activity android:name=".application.SelectActivity" />
 
         <receiver android:name=".util.CalendarChangedHook" android:exported="true">
             <intent-filter>
