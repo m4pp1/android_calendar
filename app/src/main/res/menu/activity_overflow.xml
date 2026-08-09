@@ -6,7 +6,7 @@
         android:id="@+id/action_change_mode"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:icon="@android:drawable/ic_menu_view"
+        android:icon="@android:drawable/ic_menu_week"
         android:title="@string/act_menu_change_mode"
         app:showAsAction="ifRoom" />
     <item

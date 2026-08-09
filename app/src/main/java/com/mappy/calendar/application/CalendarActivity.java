@@ -456,6 +456,13 @@ public class CalendarActivity
     public boolean onCreateOptionsMenu(Menu menu)
     {
         getMenuInflater().inflate(R.menu.activity_overflow, menu);
+
+        // set mode icon to be opposite of current mode
+        MenuItem item = menu.findItem(R.id.action_change_mode);
+        item.setIcon((GetPortraitView() == EPortraitView.WeekView) ?
+            android.R.drawable.ic_menu_month :
+            android.R.drawable.ic_menu_week);
+
         return true;
     }
 
