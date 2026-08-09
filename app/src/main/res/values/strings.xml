@@ -64,9 +64,6 @@
         <item>Application month view</item>
     </string-array>
 
-    <string name="prefs_refresh_heading">Refresh</string>
-    <string name="prefs_refresh_ask">Refresh asks for account each time</string>
-
     <string name="prefs_calendars_heading">Enabled calendars</string>
     <string name="prefs_calendars_manage_button">Manage Calendars</string>
 

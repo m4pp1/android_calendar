@@ -55,35 +55,6 @@
                     android:entries="@array/prefs_widget_click_action_entries" />
             </LinearLayout>
 
-            <!-- only show if ENUM_ACCOUNTS_CHOOSE_FROM_GMS_POPUP -->
-            <LinearLayout
-                android:id="@+id/prefs_refresh_section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="@dimen/prefs_section_margin">
-
-                <TextView
-                    android:id="@+id/prefs_refresh_heading"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/prefs_refresh_heading"
-                    android:textSize="@dimen/prefs_heading_textsize"
-                    android:textStyle="bold" />
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/prefs_heading_margin" />
-
-                <!-- refresh options -->
-
-                <CheckBox
-                    android:id="@+id/prefs_refresh_checkbox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/prefs_refresh_ask" />
-            </LinearLayout>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
