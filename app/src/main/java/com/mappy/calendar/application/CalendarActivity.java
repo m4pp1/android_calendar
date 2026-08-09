@@ -404,7 +404,7 @@ public class CalendarActivity
     {
         SetActivityBrightness();
 
-        if (GetPortraitView() != mPrePausePortraitView)
+        if (GetPortraitView() != mPrePausePortraitView || mResumeNeedsRefresh)
             SetOrientation(getResources().getConfiguration().orientation);
 
         if (mResumeNeedsRefresh)
