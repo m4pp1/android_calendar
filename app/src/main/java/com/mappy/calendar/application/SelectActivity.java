@@ -21,19 +21,17 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.FragmentActivity;
 import androidx.loader.content.CursorLoader;
 import androidx.loader.content.Loader;
 
-import com.google.android.gms.common.AccountPicker;
 import com.mappy.calendar.R;
 import com.mappy.calendar.common.PermissionsRequiringActivity;
 import com.mappy.calendar.util.CalendarChangedHook;
 import com.mappy.calendar.util.CalendarPreferences;
+import com.mappy.calendar.util.ManualRefresh;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 public class SelectActivity
@@ -148,18 +146,8 @@ public class SelectActivity
 
     void GMS(View view)
     {
-        Intent chooseCalendarIntent = CreateIntent(this);
+        Intent chooseCalendarIntent = ManualRefresh.GMS.CreateIntent(this, true);
         startActivityForResult(chooseCalendarIntent, ACTIVITY_RESULT_CHOSEN_ACCOUNT);
-    }
-
-    Intent CreateIntent(FragmentActivity context)
-    {
-        AccountPicker.AccountChooserOptions.Builder optionsBuilder = new AccountPicker.AccountChooserOptions.Builder();
-        optionsBuilder.setAllowableAccountsTypes(Collections.singletonList("com.google"));
-        optionsBuilder.setAlwaysShowAccountPicker(true);
-
-        AccountPicker.AccountChooserOptions options = optionsBuilder.build();
-        return AccountPicker.newChooseAccountIntent(options);
     }
 
     @Override
@@ -174,8 +162,7 @@ public class SelectActivity
                 if (data != null && data.getExtras() != null)
                 {
                     Bundle bundle = data.getExtras();
-                    String accountName = bundle.getString(AccountManager.KEY_ACCOUNT_NAME);
-                    String accountType = bundle.getString(AccountManager.KEY_ACCOUNT_TYPE);
+                    String accountName = ManualRefresh.GMS.GetAccountNameFromResult(bundle);
 
                     // quirk:
                     // - there can still be a several second lag between the add we triggered

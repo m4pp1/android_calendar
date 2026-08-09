@@ -7,6 +7,7 @@ import android.accounts.AccountManager;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
 import android.database.ContentObserver;
 import android.net.Uri;
 import android.os.Bundle;
@@ -17,6 +18,9 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
+
+import com.google.android.gms.common.AccountPicker;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,6 +41,29 @@ public class ManualRefresh implements Runnable
     {
         return AccountManager.get(context).getAccounts().length > 0;
     }
+
+    // make Accounts visible in AccountManager via explicitly picking them
+    // (other option is requesting Manifest.permission.READ_CONTACTS, see elsewhere)
+    static public class GMS
+    {
+        static public Intent CreateIntent(FragmentActivity context, boolean alwaysShowPicker)
+        {
+            AccountPicker.AccountChooserOptions.Builder optionsBuilder = new AccountPicker.AccountChooserOptions.Builder();
+            optionsBuilder.setAllowableAccountsTypes(Arrays.asList("com.google"));
+            optionsBuilder.setAlwaysShowAccountPicker(alwaysShowPicker);
+            AccountPicker.AccountChooserOptions options = optionsBuilder.build();
+            return AccountPicker.newChooseAccountIntent(options);
+        }
+
+        static public String GetAccountNameFromResult( Bundle bundle )
+        {
+            String accountName = bundle.getString(AccountManager.KEY_ACCOUNT_NAME);
+            String accountType = bundle.getString(AccountManager.KEY_ACCOUNT_TYPE);
+
+            return accountName;
+        }
+    }
+
 
     // note: non-static class to simplify callback
     // TODO: see how similar is this to CalendarChangedHook, which is already being used in several other places.
@@ -103,7 +130,7 @@ public class ManualRefresh implements Runnable
         if (!isMasterSyncOn)
             Log.e(TAG, "master sync not on");
 
-        if (mWaitingAccounts.size() == 0)
+        if (mWaitingAccounts.isEmpty())
         {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
             builder.setMessage("No accounts found. Accounts can be added in Preferences");
