@@ -39,6 +39,8 @@ public class ManualRefresh implements Runnable
     }
 
     // note: non-static class to simplify callback
+    // TODO: see how similar is this to CalendarChangedHook, which is already being used in several other places.
+    //       if it's genuinely better then we could maybe replace that?
     class MyContentObserver extends ContentObserver
     {
         public MyContentObserver(Handler handler)
