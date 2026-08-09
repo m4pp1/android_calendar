@@ -37,6 +37,27 @@
                 android:paddingBottom="@dimen/prefs_section_margin">
 
                 <TextView
+                    android:id="@+id/prefs_heading_calendars"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_calendars_heading"
+                    android:textSize="@dimen/prefs_heading_textsize"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/manage_calendars"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prefs_calendars_manage_button"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/prefs_section_margin">
+
+                <TextView
                     android:id="@+id/prefs_heading_widget_click"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -53,27 +74,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:entries="@array/prefs_widget_click_action_entries" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="@dimen/prefs_section_margin">
-
-                <TextView
-                    android:id="@+id/prefs_heading_calendars"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/prefs_calendars_heading"
-                    android:textSize="@dimen/prefs_heading_textsize"
-                    android:textStyle="bold" />
-
-                <Button
-                    android:id="@+id/manage_calendars"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/prefs_calendars_manage_button"/>
             </LinearLayout>
 
             <LinearLayout
