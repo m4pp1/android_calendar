@@ -241,7 +241,7 @@ public class SelectActivity
         if (accessibleAccounts.length == 0)
             Toast.makeText(this, getString(R.string.select_error_no_accounts_found), Toast.LENGTH_SHORT).show();
 
-        mCalendarsListView.setAdapter(new CalendarAdapter(this, R.layout.prefs_calendar_row, mCalendars));
+        mCalendarsListView.setAdapter(new CalendarAdapter(this, R.layout.select_calendar_row, mCalendars));
     }
 
     // bare-bones adapter
@@ -256,7 +256,7 @@ public class SelectActivity
         @Override
         public View getView(int position, View view, @NonNull ViewGroup parent)
         {
-            View calendarView = getLayoutInflater().inflate(R.layout.prefs_calendar_row, null);
+            View calendarView = getLayoutInflater().inflate(R.layout.select_calendar_row, null);
 
             CalendarDef calendarDef = getItem(position);
 

@@ -38,7 +38,7 @@
         android:id="@+id/prefs_calendars_list"
         android:divider="@null"
         android:dividerHeight="@dimen/act_margin"
-        tools:listitem="@layout/prefs_calendar_row"
+        tools:listitem="@layout/select_calendar_row"
         tools:layout_height="70dp"/>
 
     <LinearLayout
