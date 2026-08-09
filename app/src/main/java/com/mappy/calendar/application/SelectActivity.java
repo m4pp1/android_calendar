@@ -28,6 +28,7 @@ import androidx.loader.content.Loader;
 import com.google.android.gms.common.AccountPicker;
 import com.mappy.calendar.R;
 import com.mappy.calendar.common.PermissionsRequiringActivity;
+import com.mappy.calendar.util.CalendarChangedHook;
 import com.mappy.calendar.util.CalendarPreferences;
 
 import java.util.ArrayList;
@@ -37,7 +38,8 @@ import java.util.List;
 
 public class SelectActivity
     extends PermissionsRequiringActivity
-    implements Loader.OnLoadCompleteListener<Cursor>
+    implements Loader.OnLoadCompleteListener<Cursor>,
+        CalendarChangedHook.Callback
 {
     private static final String TAG = "Select.Activity";
     private static final int ACTIVITY_RESULT_CHOSEN_ACCOUNT = 1000;
@@ -54,7 +56,6 @@ public class SelectActivity
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         mCalendarsListView = findViewById(R.id.prefs_calendars_list);
-        LoadCalendars();
 
         Button findButton = findViewById(R.id.prefs_read_accounts);
         findButton.setOnClickListener(this::Find);
@@ -64,6 +65,36 @@ public class SelectActivity
 
         Button saveButton = findViewById(R.id.prefs_save_button);
         saveButton.setOnClickListener(this::SaveSettings);
+    }
+
+    @Override
+    public void onPause()
+    {
+        super.onPause();
+        Log.d(TAG, "onPause");
+
+        CalendarChangedHook.Unsubscribe(this);
+    }
+
+    @Override
+    protected void onResume()
+    {
+        super.onResume();
+        Log.d(TAG, "onResume");
+
+        // CalendarActivity subscribes in onCreate/onDestroy. judging by debugs
+        // that approach doesn't help with the issue described in onActivityResult()
+        // so i'll stick with this, as it feels less odd
+        CalendarChangedHook.Subscribe(this);
+        Refresh();
+    }
+
+    // CalendarChangedHook.Callback
+    @Override
+    public void OnCalendarChanged()
+    {
+        Log.d(TAG, "OnCalendarChanged");
+        Refresh();
     }
 
     // toolbar
@@ -139,16 +170,23 @@ public class SelectActivity
         switch (requestCode)
         {
             case ACTIVITY_RESULT_CHOSEN_ACCOUNT:
+                Log.d(TAG, "onActivityResult");
                 if (data != null && data.getExtras() != null)
                 {
                     Bundle bundle = data.getExtras();
                     String accountName = bundle.getString(AccountManager.KEY_ACCOUNT_NAME);
                     String accountType = bundle.getString(AccountManager.KEY_ACCOUNT_TYPE);
 
-                    String text = getString(R.string.select_notify_gms_added, accountName, accountType);
+                    // quirk:
+                    // - there can still be a several second lag between the add we triggered
+                    //   and those calendars being visible to LoadCalendars().
+                    // - onResume is called immediately after onActivityResult,
+                    //   so isn't a significantly better place than here to refresh,
+                    //   but it feels more sensible
+                    // - as a concession to the lag we hook CalendarChangedHook.
+                    //   it's still laggy, but is at least consistent with the rest of the app
+                    String text = getString(R.string.select_notify_gms_added, accountName);
                     Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
-
-                    Refresh();
                 }
                 else
                     Toast.makeText(this, getString(R.string.select_error_gms_no_account_chosen), Toast.LENGTH_SHORT).show();

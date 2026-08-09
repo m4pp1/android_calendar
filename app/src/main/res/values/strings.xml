@@ -43,7 +43,7 @@
     <string name="select_read_contacts">Read from Contacts</string>
     <string name="select_add_gms">Add from GMS</string>
 
-    <string name="select_notify_gms_added">Added account: %s type:%s</string>
+    <string name="select_notify_gms_added">Added account: %s. List should refresh soon.</string>
     <string name="select_notify_read_accounts_added">Added accounts from READ_CONTACTS</string>
     <string name="select_error_gms_no_account_chosen">No account was chosen</string>
     <string name="select_error_no_accounts_found">No Accounts found</string>
