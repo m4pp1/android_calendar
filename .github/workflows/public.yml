@@ -1,0 +1,23 @@
+name: push public
+
+# manually triggered. we don't need params
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+
+		# https://github.com/marketplace/actions/get-latest-release-for-a-repo
+		# idk if we need to make GITHUB_TOKEN or if is a default
+		# also idk where it gets the files to
+    - name: get latest release
+      uses: jmir1/github-action-get-latest-release@v1
+      with: 
+        myToken: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+
+    - name: push
+      run: |
+        find .
