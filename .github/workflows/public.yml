@@ -13,7 +13,7 @@ jobs:
     # idk if we need to make GITHUB_TOKEN or if is a default
     # also idk where it gets the files to
     - name: get latest release
-      uses: jmir1/github-action-get-latest-release@v1
+      uses: jmir1/github-action-get-latest-release@master
       with: 
         myToken: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
