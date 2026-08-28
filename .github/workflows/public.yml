@@ -11,6 +11,7 @@ jobs:
 
     # https://github.com/marketplace/actions/release-downloader
     - name: download latest release
+      id: download # we can read outputs if we give our step an id
       uses: robinraju/release-downloader@v1
       with: 
         #repository: ${{ github.repository }} # this already is the default
@@ -20,4 +21,8 @@ jobs:
 
     - name: push
       run: |
-        find .
+        echo tag: ${{steps.download.outputs.tag_name}}
+        echo release: ${{steps.download.outputs.release_name}}
+        echo path: ${{ fromJson(steps.download.outputs.downloaded_files)[0] }}
+        echo find apks
+        find . -iname *.apk
