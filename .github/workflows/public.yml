@@ -62,9 +62,9 @@ jobs:
         find .
 
         # commit
-        #git config --global user.name "mappy scripts"
-        #git config --global user.email "m4pp1@msn.com"
-        #git add ${OUT_APK}
-        #git add ${OUT_VER}
-        #git commit -m "update to ${TAG}"
-        #git push
+        git config --global user.name "mappy scripts"
+        git config --global user.email "m4pp1@msn.com"
+        git add ${OUT_APK}
+        git add ${OUT_VER}
+        git commit -m "update to ${TAG}"
+        git push
