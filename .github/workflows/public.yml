@@ -41,6 +41,9 @@ jobs:
     - name: copy apk
       shell: bash
       run: |
+        # debug plz
+        set -x
+        
         # read outputs
         TAG=${{steps.download.outputs.tag_name}}
         IN_APK=${{ fromJson(steps.download.outputs.downloaded_files)[0] }}
