@@ -52,7 +52,7 @@ jobs:
         OUT_ROOT=public
 
         # paths relative from OUT_ROOT
-        APP_DIR=calendar
+        APP_DIR=${{ github.event.repository.name }}
         APP_APK=${APP_DIR}/latest.apk
         APP_VER=${APP_DIR}/VERSION.md
 
