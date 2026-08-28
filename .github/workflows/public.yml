@@ -60,7 +60,7 @@ jobs:
         find .
 
         # update files
-        mkdir ${OUT_ROOT}/${APP_DIR}
+        mkdir -p ${OUT_ROOT}/${APP_DIR}
         cp ${IN_APK} ${OUT_ROOT}/${APP_APK}
         echo ${TAG} > ${OUT_ROOT}/${APP_VER}
 
