@@ -68,7 +68,7 @@ jobs:
         find .
 
         # commit
-        cd ${OUT_DIR}
+        cd ${OUT_ROOT}
         git config --global user.name "mappy scripts"
         git config --global user.email "m4pp1@msn.com"
         git add ${APP_APK}
