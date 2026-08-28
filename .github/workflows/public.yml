@@ -9,9 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
 
-		# https://github.com/marketplace/actions/get-latest-release-for-a-repo
-		# idk if we need to make GITHUB_TOKEN or if is a default
-		# also idk where it gets the files to
+    # https://github.com/marketplace/actions/get-latest-release-for-a-repo
+    # idk if we need to make GITHUB_TOKEN or if is a default
+    # also idk where it gets the files to
     - name: get latest release
       uses: jmir1/github-action-get-latest-release@v1
       with: 
