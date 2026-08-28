@@ -9,14 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
 
-    # https://github.com/marketplace/actions/get-latest-release-for-a-repo
-    # idk if we need to make GITHUB_TOKEN or if is a default
-    # also idk where it gets the files to
-    - name: get latest release
-      uses: pozetroninc/github-action-get-latest-release@master
+    # https://github.com/marketplace/actions/release-downloader
+    - name: download latest release
+      uses: robinraju/release-downloader@v1
       with: 
-        repository: ${{ github.repository }}
+        #repository: ${{ github.repository }} # this already is the default
+        latest: true
         token: ${{ secrets.ANDROID_READ_PAT }}
+        fileName: '*.apk'
 
     - name: push
       run: |
