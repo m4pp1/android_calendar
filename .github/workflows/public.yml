@@ -15,8 +15,8 @@ jobs:
     - name: get latest release
       uses: pozetroninc/github-action-get-latest-release@master
       with: 
-        myToken: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
+        #token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: push
       run: |
