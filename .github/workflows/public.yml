@@ -19,10 +19,52 @@ jobs:
         token: ${{ secrets.ANDROID_READ_PAT }}
         fileName: '*.apk'
 
-    - name: push
+    - name: debug output results
       run: |
         echo tag: ${{steps.download.outputs.tag_name}}
         echo release: ${{steps.download.outputs.release_name}}
         echo path: ${{ fromJson(steps.download.outputs.downloaded_files)[0] }}
         echo find apks
         find . -iname *.apk
+
+    # checkout target repo
+    - name: checkout public repo to public/
+      uses: actions/checkout@v3
+      with:
+        repository: m4pp1/public
+        path: public
+        submodules: recursive
+        token: ${{ secrets.PUBLIC_PAT }}
+
+    # cheers: https://some-natalie.dev/blog/multi-repo-actions/
+    # copy to target repo
+    - name: copy apk
+      shell: bash
+      run: |
+        # read outputs
+        TAG=${{steps.download.outputs.tag_name}}
+        IN_APK=${{ fromJson(steps.download.outputs.downloaded_files)[0] }}
+
+        # create variables
+        OUT_DIR=public/calendar
+        OUT_APK=${OUT_DIR}/latest.apk
+        OUT_VER=${OUT_DIR}/VERSION.md
+
+        # debug
+        find .
+
+        # update files
+        mkdir ${OUT_DIR}
+        cp ${IN_APK} ${OUT_APK}
+        echo ${TAG} > ${OUT_VER}
+
+        # debug
+        find .
+
+        # commit
+        #git config --global user.name "mappy scripts"
+        #git config --global user.email "m4pp1@msn.com"
+        #git add ${OUT_APK}
+        #git add ${OUT_VER}
+        #git commit -m "update to ${TAG}"
+        #git push
