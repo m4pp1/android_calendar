@@ -341,7 +341,21 @@ public class CalendarActivity
         List<Event> events = (day != null) ? day.mEvents : null;
         boolean hasEvents = !events.isEmpty();
         if (hasEvents)
+        {
             mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
+            mEventListView.setOnItemClickListener(
+                (parent, view, position1, id) ->
+                {
+                    if (position1 >= 0 && position1 < events.size())
+                    {
+                        Event event = events.get(position1);
+                        OnEventClicked(event);
+                    }
+                    else
+                        Log.e(TAG, "mEventListView.onItemClick invalid index");
+                }
+            );
+        }
         mEventListView.setVisibility(hasEvents ? View.VISIBLE : View.GONE);
         mNoEventsTextView.setVisibility(!hasEvents ? View.VISIBLE : View.GONE);
         mSelectedDayMS = (day != null) ? day.mStart : -1;
@@ -685,6 +699,14 @@ public class CalendarActivity
         Intent intent = new Intent(Intent.ACTION_VIEW)
                 .setData(uri);
         startActivityForResult(intent, ACTIVITY_RESULT_CLICK_EVENT);
+
+        // note that if you edit and save and event, 'back' will take you to google calendar
+        // you'll need a second back to return to this activity.
+        // - this is a known google calendar issue, see
+        //   https://stackoverflow.com/questions/69121198/calendar-intent-returns-back-to-calendar-app-when-save-or-back-is-clicked?rq=3
+        // - i think the intention is that you create your own ui for viewing events
+        //   and possibly even editing them
+        // - for now i'll take this quirk over reimplementing all that myself
     }
 
     @Override
