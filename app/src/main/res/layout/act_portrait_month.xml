@@ -51,6 +51,9 @@
             tools:listitem="@layout/act_month_day_event"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:scrollbars="vertical"
+            android:scrollbarAlwaysDrawVerticalTrack="true"
+            android:fadeScrollbars="false"
             android:visibility="gone"/>
 
         <TextView

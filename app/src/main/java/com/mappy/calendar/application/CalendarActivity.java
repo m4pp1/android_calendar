@@ -26,7 +26,6 @@ import android.widget.TextView;
 
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 
 import java.text.DateFormatSymbols;
@@ -107,6 +106,8 @@ public class CalendarActivity
     }
 
     // >> month view
+    final int NumEventRows = 3; // TODO: config?
+
     int mMonthOffset = 0;
     CalendarMonthViewDayAdapter.ViewData mMonthViewData = null;
     CalendarMonthViewDayAdapter mMonthViewDayAdapter = null;
@@ -199,9 +200,8 @@ public class CalendarActivity
 
                 LinearLayout eventsContainer = findViewById(R.id.events_container);
                 ViewGroup.LayoutParams params = eventsContainer.getLayoutParams();
-                int numEventRows = 3; // TODO: config?
-                params.height = (int)(getResources().getDimension(R.dimen.month_day_event_height) * numEventRows);
-                params.height += mEventListView.getDividerHeight() * (numEventRows - 1);
+                params.height = (int)(getResources().getDimension(R.dimen.month_day_event_height) * NumEventRows);
+                params.height += mEventListView.getDividerHeight() * (NumEventRows - 1);
                 eventsContainer.setLayoutParams(params);
 
                 mNoEventsTextView = findViewById(R.id.no_events);
@@ -362,10 +362,11 @@ public class CalendarActivity
     {
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
         List<Event> events = (day != null) ? day.mEvents : null;
-        boolean hasEvents = !events.isEmpty();
+        boolean hasEvents = !events.isEmpty() || CalendarMonthViewEventAdapter.HasAddButton;
         if (hasEvents)
         {
-            mEventListView.setAdapter(new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange));
+            CalendarMonthViewEventAdapter adapter = new CalendarMonthViewEventAdapter(this, R.layout.act_month_day_event, events, getLayoutInflater(), day, CalendarMonthViewPopup.showRange);
+            mEventListView.setAdapter(adapter);
             mEventListView.setOnItemClickListener(
                 (parent, view, position1, id) ->
                 {
@@ -374,10 +375,15 @@ public class CalendarActivity
                         Event event = events.get(position1);
                         OnEventClicked(event);
                     }
+                    else if (adapter.isAddButton(position1))
+                        OnAddEventClicked(day.mStart);
                     else
                         Log.e(TAG, "mEventListView.onItemClick invalid index");
                 }
             );
+
+            boolean needScroll = (adapter.getCount() > NumEventRows);
+            mEventListView.setVerticalScrollBarEnabled(needScroll);
         }
         mEventListView.setVisibility(hasEvents ? View.VISIBLE : View.GONE);
         mNoEventsTextView.setVisibility(!hasEvents ? View.VISIBLE : View.GONE);
@@ -736,6 +742,24 @@ public class CalendarActivity
         // - i think the intention is that you create your own ui for viewing events
         //   and possibly even editing them
         // - for now i'll take this quirk over reimplementing all that myself
+    }
+
+    void OnAddEventClicked(long startMS)
+    {
+        Log.d(TAG, "add");
+
+        // https://developer.android.com/identity/providers/calendar-provider#intent-view
+        // note: seemingly doesn't require Manifest.permission.WRITE_CALENDAR
+        Intent intent = new Intent(Intent.ACTION_INSERT)
+                .setData(CalendarContract.Events.CONTENT_URI)
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMS);
+        //intent.putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true); // goes one day back, implying some timezone issue (tested outside BST)
+
+        startActivityForResult(intent, ACTIVITY_RESULT_CLICK_EVENT);
+
+        // - probably see notes in CalendarMonthViewPopup.AddClicked(), where i tried this before,
+        //   but tbh lag is the main issue here
+        // as per OnEventClicked() we return to google calendar, not our own app
     }
 
     @Override
