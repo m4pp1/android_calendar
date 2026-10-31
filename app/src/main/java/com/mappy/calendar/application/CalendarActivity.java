@@ -121,6 +121,22 @@ public class CalendarActivity
         SetOrientation(newConfiguration.orientation);
     }
 
+    // flicker mitigation when returning from clicking on an event
+    // - once we get valid data, save it. now, when we have to recreate our ui from scratch,
+    //   we have something to populate it with until we get our data in OnResult()
+    //   rather than just showing empty views
+    // - in theory the flicker should also be visible when returning from opening the calendar
+    //   but i'm assuming there is some subtlety to how android handles that, as
+    //   on my tablet that opens opening an event is a popup and the calendar is full-screen
+    // - there are definitely going to be cases where this is a bad thing to do,
+    //   and we should free the cache, but i'm not sure what they are yet
+    class MonthViewCachedData
+    {
+        ArrayList<Day> mActivityDays;
+        int mDay;
+    };
+    MonthViewCachedData mMonthViewCachedData = null;
+
     void SetOrientation(int orientation)
     {
         mMonthViewDayAdapter = null;
@@ -234,6 +250,13 @@ public class CalendarActivity
                 scrollButton.setOnClickListener(v -> ScrollMonth(-1));
                 scrollButton = findViewById(R.id.act_month_next);
                 scrollButton.setOnClickListener(v -> ScrollMonth(+1));
+
+                // now ui basics are established, try to restore cache
+                if (mMonthViewCachedData != null)
+                {
+                    mMonthViewDayAdapter.setDays(mMonthViewCachedData.mActivityDays, mMonthViewData);
+                    PortraitShowDay(mMonthViewCachedData.mDay);
+                }
             }
         }
 
@@ -359,6 +382,8 @@ public class CalendarActivity
         mEventListView.setVisibility(hasEvents ? View.VISIBLE : View.GONE);
         mNoEventsTextView.setVisibility(!hasEvents ? View.VISIBLE : View.GONE);
         mSelectedDayMS = (day != null) ? day.mStart : -1;
+
+        mMonthViewCachedData.mDay = position;
     }
 
     // CalendarChangedHook.Callback
@@ -628,6 +653,10 @@ public class CalendarActivity
             else
             {
                 mMonthViewDayAdapter.setDays(activityDays, mMonthViewData);
+
+                if (mMonthViewCachedData == null)
+                    mMonthViewCachedData = new MonthViewCachedData();
+                mMonthViewCachedData.mActivityDays = activityDays;
 
                 if (mAutoSelectCurrentDay)
                 {

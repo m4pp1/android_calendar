@@ -64,6 +64,7 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         mToday = getDayForMS(startOfDay.getTimeInMillis());
 
         notifyDataSetInvalidated();
+        mGridView.invalidate();
     }
 
     final static int NumRows = 5;
