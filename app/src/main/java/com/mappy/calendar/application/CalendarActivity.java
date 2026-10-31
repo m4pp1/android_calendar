@@ -698,13 +698,13 @@ public class CalendarActivity
             // so we should start off the events refreshing process
             case ACTIVITY_RESULT_CLICK_EVENT:
             case ACTIVITY_RESULT_OPEN_CALENDAR:
-                /* disabling this for now:
+                /* previously disabled this with reasoning:
                    - this simple refresh never really achieved anything
                    - we have to wait for either CalendarChangedHook.Callback
                      or a manually triggered one, which are both covered now
                     ultimately we can hopefully remove this and the enums
-                mResumeNeedsRefresh = true;
                  */
+                mResumeNeedsRefresh = true;
                 break;
             case ACTIVITY_RESULT_PREFERENCES:
                 /* removing for now: if we changed portrait mode, this breaks. use something generic instead
