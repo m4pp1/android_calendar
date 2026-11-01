@@ -47,7 +47,7 @@
         android:orientation="vertical">
 
         <ListView
-            android:id="@+id/listview"
+            android:id="@+id/events_listview"
             tools:listitem="@layout/act_month_day_event"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

@@ -3,7 +3,6 @@ package com.mappy.calendar.application;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ContentUris;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Point;
@@ -64,7 +63,7 @@ class CalendarMonthViewPopup extends Dialog
             toolbar.setBackgroundResource(dowDrawable);
         }
 
-        mListView = findViewById(R.id.listview);
+        mListView = findViewById(R.id.events_listview);
         mListView.setOnItemClickListener(this::EventClicked);
         CreateListViewAdapterForDay();
 

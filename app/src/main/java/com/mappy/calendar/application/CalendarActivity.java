@@ -135,6 +135,8 @@ public class CalendarActivity
     {
         ArrayList<Day> mActivityDays;
         int mDay;
+        int mFirstVisiblePosition;
+        int mTop;
     };
     MonthViewCachedData mMonthViewCachedData = null;
 
@@ -195,8 +197,7 @@ public class CalendarActivity
                 days.setOnItemClickListener(this::OpenPopup);
             else
             {
-                mEventListView = findViewById(R.id.listview);
-                //mEventListView.setOnItemClickListener(this::EventClicked);
+                mEventListView = findViewById(R.id.events_listview);
 
                 LinearLayout eventsContainer = findViewById(R.id.events_container);
                 ViewGroup.LayoutParams params = eventsContainer.getLayoutParams();
@@ -256,6 +257,7 @@ public class CalendarActivity
                 {
                     mMonthViewDayAdapter.setDays(mMonthViewCachedData.mActivityDays, mMonthViewData);
                     PortraitShowDay(mMonthViewCachedData.mDay);
+                    RestoreState();
                 }
             }
         }
@@ -567,9 +569,10 @@ public class CalendarActivity
     // >> refresh
     private void RefreshClicked()
     {
-        CancelAnyRefresh();
+        /*CancelAnyRefresh();
 
-        new ManualRefresh(this, this, null);
+        new ManualRefresh(this, this, null);*/
+        RestoreState();
     }
 
     private void CancelAnyRefresh()
@@ -680,6 +683,8 @@ public class CalendarActivity
                     SelectDayForMS(mSelectedDayMS);
                 }
                 mAutoSelectCurrentDay = true;
+
+                RestoreState();
             }
         }
 
@@ -724,6 +729,17 @@ public class CalendarActivity
         startActivityForResult(intent, ACTIVITY_RESULT_OPEN_CALENDAR);
     }
 
+    void SaveState()
+    {
+        mMonthViewCachedData.mFirstVisiblePosition = mEventListView.getFirstVisiblePosition();
+        mMonthViewCachedData.mTop = (mEventListView.getChildAt(0) == null) ? 0 : mEventListView.getTop();
+    }
+
+    void RestoreState()
+    {
+        mEventListView.setSelectionFromTop(mMonthViewCachedData.mFirstVisiblePosition, mMonthViewCachedData.mTop);
+    }
+
     @Override
     public void OnEventClicked(Event event)
     {
@@ -742,6 +758,8 @@ public class CalendarActivity
         // - i think the intention is that you create your own ui for viewing events
         //   and possibly even editing them
         // - for now i'll take this quirk over reimplementing all that myself
+
+        SaveState();
     }
 
     void OnAddEventClicked(long startMS)
@@ -760,6 +778,8 @@ public class CalendarActivity
         // - probably see notes in CalendarMonthViewPopup.AddClicked(), where i tried this before,
         //   but tbh lag is the main issue here
         // as per OnEventClicked() we return to google calendar, not our own app
+
+        SaveState();
     }
 
     @Override
