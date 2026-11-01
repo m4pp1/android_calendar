@@ -35,11 +35,9 @@
             android:id="@+id/event3"
             layout="@layout/act_month_listitem_event" />
 
-        <!--
-            <include
-                android:id="@+id/event4"
-                layout="@layout/act_month_listitem_event" />
-                -->
+        <include
+            android:id="@+id/event4"
+            layout="@layout/act_month_listitem_event" />
     </LinearLayout>
 
 </LinearLayout>

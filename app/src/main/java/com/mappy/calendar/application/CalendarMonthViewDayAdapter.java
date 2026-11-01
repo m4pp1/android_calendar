@@ -162,7 +162,8 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
         @IdRes int[] resId = {
                 R.id.event1,
                 R.id.event2,
-                R.id.event3
+                R.id.event3,
+                R.id.event4,
         };
         for(int i = 0; i < Day.NumRows; ++i)
         {
@@ -196,6 +197,7 @@ class CalendarMonthViewDayAdapter extends ArrayAdapter<String>
                 event = null;
 
             RelativeLayout layout = view.findViewById(resId[i]);
+            assert(layout != null);
 
             {
                 TextView textView = layout.findViewById(R.id.event);
