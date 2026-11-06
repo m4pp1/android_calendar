@@ -22,7 +22,6 @@ import android.widget.Button;
 import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.TextView;
 
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
@@ -187,8 +186,6 @@ public class CalendarActivity
                 params.height += eventsContainer.getPaddingTop() + eventsContainer.getPaddingBottom();
                 eventsContainer.setLayoutParams(params);
 
-                mNoEventsTextView = findViewById(R.id.no_events);
-
                 days.setOnItemClickListener((parent, view, position, id) -> PortraitShowEventsForDay(position));
                 days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
                 days.setSelector(R.drawable.month_day_selector);
@@ -331,7 +328,6 @@ public class CalendarActivity
     // << month view
 
     ListView mEventListView;
-    TextView mNoEventsTextView;
     void PortraitShowEventsForDay(int position)
     {
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
@@ -364,8 +360,6 @@ public class CalendarActivity
             boolean needScroll = (adapter.getCount() > NumEventRows);
             mEventListView.setVerticalScrollBarEnabled(needScroll);
         }
-        mEventListView.setVisibility(hasEvents ? View.VISIBLE : View.GONE);
-        mNoEventsTextView.setVisibility(!hasEvents ? View.VISIBLE : View.GONE);
 
         mMonthViewCachedData.mSelectedDayMS = (day != null) ? day.mStart : -1;
     }

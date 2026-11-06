@@ -60,16 +60,6 @@
             android:fadeScrollbars="false"
             android:visibility="visible"/>
 
-        <TextView
-            android:id="@+id/no_events"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_horizontal|center_vertical"
-            android:text="@string/no_events"
-            android:textAlignment="center"
-            android:textSize="@dimen/month_popup_event_textsize"
-            android:visibility="gone" />
-
     </LinearLayout>
 
     <LinearLayout
