@@ -190,7 +190,7 @@ public class CalendarActivity
 
                 mNoEventsTextView = findViewById(R.id.no_events);
 
-                days.setOnItemClickListener(this::PortraitShowDay);
+                days.setOnItemClickListener((parent, view, position, id) -> PortraitShowDay(position));
                 days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
                 days.setSelector(R.drawable.month_day_selector);
                 // for android studio warning, see https://stackoverflow.com/a/50345118
@@ -333,10 +333,6 @@ public class CalendarActivity
 
     ListView mEventListView;
     TextView mNoEventsTextView;
-    void PortraitShowDay(AdapterView<?> parent, View view, int position, long id)
-    {
-        PortraitShowDay(position);
-    }
     void PortraitShowDay(int position)
     {
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
@@ -664,9 +660,15 @@ public class CalendarActivity
             daysGridView.setSelection(position);
             daysGridView.requestFocus();
 
-            // trigger the callback
-            View dayView = daysGridView.getChildAt(position);
-            daysGridView.performItemClick(dayView, position, position);
+            // since we've had to go through hoops to do the visual selection,
+            // triggering a click with daysGridView.performItemClick() and then
+            // relying on its onItemClicked() callback seems pointless -
+            // just call its payload directly
+            PortraitShowDay(position);
+        }
+        else
+        {
+            // TODO: handle showing events for a day which isn't in the current month
         }
     }
 
