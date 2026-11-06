@@ -545,10 +545,9 @@ public class CalendarActivity
     // >> refresh
     private void RefreshClicked()
     {
-        /*CancelAnyRefresh();
+        CancelAnyRefresh();
 
-        new ManualRefresh(this, this, null);*/
-        RestoreState();
+        new ManualRefresh(this, this, null);
     }
 
     private void CancelAnyRefresh()
