@@ -17,11 +17,11 @@
         android:layout_height="match_parent"
         android:layout_alignTop="@+id/background"
         android:layout_centerHorizontal="true"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/event_hint_text"
-        android:textSize="16dp"
+        android:ellipsize="none"
+        android:singleLine="true"
         android:paddingLeft="2dp"
-        android:paddingRight="2dp" />
+        android:paddingRight="2dp"
+        android:text="@string/event_hint_text"
+        android:textSize="16dp" />
 
 </RelativeLayout>
