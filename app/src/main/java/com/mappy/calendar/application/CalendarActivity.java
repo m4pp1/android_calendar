@@ -134,7 +134,7 @@ public class CalendarActivity
     class MonthViewCachedData
     {
         ArrayList<Day> mActivityDays;
-        int mDay;
+        long mSelectedDayMS = Query.GetTodayStart().getTimeInMillis();
         int mFirstVisiblePosition;
         int mTop;
     };
@@ -257,7 +257,7 @@ public class CalendarActivity
                 if (mMonthViewCachedData != null)
                 {
                     mMonthViewDayAdapter.setDays(mMonthViewCachedData.mActivityDays, mMonthViewData);
-                    PortraitShowDay(mMonthViewCachedData.mDay);
+                    SelectDayForMS(mMonthViewCachedData.mSelectedDayMS);
                     RestoreState();
                 }
             }
@@ -318,11 +318,6 @@ public class CalendarActivity
 
         // long-route to LetsGo()
         StartRequestingPermissions(readCalendarPermissions, this);
-
-        // scrolling is the one exception: don't select current day
-        // (otherwise if we scroll away from current month, select an event,
-        //  then only returning to the current month resets selection)
-        mAutoSelectCurrentDay = false;
     }
 
     CalendarMonthViewPopup mDayPopup = null;
@@ -356,7 +351,6 @@ public class CalendarActivity
 
     ListView mEventListView;
     TextView mNoEventsTextView;
-    long mSelectedDayMS = -1;
     void PortraitShowDay(AdapterView<?> parent, View view, int position, long id)
     {
         PortraitShowDay(position);
@@ -390,9 +384,8 @@ public class CalendarActivity
         }
         mEventListView.setVisibility(hasEvents ? View.VISIBLE : View.GONE);
         mNoEventsTextView.setVisibility(!hasEvents ? View.VISIBLE : View.GONE);
-        mSelectedDayMS = (day != null) ? day.mStart : -1;
 
-        mMonthViewCachedData.mDay = position;
+        mMonthViewCachedData.mSelectedDayMS = (day != null) ? day.mStart : -1;
     }
 
     // CalendarChangedHook.Callback
@@ -597,8 +590,6 @@ public class CalendarActivity
     ManualRefresh mRefresh = null;
     // <<
 
-    boolean mAutoSelectCurrentDay = true;
-
     private void LetsGo()
     {
         FLogger.Log(TAG, "LetsGo");
@@ -668,22 +659,7 @@ public class CalendarActivity
                     mMonthViewCachedData = new MonthViewCachedData();
                 mMonthViewCachedData.mActivityDays = activityDays;
 
-                if (mAutoSelectCurrentDay)
-                {
-                    // - we almost always want to auto-focus today
-                    long todayStartMS = Query.GetTodayStart().getTimeInMillis();
-                    SelectDayForMS(todayStartMS);
-                }
-                else if (mSelectedDayMS != -1)
-                {
-                    // - if we're switching page, we don't, because it'll trash our selection
-                    //   if it was in another month
-                    // - but, if we're returning from another month to the month with the selection,
-                    //   then the event view will already be showing appropriate data,
-                    //   so we should update the selection highlight for clarity
-                    SelectDayForMS(mSelectedDayMS);
-                }
-                mAutoSelectCurrentDay = true;
+                SelectDayForMS(mMonthViewCachedData.mSelectedDayMS);
 
                 RestoreState();
             }
