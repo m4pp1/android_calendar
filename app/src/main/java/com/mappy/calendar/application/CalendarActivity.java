@@ -190,7 +190,7 @@ public class CalendarActivity
 
                 mNoEventsTextView = findViewById(R.id.no_events);
 
-                days.setOnItemClickListener((parent, view, position, id) -> PortraitShowDay(position));
+                days.setOnItemClickListener((parent, view, position, id) -> PortraitShowEventsForDay(position));
                 days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
                 days.setSelector(R.drawable.month_day_selector);
                 // for android studio warning, see https://stackoverflow.com/a/50345118
@@ -220,7 +220,7 @@ public class CalendarActivity
                                 days.setItemChecked(newPosition, true);
                                 days.requestFocus();
 
-                                PortraitShowDay(newPosition);
+                                PortraitShowEventsForDay(newPosition);
                             }
                         }
 
@@ -333,7 +333,7 @@ public class CalendarActivity
 
     ListView mEventListView;
     TextView mNoEventsTextView;
-    void PortraitShowDay(int position)
+    void PortraitShowEventsForDay(int position)
     {
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
         List<Event> events = (day != null) ? day.mEvents : null;
@@ -664,7 +664,7 @@ public class CalendarActivity
             // triggering a click with daysGridView.performItemClick() and then
             // relying on its onItemClicked() callback seems pointless -
             // just call its payload directly
-            PortraitShowDay(position);
+            PortraitShowEventsForDay(position);
         }
         else
         {
