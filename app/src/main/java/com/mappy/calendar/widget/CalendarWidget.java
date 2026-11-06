@@ -220,7 +220,7 @@ public class CalendarWidget
             new Query(context, mLogContext, Query.GetTodayStart(), Query.DefaultNumDays, disabledCalendars, new Query.Handler()
             {
                 @Override
-                public void Process(Day[] days, boolean valid)
+                public void Process(Query query, Day[] days, boolean valid)
                 {
                     ProcessResults(context, appWidgetManager, days, valid);
                 }

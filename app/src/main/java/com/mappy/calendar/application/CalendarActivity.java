@@ -49,7 +49,7 @@ import com.mappy.calendar.common.Resurrector;
 
 public class CalendarActivity
     extends PermissionsRequiringActivity
-    implements PermissionsRequiringActivity.Callback, Query.Handler, ManualRefresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler
+    implements PermissionsRequiringActivity.Callback, ManualRefresh.Callback, CalendarChangedHook.Callback, CalendarWeekViewEventAdapter.EventClickedHandler
 {
     private static final String TAG = "Calendar.Activity";
     private static final int ACTIVITY_RESULT_CLICK_EVENT = 2000;
@@ -336,6 +336,11 @@ public class CalendarActivity
     void PortraitShowEventsForDay(int position)
     {
         Day day = mMonthViewDayAdapter.getDayForPosition(position);
+        PortraitShowEventsForDay(day);
+    }
+
+    void PortraitShowEventsForDay(Day day)
+    {
         List<Event> events = (day != null) ? day.mEvents : null;
         boolean hasEvents = !events.isEmpty() || CalendarMonthViewEventAdapter.HasAddButton;
         if (hasEvents)
@@ -567,27 +572,22 @@ public class CalendarActivity
     ManualRefresh mRefresh = null;
     // <<
 
+    ArrayList<Query> mPendingQueries = new ArrayList<>();
+
     private void LetsGo()
     {
         FLogger.Log(TAG, "LetsGo");
 
+        List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
+
         Calendar start;
         int numDays;
+        boolean monthView = false;
         if (mLandscape || GetPortraitView() == EPortraitView.MonthView)
         {
             start = (Calendar)mMonthViewData.mFirstDayOnCalendar.clone();
             numDays = CalendarMonthViewDayAdapter.GetNumDays();
-
-            if (mMonthViewCachedData != null)
-            {
-                Calendar end = (Calendar)start.clone();
-                end.add(Calendar.DATE, numDays);
-                if (mMonthViewCachedData.mSelectedDayMS < start.getTimeInMillis() ||
-                    mMonthViewCachedData.mSelectedDayMS >= end.getTimeInMillis())
-                {
-                    Log.d(TAG, "need second query for selected day");
-                }
-            }
+            monthView = true;
         }
         else
         {
@@ -596,12 +596,28 @@ public class CalendarActivity
         }
 
         // create week (and start its query)
-        List<String> disabledCalendars = CalendarPreferences.GetDisabledCalendars(this);
-        Query query = new Query(getApplicationContext(), "ACT", start, numDays, disabledCalendars, this);
+        mPendingQueries.clear();
+        mPendingQueries.add(new Query(getApplicationContext(), "ACT", start, numDays, disabledCalendars, this::ProcessMonth));
+
+        // conditionally create second query for
+        if (monthView && mMonthViewCachedData != null)
+        {
+            Calendar end = (Calendar)start.clone();
+            end.add(Calendar.DATE, numDays);
+
+            if (mMonthViewCachedData.mSelectedDayMS < start.getTimeInMillis() ||
+                    mMonthViewCachedData.mSelectedDayMS >= end.getTimeInMillis())
+            {
+                Log.d(TAG, "need second query for selected day");
+
+                Calendar selectedDayStart = (Calendar)start.clone();
+                selectedDayStart.setTimeInMillis(mMonthViewCachedData.mSelectedDayMS);
+                mPendingQueries.add(new Query(getApplicationContext(), "AC2", selectedDayStart, 1, disabledCalendars, this::ProcessSecond));
+            }
+        }
     }
 
-    // Week.Handler
-    public void Process(Day[] days, boolean valid)
+    void ProcessMonth(Query query, Day[] days, boolean valid)
     {
         // cruft to workaround existing use of static lists
         ArrayList<Day> activityDays = new ArrayList<>(Arrays.asList(days));
@@ -648,9 +664,31 @@ public class CalendarActivity
                 mMonthViewCachedData.mActivityDays = activityDays;
 
                 SelectDayForMS(mMonthViewCachedData.mSelectedDayMS);
-
-                RestoreState();
             }
+        }
+
+        QueryFinished(query);
+    }
+
+    void ProcessSecond(Query query, Day[] days, boolean valid)
+    {
+        // if we got here, then SelectDayForMS() won't have selected a day
+        // so we should show the one from our query
+        PortraitShowEventsForDay(days[0]);
+        QueryFinished(query);
+    }
+
+    void QueryFinished(Query query)
+    {
+        // remove from pending queries and abort if more to wait for
+        mPendingQueries.remove(query);
+        if (!mPendingQueries.isEmpty())
+            return;
+
+        // portrait month view specific code
+        if (!mLandscape && GetPortraitView() != EPortraitView.WeekView)
+        {
+            RestoreState();
         }
 
         // force a widget update, for cases where we've manually refreshed in the activity,

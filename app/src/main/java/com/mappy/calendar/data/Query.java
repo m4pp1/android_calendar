@@ -32,7 +32,7 @@ public class Query
 
     public interface Handler
     {
-        void Process(Day[] days, boolean valid);
+        void Process(Query query, Day[] days, boolean valid);
     }
 
     public static final int DefaultNumDays = 7;
@@ -394,7 +394,7 @@ public class Query
 
             FLogger.Log(TAG, "resu all done, firing callback");
 
-            mHandler.Process(mDays, mAllValid);
+            mHandler.Process(this, mDays, mAllValid);
         }
     }
 }
