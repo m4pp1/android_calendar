@@ -5,6 +5,7 @@ import android.content.ContentUris;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.os.Bundle;
@@ -35,6 +36,7 @@ import java.util.Calendar;
 import java.util.List;
 
 import com.mappy.calendar.util.CalendarPreferences;
+import com.mappy.calendar.util.FillFrameLayout;
 import com.mappy.loglib.FLogger;
 import com.mappy.calendar.R;
 import com.mappy.calendar.data.Day;
@@ -179,7 +181,7 @@ public class CalendarActivity
             {
                 mEventListView = findViewById(R.id.events_listview);
 
-                LinearLayout eventsContainer = findViewById(R.id.events_container);
+                ViewGroup eventsContainer = findViewById(R.id.events_container);
                 ViewGroup.LayoutParams params = eventsContainer.getLayoutParams();
                 params.height = (int)(getResources().getDimension(R.dimen.month_day_event_height) * NumEventRows);
                 params.height += mEventListView.getDividerHeight() * (NumEventRows - 1);
@@ -361,7 +363,42 @@ public class CalendarActivity
             mEventListView.setVerticalScrollBarEnabled(needScroll);
         }
 
+        DrawCurrentTimeIndicator(day.mStart);
+
         mMonthViewCachedData.mSelectedDayMS = (day != null) ? day.mStart : -1;
+    }
+
+    void DrawCurrentTimeIndicator(long ms)
+    {
+        FillFrameLayout currentTimeFill = findViewById(R.id.current_time);
+        currentTimeFill.setBackgroundColor(Color.RED);
+        currentTimeFill.setAlpha(1.0f);
+
+        int w = currentTimeFill.getWidth();
+        float onePixel = 1.0f / w;
+
+        Calendar startOfDay = Query.GetTodayStart();
+        if (startOfDay.getTimeInMillis() == ms)
+        {
+            long startOfDayMS = startOfDay.getTimeInMillis();
+
+            Calendar endOfDay = (Calendar)startOfDay.clone();
+            endOfDay.add(Calendar.DATE, 1);
+            long endOfDayMS = endOfDay.getTimeInMillis();
+
+            long dayLengthMS = endOfDayMS - startOfDayMS;
+
+            Calendar now = Calendar.getInstance();
+            long nowMS = now.getTimeInMillis();
+            nowMS -= startOfDayMS;
+
+            float dayNormal = (float)nowMS / (float)dayLengthMS;
+
+            currentTimeFill.SetFill(dayNormal - onePixel, dayNormal + onePixel);
+            currentTimeFill.setVisibility(View.VISIBLE);
+        }
+        else
+            currentTimeFill.setVisibility(View.GONE);
     }
 
     // CalendarChangedHook.Callback

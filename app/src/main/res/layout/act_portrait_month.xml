@@ -40,7 +40,7 @@
       height hard-coded here to eyeballed 3 rows
 
     -->
-    <LinearLayout
+    <RelativeLayout
         android:id="@+id/events_container"
         android:layout_width="match_parent"
         android:layout_height="96dp"
@@ -60,7 +60,12 @@
             android:fadeScrollbars="false"
             android:visibility="visible"/>
 
-    </LinearLayout>
+        <com.mappy.calendar.util.FillFrameLayout
+            android:id="@+id/current_time"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+
+    </RelativeLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
