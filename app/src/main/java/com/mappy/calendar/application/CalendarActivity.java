@@ -33,7 +33,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
 
 import com.mappy.calendar.util.CalendarPreferences;
@@ -624,13 +623,7 @@ public class CalendarActivity
 
         // sort each day's events by start time
         for(Day day : activityDays)
-        {
-            Collections.sort(day.mEvents, (Event a, Event b) ->
-                {
-                    return Long.compare(a.mStart, b.mStart);
-                }
-            );
-        }
+            day.SortEvents();
 
         if (mLandscape)
         {
@@ -662,8 +655,6 @@ public class CalendarActivity
                 if (mMonthViewCachedData == null)
                     mMonthViewCachedData = new MonthViewCachedData();
                 mMonthViewCachedData.mActivityDays = activityDays;
-
-                SelectDayForMS(mMonthViewCachedData.mSelectedDayMS);
             }
         }
 
@@ -672,9 +663,12 @@ public class CalendarActivity
 
     void ProcessSecond(Query query, Day[] days, boolean valid)
     {
-        // if we got here, then SelectDayForMS() won't have selected a day
-        // so we should show the one from our query
-        PortraitShowEventsForDay(days[0]);
+        for(Day day : days)
+            day.SortEvents();
+
+        if (mMonthViewCachedData == null)
+            mMonthViewCachedData = new MonthViewCachedData();
+        mMonthViewCachedData.mOtherMonthSelectedDay = days[0];
         QueryFinished(query);
     }
 
@@ -688,6 +682,8 @@ public class CalendarActivity
         // portrait month view specific code
         if (!mLandscape && GetPortraitView() != EPortraitView.WeekView)
         {
+            SelectDayForMS(mMonthViewCachedData.mSelectedDayMS);
+
             RestoreState();
         }
 
@@ -715,9 +711,9 @@ public class CalendarActivity
             // just call its payload directly
             PortraitShowEventsForDay(position);
         }
-        else
+        else if (mMonthViewCachedData != null && mMonthViewCachedData.mOtherMonthSelectedDay != null && mMonthViewCachedData.mOtherMonthSelectedDay.mStart == ms)
         {
-            // TODO: handle showing events for a day which isn't in the current month
+            PortraitShowEventsForDay(mMonthViewCachedData.mOtherMonthSelectedDay);
         }
     }
 
@@ -750,6 +746,7 @@ public class CalendarActivity
     class MonthViewCachedData
     {
         ArrayList<Day> mActivityDays;
+        Day mOtherMonthSelectedDay;
         long mSelectedDayMS = Query.GetTodayStart().getTimeInMillis();
         int mFirstVisiblePosition;
         int mTop;

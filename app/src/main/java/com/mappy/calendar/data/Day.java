@@ -9,6 +9,7 @@ import com.mappy.calendar.util.FillFrameLayout;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 
 /**
@@ -53,6 +54,15 @@ public class Day
     public boolean EventIsAllDay(Event event)
     {
         return (event.mStart <= mStart && event.mEnd >= mEnd);
+    }
+
+    public void SortEvents()
+    {
+        Collections.sort(mEvents, (Event a, Event b) ->
+            {
+            return Long.compare(a.mStart, b.mStart);
+            }
+        );
     }
 
     public String DescribeEvent(Context context, Event event, boolean showRange)
