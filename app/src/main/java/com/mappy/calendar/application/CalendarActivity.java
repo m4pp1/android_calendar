@@ -122,24 +122,6 @@ public class CalendarActivity
         SetOrientation(newConfiguration.orientation);
     }
 
-    // flicker mitigation when returning from clicking on an event
-    // - once we get valid data, save it. now, when we have to recreate our ui from scratch,
-    //   we have something to populate it with until we get our data in OnResult()
-    //   rather than just showing empty views
-    // - in theory the flicker should also be visible when returning from opening the calendar
-    //   but i'm assuming there is some subtlety to how android handles that, as
-    //   on my tablet that opens opening an event is a popup and the calendar is full-screen
-    // - there are definitely going to be cases where this is a bad thing to do,
-    //   and we should free the cache, but i'm not sure what they are yet
-    class MonthViewCachedData
-    {
-        ArrayList<Day> mActivityDays;
-        long mSelectedDayMS = Query.GetTodayStart().getTimeInMillis();
-        int mFirstVisiblePosition;
-        int mTop;
-    };
-    MonthViewCachedData mMonthViewCachedData = null;
-
     void SetOrientation(int orientation)
     {
         mMonthViewDayAdapter = null;
@@ -705,6 +687,24 @@ public class CalendarActivity
                 .setData(builder.build());
         startActivityForResult(intent, ACTIVITY_RESULT_OPEN_CALENDAR);
     }
+
+    // flicker mitigation when returning from clicking on an event
+    // - once we get valid data, save it. now, when we have to recreate our ui from scratch,
+    //   we have something to populate it with until we get our data in OnResult()
+    //   rather than just showing empty views
+    // - in theory the flicker should also be visible when returning from opening the calendar
+    //   but i'm assuming there is some subtlety to how android handles that, as
+    //   on my tablet that opens opening an event is a popup and the calendar is full-screen
+    // - there are definitely going to be cases where this is a bad thing to do,
+    //   and we should free the cache, but i'm not sure what they are yet
+    class MonthViewCachedData
+    {
+        ArrayList<Day> mActivityDays;
+        long mSelectedDayMS = Query.GetTodayStart().getTimeInMillis();
+        int mFirstVisiblePosition;
+        int mTop;
+    };
+    MonthViewCachedData mMonthViewCachedData = null;
 
     void SaveState()
     {
