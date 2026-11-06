@@ -60,10 +60,34 @@
             android:fadeScrollbars="false"
             android:visibility="visible"/>
 
-        <com.mappy.calendar.util.FillFrameLayout
-            android:id="@+id/current_time"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+        <LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/gap_l"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.3"
+                android:orientation="horizontal"/>
+
+            <LinearLayout
+                android:id="@+id/fill"
+                android:layout_width="2dp"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:visibility="invisible"
+                android:background="#FF0000" />
+
+            <LinearLayout
+                android:id="@+id/gap_r"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:layout_weight="0.7"/>
+
+        </LinearLayout>
 
     </RelativeLayout>
 

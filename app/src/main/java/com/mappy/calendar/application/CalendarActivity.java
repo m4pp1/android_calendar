@@ -20,6 +20,7 @@ import android.view.WindowManager;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -368,14 +369,12 @@ public class CalendarActivity
         mMonthViewCachedData.mSelectedDayMS = (day != null) ? day.mStart : -1;
     }
 
+    // TODO: make some attempt to update this as time passes
     void DrawCurrentTimeIndicator(long ms)
     {
-        FillFrameLayout currentTimeFill = findViewById(R.id.current_time);
-        currentTimeFill.setBackgroundColor(Color.RED);
-        currentTimeFill.setAlpha(1.0f);
-
-        int w = currentTimeFill.getWidth();
-        float onePixel = 1.0f / w;
+        LinearLayout gapL = findViewById(R.id.gap_l);
+        LinearLayout fill = findViewById(R.id.fill);
+        LinearLayout gapR = findViewById(R.id.gap_r);
 
         Calendar startOfDay = Query.GetTodayStart();
         if (startOfDay.getTimeInMillis() == ms)
@@ -394,11 +393,20 @@ public class CalendarActivity
 
             float dayNormal = (float)nowMS / (float)dayLengthMS;
 
-            currentTimeFill.SetFill(dayNormal - onePixel, dayNormal + onePixel);
-            currentTimeFill.setVisibility(View.VISIBLE);
+            LinearLayout.LayoutParams params;
+
+            params = (LinearLayout.LayoutParams)gapL.getLayoutParams();
+            params.weight = dayNormal;
+            gapL.setLayoutParams(params);
+
+            params = (LinearLayout.LayoutParams)gapR.getLayoutParams();
+            params.weight = 1.0f - dayNormal;
+            gapR.setLayoutParams(params);
+
+            fill.setVisibility(View.VISIBLE);
         }
         else
-            currentTimeFill.setVisibility(View.GONE);
+            fill.setVisibility(View.GONE);
     }
 
     // CalendarChangedHook.Callback
