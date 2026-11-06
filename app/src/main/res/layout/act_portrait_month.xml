@@ -44,17 +44,21 @@
         android:id="@+id/events_container"
         android:layout_width="match_parent"
         android:layout_height="96dp"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:background="@color/colorBorder"
+        android:padding="@dimen/act_day_border"
+        >
 
         <ListView
             android:id="@+id/events_listview"
             tools:listitem="@layout/act_month_day_event"
+            android:background="@drawable/day_border_full_nopadding"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scrollbars="vertical"
             android:scrollbarAlwaysDrawVerticalTrack="true"
             android:fadeScrollbars="false"
-            android:visibility="gone"/>
+            android:visibility="visible"/>
 
         <TextView
             android:id="@+id/no_events"
@@ -64,7 +68,7 @@
             android:text="@string/no_events"
             android:textAlignment="center"
             android:textSize="@dimen/month_popup_event_textsize"
-            android:visibility="visible" />
+            android:visibility="gone" />
 
     </LinearLayout>
 

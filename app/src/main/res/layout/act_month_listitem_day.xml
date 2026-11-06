@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="2dp">
+    android:padding="@dimen/act_day_border">
 
     <!-- copied from act_week_day -->
     <!--

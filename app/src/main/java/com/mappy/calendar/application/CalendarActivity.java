@@ -203,6 +203,7 @@ public class CalendarActivity
                 ViewGroup.LayoutParams params = eventsContainer.getLayoutParams();
                 params.height = (int)(getResources().getDimension(R.dimen.month_day_event_height) * NumEventRows);
                 params.height += mEventListView.getDividerHeight() * (NumEventRows - 1);
+                params.height += eventsContainer.getPaddingTop() + eventsContainer.getPaddingBottom();
                 eventsContainer.setLayoutParams(params);
 
                 mNoEventsTextView = findViewById(R.id.no_events);
