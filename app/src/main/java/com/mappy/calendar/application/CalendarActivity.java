@@ -577,6 +577,17 @@ public class CalendarActivity
         {
             start = (Calendar)mMonthViewData.mFirstDayOnCalendar.clone();
             numDays = CalendarMonthViewDayAdapter.GetNumDays();
+
+            if (mMonthViewCachedData != null)
+            {
+                Calendar end = (Calendar)start.clone();
+                end.add(Calendar.DATE, numDays);
+                if (mMonthViewCachedData.mSelectedDayMS < start.getTimeInMillis() ||
+                    mMonthViewCachedData.mSelectedDayMS >= end.getTimeInMillis())
+                {
+                    Log.d(TAG, "need second query for selected day");
+                }
+            }
         }
         else
         {
