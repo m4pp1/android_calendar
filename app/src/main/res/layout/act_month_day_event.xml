@@ -19,7 +19,6 @@
         android:layout_height="match_parent"
         android:textAlignment="center"
         android:textSize="24dp"
-        android:textStyle="italic"
         android:text="@string/add_event"/>
 
     <!-- overlaid main contents -->
