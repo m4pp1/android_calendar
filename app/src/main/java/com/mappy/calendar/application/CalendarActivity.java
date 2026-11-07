@@ -5,8 +5,9 @@ import android.content.ContentUris;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.CalendarContract;
 import android.os.Bundle;
 
@@ -20,7 +21,6 @@ import android.view.WindowManager;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -37,7 +37,6 @@ import java.util.Calendar;
 import java.util.List;
 
 import com.mappy.calendar.util.CalendarPreferences;
-import com.mappy.calendar.util.FillFrameLayout;
 import com.mappy.loglib.FLogger;
 import com.mappy.calendar.R;
 import com.mappy.calendar.data.Day;
@@ -369,12 +368,15 @@ public class CalendarActivity
         mMonthViewCachedData.mSelectedDayMS = (day != null) ? day.mStart : -1;
     }
 
-    // TODO: make some attempt to update this as time passes
     void DrawCurrentTimeIndicator(long ms)
     {
         LinearLayout gapL = findViewById(R.id.gap_l);
         LinearLayout fill = findViewById(R.id.fill);
         LinearLayout gapR = findViewById(R.id.gap_r);
+
+        // guards, since this is called on a timer
+        if (gapL == null || fill == null || gapR == null)
+            return;
 
         Calendar startOfDay = Query.GetTodayStart();
         if (startOfDay.getTimeInMillis() == ms)
@@ -433,6 +435,32 @@ public class CalendarActivity
         }
     }
 
+    // periodic timer to repaint current time indicator
+    final long OneMinute = 60 * 1000;
+    final long RefreshInterval = 30 * OneMinute;
+    final Handler mHandler = new Handler(Looper.getMainLooper());
+    final Runnable mRefreshRunnable = new Runnable()
+    {
+        @Override
+        public void run()
+        {
+            if (mMonthViewCachedData != null)
+                DrawCurrentTimeIndicator(mMonthViewCachedData.mSelectedDayMS);
+
+            TimerStart();
+        }
+    };
+
+    void TimerStart()
+    {
+        mHandler.postDelayed(mRefreshRunnable, RefreshInterval);
+    }
+
+    void TimerStop()
+    {
+        mHandler.removeCallbacks(mRefreshRunnable);
+    }
+
     //
     boolean mResumeNeedsRefresh = false;
     boolean mPaused = false;
@@ -449,6 +477,7 @@ public class CalendarActivity
     public void onPause()
     {
         super.onPause();
+        TimerStop();
         mPaused = true;
         mPrePausePortraitView = GetPortraitView();
     }
@@ -460,6 +489,7 @@ public class CalendarActivity
         mPaused = false;
 
         ForceRefresh();
+        TimerStart();
     }
 
     void ForceRefresh()
