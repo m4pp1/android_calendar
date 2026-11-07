@@ -191,13 +191,27 @@ public class CalendarActivity
                 days.setOnItemClickListener((parent, view, position, id) -> PortraitShowEventsForDay(position));
                 days.setChoiceMode(AbsListView.CHOICE_MODE_SINGLE);
                 days.setSelector(R.drawable.month_day_selector);
-                // for android studio warning, see https://stackoverflow.com/a/50345118
+                // android studio warning
+                // - for android studio warning, see https://stackoverflow.com/a/50345118
+                // alt implementation
                 // - implementing a custom control would let us roll hover-selection into
                 //   normal 'selection', which would be pretty nice
                 // - however don't have a plan for landscape mode (probably a hover popup)
                 //   and don't want to add more code to handle the variation now
                 // - generally thinking about talkback is quite an interesting task
                 // - this warning remains as a reminder ;P
+                // selector bugs
+                // - generally what i have copes well with the gridview losing focus
+                //   and keeping the 'selector' visible, but the drag operation we handle
+                //   here doesn't. consequently, if you drag, then focus another control
+                //   (eg. the events list) we do lose the selector.
+                //   i tried replacing this with performItemClick() - but then the selector
+                //   position isn't updated. calling setSelector() again, or .getSelector()
+                //   then invalidateDrawable() on it doesn't help
+                // - note that month_day_selector doesn't have *any* conditions, just a single
+                //   drawable, which implies it isn't condition checks failing.
+                //   https://developer.android.com/guide/topics/resources/color-list-resource
+                //   says checks are traversed in order and the first match uses its drawable
                 days.setOnTouchListener(new View.OnTouchListener()
                 {
                     @Override
