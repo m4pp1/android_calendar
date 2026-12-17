@@ -13,17 +13,26 @@ See https://github.com/m4pp1/public/blob/main/BEWARE.md
 * Click it to launch an activity which you can do further configuration from
 
 # Intent
-* simple calendar widget: show the coming week and its events in a minimal space
-* on widget click choose between
-  * just open to google calendar
-  * custom activity
-    * for my terrible eyesight, shows the week in larger text. can click on events here
-    * manual refresh mechanism, is a bit faffy because google prefer to manage this
-    * preferences activity
-      * choose which configured calendars to use
+* Simple calendar widget: show the coming week and its events in a minimal space
+* On widget click choose between
+  * Just open Google Calendar
+  * Custom activities (week or month view)
+    * For my terrible eyesight, uses larger text. Can click on events here
+    * Manual refresh mechanism, is a bit faffy because google prefer to manage this (this has improved)
+    * Preferences activity
+      * Choose which configured calendars to use
       * ...
 
-# Clone
+# Downloading APKs
+* GitHub actions is building me apks on demand
+* You can download these from 'Tags' (on mobile this is in the ... menu to the right of 'Code')
+* There is a list of releases, click the version number of the latest
+* Scroll past all the technobabble
+* Click the apk at the bottom
+* Android will warn it may be harmful, fair play
+* Before installing it will scan it for you. Yay!
+
+# Build your own
 Needs a recursive clone for loglib (which admittedly probably shouldn't be a release build dependency)
 ```
 git clone --recursive https://github.com/m4pp1/android_calendar
