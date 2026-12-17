@@ -23,6 +23,12 @@ See https://github.com/m4pp1/public/blob/main/BEWARE.md
       * choose which configured calendars to use
       * ...
 
+# Clone
+Needs a recursive clone for loglib (which admittedly probably shouldn't be a release build dependency)
+```
+git clone --recursive https://github.com/m4pp1/android_calendar
+```
+
 # Implementation notes
 * my original implementation is very very old
 * refreshed it a bit recently to add some colour (yay, rainbows!) and fix some bugs
