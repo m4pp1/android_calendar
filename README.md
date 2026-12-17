@@ -1,11 +1,18 @@
-mappy's calendar widget
+# Purpose
+Minimal android widget to show events for next 7 days.
 
-status
-* really just made for my own use as a hobby project
-* code is messy. support not guaranteed
-* i haven't decided on a licensing model, so uh.. be cool (mail me)
+Really just made for my own use as a hobby project
 
-intent
+![image](./widget.png)
+
+# Beware
+See https://github.com/m4pp1/public/blob/main/BEWARE.md
+
+# Usage
+* Add the widget to your home screen
+* Click it to launch an activity which you can do further configuration from
+
+# Intent
 * simple calendar widget: show the coming week and its events in a minimal space
 * on widget click choose between
   * just open to google calendar
@@ -16,8 +23,7 @@ intent
       * choose which configured calendars to use
       * ...
 
-implementation notes  
+# Implementation notes
 * my original implementation is very very old
 * refreshed it a bit recently to add some colour (yay, rainbows!) and fix some bugs
 * daylight saving time issues: hopefully i've finally fixed these >_<
-
