@@ -38,6 +38,22 @@ Needs a recursive clone for loglib (which admittedly probably shouldn't be a rel
 git clone --recursive https://github.com/m4pp1/android_calendar
 ```
 
+Beyond that, see app/build.gradle
+* I deliberately try to keep the Android Studio version and min_sdk_version / compile_build_sdk_version requirements low
+  to ease building (probably only min_sdk_version matters tbh)
+* Keeping min_sdk_version requirements low and minimizing dependencies hopefully means it can run on as many devices
+  as possible and keeps the apk size down
+* Version number is embedded from version.txt, I use invcer "summary" to bump versions and create version notes.
+  In the .py: I turn on debug, off checkLocalChanges and uncomment the sys.exit() to test this first
+* If you want to make signed builds, keystore.properties needs data configured here
+  ```
+  storePassword=
+  keyPassword=
+  keyAlias=
+  storeFile=<path to .jks>
+  ```
+  .github/workflows/android.yaml populates this from 'secrets'
+
 # Implementation notes
 * my original implementation is very very old
 * refreshed it a bit recently to add some colour (yay, rainbows!) and fix some bugs
